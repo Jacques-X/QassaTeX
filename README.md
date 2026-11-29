@@ -1,53 +1,56 @@
-# TeXyoN
+# QassaTeX
 
-TeXyoN (after tachyon, a hypothetical faster-than-light particle) is a TeX engine based on XeTeX, written in Rust, and designed for fast preview between edits. A keystroke in a long document costs milliseconds rather than a full compile.
+QassaTeX is a TeX engine for live preview: XeTeX written in Rust, kept running between edits so that a keystroke in a long document is typeset again in milliseconds rather than by a full compile.
 
-TeXyoN is forked from [Tectonic](https://github.com/tectonic-typesetting/tectonic), because of its self-contained design.
+It is the preview engine for Folja, a native macOS LaTeX editor that aims to feel like a word processor while the `.tex` files stay the source. Folja runs QassaTeX as a separate program and talks to it over the protocol in `crates/preview_protocol`.
 
-> [!WARNING]
-> TeXyoN is still in early development. Full compilation output is validated on over 9,000 documents, but expect large code changes and new features. Read more about its design here: https://yendric.be/introducing-texyon/
+QassaTeX is a fork of [TeXyoN](https://github.com/texyon-org/texyon) by Yendric, which in turn grew out of [Tectonic](https://github.com/tectonic-typesetting/tectonic). The engine work is TeXyoN's. This fork adds what Folja needs, and keeps following TeXyoN for engine work.
 
-## What you get
+## Status
 
-- **VS Code** ([`packages/vscode`](packages/vscode)): install _TeXyoN Live Preview_ from the marketplace. It ships a native engine for Linux (x64), macOS (Apple silicon) and Windows (x64), and needs no TeX distribution.
-- **npm** ([`packages/wasm`](packages/wasm)): `npm install @texyon/wasm` for the engine compiled to WebAssembly, running in a Web Worker behind a small API, to build your own editor or preview in the browser.
+Early. The code is TeXyoN's, renamed, and has not yet been tried with Folja. The next step is a trial on real XeLaTeX collections: compile them with QassaTeX and with MacTeX, compare page counts and text, time a one-keystroke edit, and check custom fonts, TikZ and tcolorbox. The Folja integration is planned after that:
 
-Both drive the same session in `crates/live_preview` through the protocol in `crates/preview_protocol`.
+- read the local MacTeX tree, so the preview matches what Folja publishes
+- send PDF pages and SyncTeX positions that Folja's PDFKit view can show, without the MuPDF renderer
+- find fonts in a collection's `style/fonts` folder
+
+The web editor and VS Code extension in `packages/` come from TeXyoN and are kept building, but they are not this fork's focus.
 
 ## Building
 
-Clone with submodules, since HarfBuzz is built from source:
+Clone with submodules, since HarfBuzz is built from source. The engine links fontconfig, FreeType, Graphite2, ICU, libpng, OpenSSL and zlib.
+
+On macOS, install Rust from [rustup.rs](https://rustup.rs), then:
 
 ```sh
-git clone --recurse-submodules https://github.com/texyon-org/texyon
+brew install pkg-config freetype graphite2 icu4c libpng openssl
+export PKG_CONFIG_PATH="$(brew --prefix icu4c)/lib/pkgconfig:$PKG_CONFIG_PATH"
 ```
 
-The engine links fontconfig, FreeType, Graphite2, ICU, libpng, OpenSSL and zlib. On Debian or Ubuntu:
+On Debian or Ubuntu:
 
 ```sh
 sudo apt install build-essential pkg-config libfontconfig1-dev libfreetype-dev \
   libgraphite2-dev libicu-dev libpng-dev libssl-dev zlib1g-dev
 ```
 
-On macOS, `brew install pkg-config freetype graphite2 icu4c libpng openssl`, with Homebrew's `icu4c` on `PKG_CONFIG_PATH`. Windows builds with MSVC and vcpkg, see [`packages/vscode/README.md`](packages/vscode/README.md).
-
-Then:
+Then build and compile a document:
 
 ```sh
-cargo build --release -p texyon
-target/release/texyon compile document.tex
+cargo build --release -p qassatex
+target/release/qassatex compile document.tex
 ```
 
-The initial compile downloads the TeX Live support files it needs and builds the format, so the first compile takes longer until these are cached.
+The first compile downloads the TeX Live support files it needs from TeXyoN's bundle server and builds the format, so it takes longer until these are cached.
 
-The live preview needs the MuPDF renderer, which is opt-in because MuPDF is AGPL licensed. This builds MuPDF and then a binary with the `preview` command:
+The `preview` command currently needs the MuPDF renderer, which is opt-in because MuPDF is AGPL licensed:
 
 ```sh
 cargo xtask mupdf
 cargo xtask native --features preview-mupdf
 ```
 
-Add `--pgo` for the profile-guided release binary. The WebAssembly build is described in [`crates/wasm`](crates/wasm/README.md). `cargo xtask --help` lists the build, test and benchmark tasks.
+`cargo xtask --help` lists the build, test and benchmark tasks.
 
 ## Testing
 
@@ -55,8 +58,8 @@ Add `--pgo` for the profile-guided release binary. The WebAssembly build is desc
 
 ## Thanks
 
-TeXyoN stands on decades of work by others. Thanks to Donald Knuth for TeX, Jonathan Kew and the XeTeX maintainers for Unicode and OpenType in TeX, the TeX Live team for keeping it all building and packaged every year, and the Tectonic team, whose self-contained engine this started from. Thanks also to the authors of dvipdfmx, the LaTeX Project and every package author on CTAN, the HarfBuzz, ICU, Graphite and MuPDF projects, and TeXpresso for showing that a resident TeX engine could work.
+QassaTeX is TeXyoN under another name, and TeXyoN stands on decades of work by others: Donald Knuth's TeX, Jonathan Kew and the XeTeX maintainers, the TeX Live team, the Tectonic project, the authors of dvipdfmx, the LaTeX Project and CTAN's package authors, HarfBuzz, ICU, Graphite and MuPDF, and TeXpresso, which showed that a resident TeX engine could work.
 
-## License
+## Licence
 
-TeXyoN's code is MIT licensed, see [LICENSE](LICENSE). It builds on Tectonic, XeTeX and TeX, and includes dvipdfmx (GPL v2 or later) for PDF output. Builds that link MuPDF for the live preview, which includes the VS Code extension and `@texyon/wasm`, are distributed under the AGPL v3 or later. Details and credits are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The code is MIT licensed, see [LICENSE](LICENSE). It includes dvipdfmx (GPL v2 or later) for PDF output, so built programs are GPL v2 or later. Builds that link MuPDF are AGPL v3 or later. Details and credits are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

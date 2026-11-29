@@ -1,0 +1,112 @@
+# Plan: QassaTeX as Folja's TeX
+
+The goal: Folja ships with QassaTeX and needs no TeX installation. While the writer types, QassaTeX typesets the
+document exactly and sends the changed pages for Folja to draw, like a word processor. Compile and Publish write a
+real PDF. Delete this file when every task is done.
+
+This file holds the work in this repository. The work in Folja (talking to QassaTeX, drawing its pages, typing
+on them, shipping it inside the app) is Phase 7 of Folja's PLAN.md, and its tasks name the tasks here they wait
+for ("Depends on: QassaTeX Q3.1").
+
+## For the agent picking up a task
+
+1. Read CLAUDE.md first.
+2. Take the first unticked task whose dependencies are ticked. Do one task per session. If it turns out bigger
+   than its size, finish a coherent part, add what is left as a new unticked task right under it, and stop.
+3. Never write to a real collection. The trial works on copies; tests use fixtures copied to a temporary folder.
+4. A task is done when its "Done when" checks pass (as tests where possible), the checks in CLAUDE.md pass for
+   what changed, README.md and CLAUDE.md say what changed, the box here is ticked with one line of what was done,
+   and the work is committed as a conventional commit (`feat(preview): ...`).
+5. Engine behaviour belongs to upstream. A fix to typesetting itself is a candidate to offer back to TeXyoN, so
+   keep it separate from Folja-specific work.
+6. If something here contradicts the code, trust the code, say so in the commit message, and correct this file.
+
+## Decisions so far
+
+- **QassaTeX replaces MacTeX in Folja.** It does the live page, Compile, Publish and Compile All. MacTeX stays in
+  Folja only as a hidden setting.
+- **Two outputs.** While typing: the typeset pages as drawing instructions (glyphs, rules, pictures, links and
+  source positions). On Compile and Publish: a PDF from dvipdfmx, with SyncTeX. Neither uses MuPDF, so QassaTeX
+  stays MIT apart from dvipdfmx (GPL).
+- **Real-time.** QassaTeX itself keeps up with typing: a keystroke should be on the page within one frame (about
+  16 ms). Folja adds an echo only if the trial shows it cannot.
+- **The bundle ships inside Folja.app.** Folja does nothing without it, so it works offline from the first launch
+  and a bundle update comes with an app update. It is a curated academic set (the collections' packages plus the
+  common academic and design ones), not all of TeX Live. A package it lacks is downloaded once from the full
+  TeX Live bundle of the same year and cached, so it works offline afterwards.
+- **Other engines:** every document is compiled with QassaTeX, which is XeTeX. A document set to pdfLaTeX or
+  LuaLaTeX that fails on Lua code or a pdfTeX-only command gets one clear message in Folja.
+- **Platforms.** macOS, Windows and Linux keep building. A Windows Folja may come later, so nothing in QassaTeX or
+  its page format may assume macOS. The web build and the VS Code extension go.
+- **The repository goes public on GitHub,** which also meets the GPL for shipping dvipdfmx inside Folja.
+- **Upstream.** QassaTeX keeps following TeXyoN (see CLAUDE.md) for engine work.
+
+## Phase 0: trial and housekeeping
+
+- [ ] **Q0.1 Build on the Mac.** *Size: S.* A `.command` script installs Rust and the Homebrew libraries if
+  missing, builds `qassatex` in release, and runs `cargo test --workspace`. **Done when:** the log shows a
+  build and the test results.
+- [ ] **Q0.2 Compile the real collections.** *Size: M. Depends on: Q0.1.* On copies of Writing and Dokumenti,
+  compile every document with `qassatex compile` and with MacTeX's XeLaTeX. Compare page counts and page text.
+  Check Montserrat from `style/fonts`, TikZ, tcolorbox, BibTeX with natbib, `xr-hyper` between chapters, and
+  `lstlisting`. **Done when:** a table lists every document with both page counts, text differences and errors.
+- [ ] **Q0.3 Time typing.** *Size: S. Depends on: Q0.1.* With a local MuPDF build (for the trial only, never
+  shipped), open `lit_dataset_format.tex` and the heaviest Dokumenti document (the 2026 performance report) in a
+  preview session and time a one-character edit near the start, middle and end, and after a jump. Leave out
+  MuPDF's drawing time. **Done when:** the times are recorded here, with a decision on the echo (Folja P7.7).
+
+- [ ] **Q0.4 Remove the web build and the VS Code extension.** *Size: M.* Remove `crates/wasm`, `packages/`,
+  their xtask commands, CI workflows and docs, and the `wasm` and `geturl-wasm-fetch` features. Update CLAUDE.md
+  (these paths are then always taken from our side when rebasing). **Done when:** `cargo build`,
+  `cargo test --workspace` and clippy pass, and nothing refers to the removed parts.
+- [ ] **Q0.5 Publish the repository.** *Size: S. Jacques does this.* Create the public GitHub repository, add it as `origin`, push
+  `folja` and `master`, and make `folja` the default branch.
+
+## Phase 1: TeX files without MacTeX
+
+- [ ] **Q1.1 Our own bundle.** *Size: M.* A curated academic bundle (the TeX Live packages and fonts both
+  collections need, plus the common academic and design packages), built with `qassatex bundle create` and
+  shipped inside Folja.app. Record its size here. A package outside it is fetched once from the full bundle of
+  the same TeX Live year (TeXyoN's server, until we host one) and cached. **Done when:** both collections
+  compile from it offline, and a document using a package outside the set compiles after one download and then
+  offline.
+- [ ] **Q1.2 Collection fonts and files.** *Size: S.* Fonts in a collection's `style/fonts` and the collection's
+  search paths are found as Folja finds them today. **Done when:** Dokumenti compiles with Montserrat.
+
+## Phase 2: Compile and Publish
+
+- [ ] **Q2.1 A compile Folja can call.** *Size: M.* `qassatex compile` writes the PDF, `.synctex.gz`, `.aux` and
+  a log in `file:line:error` form into a given folder, runs BibTeX and reruns until stable, and exits with a
+  clear status. **Done when:** the Thesis and Brand fixtures compile to the same pages as with MacTeX.
+
+## Phase 3: the live page
+
+The live session today typesets from the nearest checkpoint, returns changed pages, answers forward and backward
+search, and writes a PDF. It never runs BibTeX, and reads files only inside its document root. Its pages come
+out as SVG or pixels through MuPDF, which Folja will not use.
+
+- [ ] **Q3.1 Drawing instructions.** *Size: L.* A session mode without MuPDF that returns each changed page as
+  glyph runs (font file, glyph ids, positions, size, colour), rules, pictures (file and frame), links, and the
+  source file and line of every box, built on `crates/xdv` and the page walker in `preview_render`. The format
+  is plain data in `preview_protocol`, nothing macOS-only. **Done when:** a test draws a fixture page from the
+  instructions and it matches the dvipdfmx PDF of the same page.
+- [ ] **Q3.2 Files outside the root.** *Size: S. Depends on: Q3.1.* A session can be given read-only folders
+  besides its root, so Folja can hand it the `.bbl` and `.aux` files of the last compile (this document's and
+  the other chapters' for `xr-hyper`) from its cache. A full pass reports when the `.aux` changed, as today.
+  **Done when:** a test session reads a `.bbl` from such a folder and prints the citation.
+
+## Phase 4: release
+
+- [ ] **Q4.1 Release build for Folja.** *Size: S. Depends on: Q1.1.* An xtask builds `qassatex` for Apple silicon
+  in release with the bundle beside it, ready for Folja to copy into its app. **Done when:** the output runs a
+  fixture compile on a Mac without MacTeX.
+- [ ] **Q4.2 Licence catalogue.** *Size: S. Depends on: Q1.1.* The release includes a list of QassaTeX (MIT),
+  dvipdfmx (GPL, with where to get the source) and the licence of every package and font in the bundle,
+  generated from the bundle's catalogue, for Folja's About window. **Done when:** every bundled package has a
+  listed licence.
+- [ ] **Q4.3 A new TeX Live year.** *Size: S. Depends on: Q1.1.* A written procedure and an xtask that rebuild the
+  bundle for a new TeX Live year, compile the fixtures and the trial copies, and compare them with the previous
+  year.
+- [ ] **Q4.4 Trial results as a check.** *Size: S. Depends on: Q0.2.* The page counts and text of the trial
+  become a check (`cargo xtask`) run before each Folja release, on copies of the collections.
+- [ ] **Q4.5 macOS, Windows and Linux stay green.** *Size: S.* Builds and tests run on all three on every push.

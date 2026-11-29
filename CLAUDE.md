@@ -2,7 +2,16 @@
 
 ## Project goal
 
-TeXyoN is a LaTeX engine built for live preview: XeTeX ported to Rust from Tectonic, kept resident between edits so a keystroke re-typesets only what it has to and redraws only the pages that changed. Two frontends drive it: the web editor (texyon-org/editor, through the wasm build) and the VS Code extension in `packages/vscode` (through the native binary).
+QassaTeX is a LaTeX engine built for live preview: XeTeX ported to Rust from Tectonic, kept resident between edits so a keystroke re-typesets only what it has to and redraws only the pages that changed. It is a fork of TeXyoN (github.com/texyon-org/texyon), made to be the preview engine of Folja, a native macOS LaTeX editor, which runs the native binary as a separate program. TeXyoN's own frontends are kept working: the web editor (texyon-org/editor, through the wasm build) and the VS Code extension in `packages/vscode` (through the native binary).
+
+Planned work is in `PLAN.md`.
+
+## Following upstream
+
+- `upstream` is TeXyoN. `master` tracks it unchanged and is never committed to. Work goes on `folja`. Keep changes small so upstream changes can still be brought in.
+- To update: `git fetch upstream`, `git checkout master && git merge --ff-only upstream/master`, `git checkout folja && git rebase master`, `git submodule update --init`.
+- Upstream still says TeXyoN, so a rebase conflicts wherever upstream changed a line with the old name. Take upstream's change, rename it (TeXyoN and TeXyon to QassaTeX, Texyon to Qassatex, TEXYON to QASSATEX, texyon to qassatex), then run `cargo fmt --all`, since renamed imports sort differently.
+- Links to TeXyoN's own sites (github.com/texyon-org, bundles.texyon.org, the upstream crates on docs.rs and crates.io) and the copyright lines keep the old name.
 
 `README.md` is the front door and should describe the project this way: what it does, current status, how to build and run it.
 
@@ -26,7 +35,7 @@ TeXyoN is a LaTeX engine built for live preview: XeTeX ported to Rust from Tecto
 - Comments only for a constraint or rationale the code cannot show, usually one line. No narration, no em dashes, no semicolons in comments. `missing_docs` is denied, so public items get a short doc line, nothing more.
 - No debug knobs or leftovers in shipped code: no env-var switches, no ad hoc dumps or timing prints, no dead experiment paths.
 - Tests must be able to fail: assert exact outputs, and check a new test catches the bug it is for.
-- User-facing text (CLI output, errors, extension UI) is short and clear. Spell the name TeXyoN in prose and UI, and `texyon` for identifiers. No em dashes.
+- User-facing text (CLI output, errors, extension UI) is short and clear. Spell the name QassaTeX in prose and UI, and `qassatex` for identifiers. No em dashes.
 
 ## Checks
 
