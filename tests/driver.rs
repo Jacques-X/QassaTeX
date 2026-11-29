@@ -8,7 +8,7 @@
 //! ProcessingSessionBuilder will need to learn how to tell `xdvipdfmx` to
 //! enable the reproducibility options used in the `tex-outputs` test rig.
 
-use texyon::{
+use qassatex::{
     config::PersistentConfig, driver::ProcessingSessionBuilder, status::ChatterLevel,
     status::termcolor::TermcolorStatusBackend, test_util::TestBundle,
 };
@@ -29,7 +29,7 @@ fn the_letter_a() {
     let bundle = TestBundle::default();
 
     let tempdir = tempfile::Builder::new()
-        .prefix("texyon_driver_test")
+        .prefix("qassatex_driver_test")
         .tempdir()
         .unwrap();
 

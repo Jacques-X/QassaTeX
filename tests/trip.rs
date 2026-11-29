@@ -14,12 +14,12 @@
 //! variable to "1", but that's an annoying solution. So, we use a global mutex
 //! to achieve the same effect. Classy.
 
-use texyon::TexEngine;
-use texyon::io::testing::SingleInputFileIo;
-use texyon::io::{FilesystemPrimaryInputIo, IoProvider, IoStack, MemoryIo};
-use texyon_bridge_core::{CoreBridgeLauncher, MinimalDriver};
-use texyon_engine_xetex::TexOutcome;
-use texyon_status_base::NoopStatusBackend;
+use qassatex::TexEngine;
+use qassatex::io::testing::SingleInputFileIo;
+use qassatex::io::{FilesystemPrimaryInputIo, IoProvider, IoStack, MemoryIo};
+use qassatex_bridge_core::{CoreBridgeLauncher, MinimalDriver};
+use qassatex_engine_xetex::TexOutcome;
+use qassatex_status_base::NoopStatusBackend;
 
 #[path = "util/mod.rs"]
 mod util;

@@ -2,8 +2,8 @@
 """Download arXiv LaTeX sources for the differential suite.
 
 Samples recent submissions across categories through the arXiv API and keeps
-each source as a tarball under $TEXYON_CORPUS_DIR/arxiv (default
-~/.cache/texyon-corpus/arxiv). Requests are spaced as arXiv asks of
+each source as a tarball under $QASSATEX_CORPUS_DIR/arxiv (default
+~/.cache/qassatex-corpus/arxiv). Requests are spaced as arXiv asks of
 automated clients, so a large sample takes a while. Reruns skip what exists.
 
     crates/engine_xetex/tests/upstream/fetch_arxiv.py [--per-category N] [--categories A,B]
@@ -30,7 +30,7 @@ CATEGORIES = [
 ]
 API = "https://export.arxiv.org/api/query"
 EPRINT = "https://arxiv.org/e-print/"
-AGENT = "texyon-corpus-fetch/1.0"
+AGENT = "qassatex-corpus-fetch/1.0"
 DELAY = 3.5
 ATOM = "{http://www.w3.org/2005/Atom}"
 

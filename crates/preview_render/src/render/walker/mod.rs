@@ -7,7 +7,7 @@ mod specials;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
-use texyon_xdv::FileType;
+use qassatex_xdv::FileType;
 
 use crate::RenderError;
 use crate::color::Color;

@@ -12,7 +12,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use texyon_status_base::StatusBackend;
+use qassatex_status_base::StatusBackend;
 
 use crate::{InputHandle, InputOrigin, IoProvider, OpenResult, OutputHandle};
 

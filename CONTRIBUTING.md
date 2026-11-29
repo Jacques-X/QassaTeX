@@ -6,7 +6,7 @@ open an issue first so we can agree on the approach before you write it.
 ## Reporting a bug
 
 Include the smallest `.tex` file that shows the problem, what you expected,
-and what TeXyoN did. If the output differs from XeTeX, say which TeX Live
+and what QassaTeX did. If the output differs from XeTeX, say which TeX Live
 version you compared against.
 
 ## Building and testing
@@ -29,7 +29,7 @@ run it, say so in the pull request and it will be run before merging.
 ## Engine behaviour
 
 TeX Live's `xetex.web`, with its change files, decides what the engine should
-do. When TeXyoN disagrees with it, the fix goes toward TeX Live, even if a
+do. When QassaTeX disagrees with it, the fix goes toward TeX Live, even if a
 golden file has to change. If you find a bug in XeTeX itself, add it to
 `crates/engine_xetex/UPSTREAM_BUGS.md`.
 
@@ -52,6 +52,6 @@ Short conventional commits, subject line only, for example
 ## License
 
 By contributing you agree that your contribution is licensed under the
-license of the files it changes: the MIT License (`LICENSE`) for TeXyoN's own
+license of the files it changes: the MIT License (`LICENSE`) for QassaTeX's own
 code, and the license named in `THIRD_PARTY_NOTICES.md` for the directories
 that come from other projects, such as dvipdfmx (GPL v2 or later).

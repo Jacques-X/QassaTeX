@@ -10,6 +10,11 @@
 //! [`OutputHandle`] structs, which add a layer of bookkeeping to allow the
 //! higher levels of Tectonic to determine when the engine needs to be re-run.
 
+use qassatex_errors::{
+    Error, Result,
+    anyhow::{bail, ensure},
+};
+use qassatex_status_base::StatusBackend;
 use sha2::Digest;
 use std::{
     borrow::Cow,
@@ -17,11 +22,6 @@ use std::{
     io::{self, Cursor, Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
 };
-use texyon_errors::{
-    Error, Result,
-    anyhow::{bail, ensure},
-};
-use texyon_status_base::StatusBackend;
 use thiserror::Error as ThisError;
 
 use crate::digest::DigestData;
@@ -41,7 +41,7 @@ pub use crate::memory::MemoryIo;
 /// Errors that are generic to Tectonic's framework, but not capturable as
 /// IoErrors.
 #[derive(ThisError, Debug)]
-pub enum TexyonIoError {
+pub enum QassatexIoError {
     /// The stream is not seekable.
     #[error("cannot seek within this stream")]
     NotSeekable,
@@ -58,11 +58,11 @@ pub enum TexyonIoError {
 /// An extension to the basic Read trait supporting additional features
 /// needed for Tectonic's I/O system.
 pub trait InputFeatures: Read {
-    /// Get the size of the stream. Return `TexyonIoError::NotSizeable`
+    /// Get the size of the stream. Return `QassatexIoError::NotSizeable`
     /// if the operation is not well-defined for this stream.
     fn get_size(&mut self) -> Result<usize>;
 
-    /// Try to seek within the stream. Return `TexyonIoError::NotSeekable`
+    /// Try to seek within the stream. Return `QassatexIoError::NotSeekable`
     /// if the operation is not possible for this stream.
     fn try_seek(&mut self, pos: SeekFrom) -> Result<u64>;
 

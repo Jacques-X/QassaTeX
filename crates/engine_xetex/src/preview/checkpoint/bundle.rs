@@ -999,7 +999,7 @@ mod tests {
 
     #[test]
     fn font_restore_rolls_back_protrusion_codes_and_stale_glyph_bounds() {
-        use texyon_xetex_layout::GlyphBBox;
+        use qassatex_xetex_layout::GlyphBBox;
 
         let mut fonts = FontState {
             font_layout_engine: PerFont::filled(4, None),

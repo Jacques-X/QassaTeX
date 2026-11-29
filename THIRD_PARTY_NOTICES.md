@@ -1,7 +1,8 @@
 # Third-party notices
 
-TeXyoN's own code is MIT licensed (see `LICENSE`). It grew out of
-[Tectonic](https://tectonic-typesetting.github.io/) and contains code from
+QassaTeX's own code is MIT licensed (see `LICENSE`). It is a fork of
+[TeXyoN](https://github.com/texyon-org/texyon), which grew out of
+[Tectonic](https://tectonic-typesetting.github.io/), and contains code from
 several other projects, listed below with their licenses. The full license
 texts referred to here are in `licenses/`.
 
@@ -12,8 +13,8 @@ link some of that code, so they carry its terms:
 
 | Build | Links | Distributed under |
 | --- | --- | --- |
-| `texyon` without MuPDF | dvipdfmx | GPL-2.0-or-later |
-| `texyon` with `preview-mupdf`, the VS Code extension's binary, the wasm engine | dvipdfmx, MuPDF | AGPL-3.0-or-later |
+| `qassatex` without MuPDF | dvipdfmx | GPL-2.0-or-later |
+| `qassatex` with `preview-mupdf`, the VS Code extension's binary, the wasm engine | dvipdfmx, MuPDF | AGPL-3.0-or-later |
 
 The complete source is this repository and, for the MuPDF builds, MuPDF
 itself: release 1.24.9 on Linux, macOS and wasm (its source archive is attached
@@ -30,7 +31,7 @@ Copyright (c) 2016-2026 the Tectonic Project. MIT License.
 ## XeTeX, e-TeX and TeX
 
 The engine follows `xetex.web` from TeX Live, which is built on e-TeX and on
-Donald E. Knuth's TeX. TeXyoN is not TeX. That name is reserved for Knuth's
+Donald E. Knuth's TeX. QassaTeX is not TeX. That name is reserved for Knuth's
 program. TeX is a trademark of the American Mathematical Society.
 
 XeTeX is distributed under this license:
@@ -122,6 +123,6 @@ licenses, almost all MIT or Apache-2.0.
 
 ## TeX Live
 
-TeXyoN downloads TeX Live packages (classes, macros and fonts) when a document
+QassaTeX downloads TeX Live packages (classes, macros and fonts) when a document
 needs them. They are not part of this repository, and each keeps its own
 license, most often the LaTeX Project Public License.

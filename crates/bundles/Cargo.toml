@@ -6,7 +6,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_bundles"
+name = "qassatex_bundles"
 version = "0.0.0-dev.0"
 description = """
 Tectonic "bundle" (support file collection) implementations.
@@ -20,19 +20,19 @@ edition = "2024"
 
 [dependencies]
 flate2 = { version = "^1.0.19", default-features = false, features = ["zlib"] }
-texyon_errors = { path = "../errors", version = "0.0.0-dev.0" }
-texyon_geturl = { path = "../geturl", version = "0.0.0-dev.0", default-features = false }
-texyon_io_base = { path = "../io_base", version = "0.0.0-dev.0" }
-texyon_status_base = { path = "../status_base", version = "0.0.0-dev.0" }
+qassatex_errors = { path = "../errors", version = "0.0.0-dev.0" }
+qassatex_geturl = { path = "../geturl", version = "0.0.0-dev.0", default-features = false }
+qassatex_io_base = { path = "../io_base", version = "0.0.0-dev.0" }
+qassatex_status_base = { path = "../status_base", version = "0.0.0-dev.0" }
 zip = { version = "4", default-features = false, features = ["deflate"] }
 url = "^2.0"
 
 [features]
 default = ["geturl-reqwest"]
-geturl-curl = ["texyon_geturl/curl"]
-geturl-reqwest = ["texyon_geturl/reqwest"]
-geturl-wasm-fetch = ["texyon_geturl/wasm-fetch"]
-native-tls-vendored = ["texyon_geturl/native-tls-vendored"]
+geturl-curl = ["qassatex_geturl/curl"]
+geturl-reqwest = ["qassatex_geturl/reqwest"]
+geturl-wasm-fetch = ["qassatex_geturl/wasm-fetch"]
+native-tls-vendored = ["qassatex_geturl/native-tls-vendored"]
 
 
 [dev-dependencies]

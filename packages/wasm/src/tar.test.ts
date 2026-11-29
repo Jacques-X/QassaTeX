@@ -9,7 +9,7 @@ import { gzipSync } from "node:zlib";
 import { inflate, TarError, untar } from "./tar.ts";
 
 function archive(files: Record<string, Uint8Array>): Uint8Array {
-  const dir = mkdtempSync(join(tmpdir(), "texyon-tar-"));
+  const dir = mkdtempSync(join(tmpdir(), "qassatex-tar-"));
   try {
     for (const [name, bytes] of Object.entries(files)) writeFileSync(join(dir, name), bytes);
     return new Uint8Array(

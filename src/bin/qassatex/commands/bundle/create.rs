@@ -1,10 +1,10 @@
 use clap::{Parser, ValueEnum};
+use qassatex::{Result, config::PersistentConfig};
+use qassatex_status_base::StatusBackend;
 use std::{fmt::Display, path::PathBuf};
-use texyon::{Result, config::PersistentConfig};
-use texyon_status_base::StatusBackend;
 use tracing::error;
 
-use crate::{CommandCustomizations, TexyonCommand};
+use crate::{CommandCustomizations, QassatexCommand};
 
 //
 // MARK: Cli arguments
@@ -87,7 +87,7 @@ impl Display for BundleFormat {
     }
 }
 
-impl TexyonCommand for BundleCreateCommand {
+impl QassatexCommand for BundleCreateCommand {
     fn customize(&self, cc: &mut CommandCustomizations) {
         cc.always_stderr = true;
     }

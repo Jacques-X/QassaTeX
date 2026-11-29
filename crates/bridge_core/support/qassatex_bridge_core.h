@@ -7,8 +7,8 @@
  * portability.
  */
 
-#ifndef TEXYON_CORE_BRIDGE_H
-#define TEXYON_CORE_BRIDGE_H
+#ifndef QASSATEX_CORE_BRIDGE_H
+#define QASSATEX_CORE_BRIDGE_H
 
 /* High-level defines */
 
@@ -143,7 +143,7 @@ typedef SSIZE_T ssize_t;
 
 /* Get the core definitions from the Rust bridge layer. These are generated
  * during the build process by cbindgen. */
-#include "texyon_bridge_core_generated.h"
+#include "qassatex_bridge_core_generated.h"
 
 /* Now, extra definitions implemented in C */
 
@@ -255,4 +255,4 @@ int ttstub_shell_escape(const unsigned short *cmd, size_t len);
 
 END_EXTERN_C
 
-#endif /* not TEXYON_CORE_BRIDGE_H */
+#endif /* not QASSATEX_CORE_BRIDGE_H */

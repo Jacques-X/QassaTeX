@@ -1,6 +1,6 @@
-//! TeXyoN's live-preview engine as a WebAssembly module.
+//! QassaTeX's live-preview engine as a WebAssembly module.
 //!
-//! Everything goes through [`texyon_request`]: a JSON request in, a JSON
+//! Everything goes through [`qassatex_request`]: a JSON request in, a JSON
 //! response out, with bulk payloads left in linear memory. The host supplies
 //! the imports declared in `host`.
 
@@ -17,9 +17,9 @@ mod support;
 use std::cell::RefCell;
 
 use host::HostBuffer;
+use qassatex_live_preview::Payload;
+use qassatex_preview_protocol::session::{HostRequest, Request, Response};
 use session::Session;
-use texyon_live_preview::Payload;
-use texyon_preview_protocol::session::{HostRequest, Request, Response};
 
 thread_local! {
     // XeTeX keeps process-global state, so one module instance hosts one session.
@@ -35,14 +35,14 @@ impl Payload for HostBuffer {
 /// Handle one JSON request from the host.
 ///
 /// Returns 0 with the reply in `out_ptr`/`out_len`, which the host releases
-/// with `texyon_wasm_free`, or -1 if no reply could be encoded.
+/// with `qassatex_wasm_free`, or -1 if no reply could be encoded.
 ///
 /// # Safety
 ///
 /// `req_ptr` must point to `req_len` readable bytes, and both out-parameters
 /// must be writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn texyon_request(
+pub unsafe extern "C" fn qassatex_request(
     req_ptr: *const u8,
     req_len: usize,
     out_ptr: *mut *mut u8,
@@ -72,14 +72,14 @@ pub unsafe extern "C" fn texyon_request(
 /// Write the PGO counters gathered so far, as a `.profraw` file.
 ///
 /// Returns 0 with the bytes in `out_ptr`/`out_len`, which the host releases
-/// with `texyon_wasm_free`, or -1 if they could not be written.
+/// with `qassatex_wasm_free`, or -1 if they could not be written.
 ///
 /// # Safety
 ///
 /// Both out-parameters must be writable, and no other request may be running.
 #[cfg(all(feature = "pgo", target_family = "wasm"))]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn texyon_pgo_profile(out_ptr: *mut *mut u8, out_len: *mut usize) -> i32 {
+pub unsafe extern "C" fn qassatex_pgo_profile(out_ptr: *mut *mut u8, out_len: *mut usize) -> i32 {
     let mut profile = Vec::new();
     // SAFETY: the caller guarantees no request runs concurrently.
     if unsafe { minicov::capture_coverage(&mut profile) }.is_err() {
@@ -121,7 +121,7 @@ fn dispatch(text: &str) -> Response<HostBuffer> {
         }
 
         Request::Host(HostRequest::Preload { name, bytes }) => {
-            // SAFETY: the host allocated this with texyon_wasm_alloc and gave
+            // SAFETY: the host allocated this with qassatex_wasm_alloc and gave
             // up ownership by sending the request.
             let bytes = unsafe { bytes.adopt() };
             match slot.as_ref() {
@@ -142,7 +142,7 @@ fn dispatch(text: &str) -> Response<HostBuffer> {
         },
 
         Request::Session(request) => match slot.as_mut() {
-            Some(session) => texyon_live_preview::handle(session, request),
+            Some(session) => qassatex_live_preview::handle(session, request),
             None => Response::error("no session is open"),
         },
     })

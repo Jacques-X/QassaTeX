@@ -14,20 +14,20 @@ use std::{
     time::{Instant, SystemTime},
 };
 
-use texyon_engine_xdvipdfmx::XdvipdfmxEngine;
-use texyon_engine_xetex::{
+use qassatex_engine_xdvipdfmx::XdvipdfmxEngine;
+use qassatex_engine_xetex::{
     EngineCancellation, EnginePreviewConfig, TexOutcome, introspect::DefinedCommand,
 };
-use texyon_errors::{
+use qassatex_errors::{
     Result,
     anyhow::{anyhow, bail},
 };
-use texyon_io_base::MemoryIo;
-use texyon_preview_protocol::{
+use qassatex_io_base::MemoryIo;
+use qassatex_preview_protocol::{
     OperationMetrics, ProtocolLimits, RequestSeq, SourceFile, SourceLocation,
     session::{Outcome, PixelRect, SourceEdit},
 };
-use texyon_preview_render::{Backend, Destination, Link, PageVisual, ResourceProvider};
+use qassatex_preview_render::{Backend, Destination, Link, PageVisual, ResourceProvider};
 
 use crate::{
     AcceptedSourceSnapshot, CollectingSink, DocumentRoot, EngineSupport, ForwardSearch,

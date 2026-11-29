@@ -1,6 +1,6 @@
 //! A frame sink for a host that is a function call away.
 
-use texyon_preview_protocol::OperationMetrics;
+use qassatex_preview_protocol::OperationMetrics;
 
 use crate::{FramePatch, FrameSink};
 

@@ -3,8 +3,8 @@
 
 //! Engine for invoking `bibtex`.
 
-use texyon_bridge_core::CoreBridgeLauncher;
-use texyon_engine_bibtex::{BibtexEngine as RealBibtexEngine, BibtexOutcome};
+use qassatex_bridge_core::CoreBridgeLauncher;
+use qassatex_engine_bibtex::{BibtexEngine as RealBibtexEngine, BibtexOutcome};
 
 use super::tex::TexOutcome;
 use crate::{errors::Result, unstable_opts::UnstableOptions};

@@ -1,6 +1,6 @@
 """LaTeX suites for run.py: both engines read the same TeX Live tree.
 
-TeX Live's xetex finds files with kpathsea. TeXyoN gets a directory bundle of
+TeX Live's xetex finds files with kpathsea. QassaTeX gets a directory bundle of
 symlinks, one per file name, each to the file kpsewhich picks for xelatex, so
 both engines read identical inputs.
 """
@@ -27,18 +27,18 @@ import xdv
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-CORPUS = Path(os.environ.get("TEXYON_CORPUS_DIR", Path.home() / ".cache/texyon-corpus"))
+CORPUS = Path(os.environ.get("QASSATEX_CORPUS_DIR", Path.home() / ".cache/qassatex-corpus"))
 
-# TeXyoN's fixed capacities, so overflow messages agree.
+# QassaTeX's fixed capacities, so overflow messages agree.
 CAPACITIES = dict(
     stack_size="5000", nest_size="500", param_size="10000", save_size="80000",
     buf_size="200000", max_in_open="15", expand_depth="10000", hash_extra="600000",
     font_mem_size="8000000", font_max="9000", pool_size="6250000",
     string_vacancies="90000", max_strings="565536",
 )
-# TeXyoN's main memory, through extra_mem_top since token lists only grow there.
+# QassaTeX's main memory, through extra_mem_top since token lists only grow there.
 LATEX_CAPACITIES = dict(CAPACITIES, extra_mem_top=str((1 << 26) - 5_000_000))
-# TeXyoN defines \pdfoutput, so upstream gets one for arXiv's usual first line.
+# QassaTeX defines \pdfoutput, so upstream gets one for arXiv's usual first line.
 FORMAT_RECIPE = "\\input tl-nostat \\countdef\\pdfoutput=32759 \\input xelatex.ini"
 # Bump when the way upstream is run changes, so cached results are redone.
 CACHE_VERSION = "6"
@@ -59,7 +59,7 @@ FATAL_RX = re.compile(r"^(?:\(That makes 100 errors; please try again\.\)|! Emer
 FONT_EXT_RX = re.compile(r"^(nativefont \d+ \d+ \d+ b['\"].*?)\.(otf|ttf|otc|ttc|dfont)(['\"])", re.I)
 FONT_DEF_RX = re.compile(r"^(nativefont|fntdef) (\d+) ")
 FONT_USE_RX = re.compile(r"^fnt (\d+)$")
-# Dates TeX Live takes from its clock or file times, which TeXyoN pins to the epoch.
+# Dates TeX Live takes from its clock or file times, which QassaTeX pins to the epoch.
 XMP_DATE_RX = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d")
 XMP_INSTANCE_RX = re.compile(r"(<xmpMM:InstanceID>uuid:)[0-9a-f-]+")
 MOD_DATE_RX = re.compile(r"(/ModDate ?\(D:)[0-9]{14}")
@@ -113,7 +113,7 @@ class Case:
             target = d / dest
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(src, target)
-        # \filemoddate reads real file times upstream, TeXyoN's deterministic mode the epoch.
+        # \filemoddate reads real file times upstream, QassaTeX's deterministic mode the epoch.
         for f in d.rglob("*"):
             os.utime(f, (0, 0), follow_symlinks=False)
 
@@ -121,10 +121,10 @@ class Case:
 class TeXLive:
     """The TeX Live installation both engines read, with the bundle and format for it."""
 
-    def __init__(self, xetex, texyon, work):
+    def __init__(self, xetex, qassatex, work):
         self.bin = Path(xetex).parent
         self.xetex = xetex
-        self.texyon = texyon
+        self.qassatex = qassatex
         self.work = work
         self.root = Path(xetex).resolve().parents[2]
         self.texmf = self.root / "texmf-dist"
@@ -151,12 +151,12 @@ class TeXLive:
             PATH=f"{self.bin}:{os.environ.get('PATH', '')}", TEXMFHOME="/nonexistent",
             TEXMFVAR=str(self.work / "texmf-var"), FONTCONFIG_FILE=str(self.fontconfig),
             TEXFORMATS=f"{self.fmtdir}:", **LATEX_CAPACITIES,
-            # TeXyoN never generates fonts, and a font made by one case would change later ones.
+            # QassaTeX never generates fonts, and a font made by one case would change later ones.
             MKTEXTFM="0", MKTEXMF="0", MKTEXPK="0",
         )
 
     def prepare(self):
-        # Upstream overflows an 8 MB C stack in documents TeXyoN runs through (arxiv/2309.07781).
+        # Upstream overflows an 8 MB C stack in documents QassaTeX runs through (arxiv/2309.07781).
         _, hard = resource.getrlimit(resource.RLIMIT_STACK)
         resource.setrlimit(resource.RLIMIT_STACK, (hard, hard))
         self.work.mkdir(parents=True, exist_ok=True)
@@ -169,7 +169,7 @@ class TeXLive:
         """A preload that stops upstream's clock at the epoch.
 
         Upstream seeds `\\randomseed` from the clock even with SOURCE_DATE_EPOCH. At the epoch
-        its seed is 0, as TeXyoN's is in deterministic mode.
+        its seed is 0, as QassaTeX's is in deterministic mode.
         """
         src = self.work / "epoch-clock.c"
         src.write_text(
@@ -225,7 +225,7 @@ class TeXLive:
             os.symlink(found[name], self.bundle / name)
             st = os.stat(found[name])
             h.update(f"{name}\0{found[name]}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
-        # kpathsea also finds `dir/.../name` below a `//` path entry, as TeXyoN's bundles do.
+        # kpathsea also finds `dir/.../name` below a `//` path entry, as QassaTeX's bundles do.
         tex_tree = self.texmf / "tex"
         for name, path in sorted(found.items()):
             if not path.startswith(f"{tex_tree}/"):
@@ -241,8 +241,8 @@ class TeXLive:
         # The engine looks formats up under the bundle names it kept from Tectonic.
         (self.bundle / "tectonic-format-latex.tex").write_text("\\input xelatex.ini\n")
         (self.bundle / "tectonic-format-plain.tex").write_text("\\input plain \\dump\n")
-        # TeXyoN caches formats by this digest, so a new build must change it.
-        h.update(Path(self.texyon).read_bytes())
+        # QassaTeX caches formats by this digest, so a new build must change it.
+        h.update(Path(self.qassatex).read_bytes())
         (self.bundle / "SHA256SUM").write_text(h.hexdigest() + "\n")
 
     def _build_format(self):
@@ -275,28 +275,28 @@ class TeXLive:
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=case.timeout)
             if r.returncode < 0:
                 return f"upstream xetex died with signal {-r.returncode}"
-            # TeXyoN's reruns end at a fatal error, so upstream's must too.
+            # QassaTeX's reruns end at a fatal error, so upstream's must too.
             log = d / Path(case.main).with_suffix(".log").name
             if log.exists() and FATAL_RX.search(log.read_text(errors="replace")):
                 break
         return None
 
-    def warm_texyon(self):
-        """Builds TeXyoN's format once, before the parallel runs would each build it."""
+    def warm_qassatex(self):
+        """Builds QassaTeX's format once, before the parallel runs would each build it."""
         d = self.work / "warm"
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True)
         (d / "warm.tex").write_text("\\documentclass{article}\\begin{document}x\\end{document}\n")
         subprocess.run(
-            [self.texyon, "compile", "--outfmt", "xdv", "--untrusted",
+            [self.qassatex, "compile", "--outfmt", "xdv", "--untrusted",
              "-Z", "deterministic-mode", "--bundle", str(self.bundle), "warm.tex"],
             cwd=d, env=self.env(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL, check=False)
         shutil.rmtree(d, ignore_errors=True)
 
-    def run_texyon(self, case, d):
+    def run_qassatex(self, case, d):
         subprocess.run(
-            [self.texyon, "compile", "--pass", "tex", "--reruns", str(case.passes - 1),
+            [self.qassatex, "compile", "--pass", "tex", "--reruns", str(case.passes - 1),
              "--outfmt", "xdv", "--keep-logs", "--keep-intermediates", "--untrusted",
              "-Z", "deterministic-mode", "-Z", "continue-on-errors",
              "--bundle", str(self.bundle), case.main],
@@ -421,7 +421,7 @@ def latex_text(tl, raw, main):
         out.append(buf)
     text = tl.path_rx.sub(tl.strip_path, "\n".join(out)).replace(JOIN, "").replace("(./", "(")
     text = re.sub(r"(Output written on \S+ \(\d+ pages?), \d+ bytes\)\.", r"\1).", text)
-    # Upstream's terminal holds the command line, TeXyoN's is empty.
+    # Upstream's terminal holds the command line, QassaTeX's is empty.
     text = text.replace("<*> " + main, "<*> ")
     start = text.find("(" + main)
     if start >= 0:
@@ -440,7 +440,7 @@ def without_script_choice(text):
 
 
 def same_but_found_names(tl_log, log):
-    """Equal once upstream's freed memory after each font request by name stands for TeXyoN's file name."""
+    """Equal once upstream's freed memory after each font request by name stands for QassaTeX's file name."""
     a, b = REQUEST_BY_NAME_RX.split(tl_log), REQUEST_BY_NAME_RX.split(log)
     if len(a) != len(b) or a[0] != b[0]:
         return False
@@ -475,7 +475,7 @@ def log_diff(a, b, context=300):
     a, b = squeeze(a), squeeze(b)
     p = next((i for i in range(min(len(a), len(b))) if a[i] != b[i]), min(len(a), len(b)))
     lo = max(0, p - context)
-    return ["--- upstream.log", "+++ texyon.log",
+    return ["--- upstream.log", "+++ qassatex.log",
             f"@@ first difference at character {p} of {len(a)} vs {len(b)}, whitespace removed @@",
             "-" + a[lo:p + context], "+" + b[lo:p + context]]
 
@@ -489,7 +489,7 @@ def window_diff(a, b, label, context=3, limit=60):
     while s < len(a) - p and s < len(b) - p and a[-1 - s] == b[-1 - s]:
         s += 1
     lo = max(0, p - context)
-    out = [f"--- upstream.{label}", f"+++ texyon.{label}",
+    out = [f"--- upstream.{label}", f"+++ qassatex.{label}",
            f"@@ first difference at line {p + 1}, {len(a) - p - s} vs {len(b) - p - s} lines differ @@"]
     out += [" " + l for l in a[lo:p]]
     out += ["-" + l for l in a[p:len(a) - s][:limit]]
@@ -677,7 +677,7 @@ class Governor:
                 start = int((p / "stat").read_text().rsplit(")", 1)[1].split()[19])
             except (OSError, ValueError, IndexError):
                 continue
-            if len(rel.parts) < 2 or rel.parts[0] not in ("texyon", "tl"):
+            if len(rel.parts) < 2 or rel.parts[0] not in ("qassatex", "tl"):
                 continue
             first, pids = cases.get(rel.parts[1], (start, []))
             cases[rel.parts[1]] = (min(first, start), pids + [int(p.name)])
@@ -698,9 +698,9 @@ class Run:
     """One case's directories and results, upstream's possibly from the cache."""
     case: Case
     tl_dir: Path
-    texyon_dir: Path
+    qassatex_dir: Path
     tl_res: dict | None = None
-    texyon_res: tuple | None = None
+    qassatex_res: tuple | None = None
     rerun_tl: object = None
 
     @property
@@ -711,7 +711,7 @@ class Run:
 def compare(tl, case, cache_dir, keep_failures, pixels=False):
     """Compares both engines on one case. Returns the status and diff lines."""
     safe = case.name.replace("/", "-")
-    run = Run(case, tl.work / "tl" / safe, tl.work / "texyon" / safe)
+    run = Run(case, tl.work / "tl" / safe, tl.work / "qassatex" / safe)
     key = hashlib.sha256((case.key() + tl.tl_digest + CACHE_VERSION).encode()).hexdigest()
     cached = cache_dir / f"{safe}.json.gz"
     if cached.exists():
@@ -737,7 +737,7 @@ def compare(tl, case, cache_dir, keep_failures, pixels=False):
             crash = TL_TIMEOUT
         if requeued.exists():
             return None
-        # Upstream writes its outputs to the working directory, TeXyoN next to the input.
+        # Upstream writes its outputs to the working directory, QassaTeX next to the input.
         log_path = run.tl_dir / f"{run.stem.name}.log"
         res = dict(key=key, crash=crash, timeout=case.timeout,
                    log=log_path.read_text(encoding="utf-8", errors="replace")
@@ -747,12 +747,12 @@ def compare(tl, case, cache_dir, keep_failures, pixels=False):
         return res
 
     def ours():
-        d = run.texyon_dir
+        d = run.qassatex_dir
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True)
         case.populate(d)
         try:
-            tl.run_texyon(case, d)
+            tl.run_qassatex(case, d)
         except subprocess.TimeoutExpired:
             return None
         log_path = d / f"{run.stem}.log"
@@ -763,54 +763,54 @@ def compare(tl, case, cache_dir, keep_failures, pixels=False):
 
     with ThreadPoolExecutor(2) as ex:
         tl_future = ex.submit(upstream) if run.tl_res is None else None
-        texyon_future = ex.submit(ours)
+        qassatex_future = ex.submit(ours)
         if tl_future:
             run.tl_res = tl_future.result()
-        run.texyon_res = texyon_future.result()
+        run.qassatex_res = qassatex_future.result()
     if requeued.exists():
         shutil.rmtree(run.tl_dir, ignore_errors=True)
-        shutil.rmtree(run.texyon_dir, ignore_errors=True)
+        shutil.rmtree(run.qassatex_dir, ignore_errors=True)
         return "requeue", []
     run.rerun_tl = None if tl_future else upstream
     try:
         return judge(tl, run, pixels)
     finally:
         shutil.rmtree(run.tl_dir, ignore_errors=True)
-        if run.texyon_res is None or not keep_failures:
-            shutil.rmtree(run.texyon_dir, ignore_errors=True)
+        if run.qassatex_res is None or not keep_failures:
+            shutil.rmtree(run.qassatex_dir, ignore_errors=True)
 
 
 def judge(tl, run, pixels):
     """The status and diff lines of a finished run."""
     if run.tl_res["crash"]:
         return "tl-crash", [run.tl_res["crash"]]
-    if run.texyon_res is None:
-        return "timeout", ["<texyon timed out>"]
-    log, pages = run.texyon_res
+    if run.qassatex_res is None:
+        return "timeout", ["<qassatex timed out>"]
+    log, pages = run.qassatex_res
     tl_log = latex_text(tl, run.tl_res["log"], run.case.main)
-    tl_pages = strip_special_dirs(normalize_xdv(tl, run.tl_res["xdv"]), tl.nested(), run.texyon_dir)
+    tl_pages = strip_special_dirs(normalize_xdv(tl, run.tl_res["xdv"]), tl.nested(), run.qassatex_dir)
     no_pages = not any(line.startswith("bop") for line in tl_pages)
     diffs = []
     if squeeze(tl_log) != squeeze(log):
         diffs += log_diff(tl_log, log)
-    # TeXyoN keeps no output after a fatal error, upstream keeps the pages shipped so far.
+    # QassaTeX keeps no output after a fatal error, upstream keeps the pages shipped so far.
     fatal = pages == NO_XDV and FATAL_RX.search(run.tl_res["log"] or "") is not None
     if tl_pages != pages and not fatal:
         diffs += window_diff(tl_pages, pages, "xdv")
     if not diffs:
-        shutil.rmtree(run.texyon_dir, ignore_errors=True)
+        shutil.rmtree(run.qassatex_dir, ignore_errors=True)
         if fatal:
             return "match-fatal", []
         return ("match-nopages" if no_pages else "match"), []
     bugs = upstream_bugs_explain(tl_log, log) if tl_pages == pages or fatal else None
     if bugs is not None:
-        shutil.rmtree(run.texyon_dir, ignore_errors=True)
+        shutil.rmtree(run.qassatex_dir, ignore_errors=True)
         return "match-upstream", [f"upstream bugs: {', '.join(map(str, bugs))}"] + diffs
     if pixels and tl_pages != pages and not no_pages and pages != NO_XDV:
         if run.rerun_tl:
             run.rerun_tl()
         same, note = same_pixels(tl, run.case, run.tl_dir / f"{run.stem.name}.xdv",
-                                 run.texyon_dir / f"{run.stem}.xdv",
+                                 run.qassatex_dir / f"{run.stem}.xdv",
                                  tl.work / "pixels" / run.case.name.replace("/", "-"))
         diffs.append(note)
         if same:
@@ -839,15 +839,15 @@ def rasterize(tl, xdv_path, out, timeout):
     return sorted(out.glob("p-*.png"))
 
 
-def same_pixels(tl, case, tl_xdv, texyon_xdv, out):
+def same_pixels(tl, case, tl_xdv, qassatex_xdv, out):
     """Whether both XDVs render to the same pages, and a note for the diff."""
     shutil.rmtree(out, ignore_errors=True)
     a = rasterize(tl, tl_xdv, out / "upstream", case.timeout)
-    b = rasterize(tl, texyon_xdv, out / "texyon", case.timeout)
+    b = rasterize(tl, qassatex_xdv, out / "qassatex", case.timeout)
     if not a or not b:
-        return False, f"pixels: {'upstream' if not a else 'TeXyoN'} XDV did not render"
+        return False, f"pixels: {'upstream' if not a else 'QassaTeX'} XDV did not render"
     if len(a) != len(b):
-        return False, f"pixels: {len(a)} pages upstream, {len(b)} TeXyoN (in {out})"
+        return False, f"pixels: {len(a)} pages upstream, {len(b)} QassaTeX (in {out})"
     differ = [n for n, (x, y) in enumerate(zip(a, b), 1) if x.read_bytes() != y.read_bytes()]
     if not differ:
         shutil.rmtree(out, ignore_errors=True)

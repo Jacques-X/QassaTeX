@@ -4,6 +4,8 @@
 
 //! MemoryIo is an IoProvider that stores "files" in in-memory buffers.
 
+use qassatex_errors::Result;
+use qassatex_status_base::StatusBackend;
 use std::{
     cell::RefCell,
     collections::HashMap,
@@ -11,8 +13,6 @@ use std::{
     rc::Rc,
     time::SystemTime,
 };
-use texyon_errors::Result;
-use texyon_status_base::StatusBackend;
 
 use crate::{
     InputFeatures, InputHandle, InputOrigin, IoProvider, OpenResult, OutputHandle, casefold_match,
@@ -278,8 +278,8 @@ impl IoProvider for MemoryIo {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use qassatex_status_base::NoopStatusBackend;
     use std::io::{BufRead, BufReader};
-    use texyon_status_base::NoopStatusBackend;
 
     #[test]
     fn casefold_name_stays_in_the_directory() {

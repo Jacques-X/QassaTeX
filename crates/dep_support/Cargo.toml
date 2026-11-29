@@ -4,7 +4,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_dep_support"
+name = "qassatex_dep_support"
 version = "0.0.0-dev.0" 
 description = """
 Support for finding third-party libraries using either pkg-config or vcpkg.

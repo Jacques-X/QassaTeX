@@ -1,4 +1,4 @@
-//! The native `texyon` binary.
+//! The native `qassatex` binary.
 
 use std::path::PathBuf;
 
@@ -19,9 +19,9 @@ pub enum Variant {
     Optimized(PathBuf),
 }
 
-/// Build `texyon` for `target` with `features` and return the binary's path.
+/// Build `qassatex` for `target` with `features` and return the binary's path.
 pub fn build(target: &str, features: &[String], variant: &Variant) -> Result<PathBuf> {
-    let mut build = Build::release("texyon", target);
+    let mut build = Build::release("qassatex", target);
     build.features = features.to_vec();
     match variant {
         Variant::Release => {}
@@ -39,14 +39,14 @@ pub fn build(target: &str, features: &[String], variant: &Variant) -> Result<Pat
     let mut cargo = build.command();
     let mupdf = deps::dir().join("mupdf");
     if mupdf.join("build/release/libmupdf.a").exists() {
-        cargo.env("TEXYON_MUPDF_DIR", &mupdf);
+        cargo.env("QASSATEX_MUPDF_DIR", &mupdf);
     }
     process::run(&mut cargo)?;
 
     let name = if target.contains("windows") {
-        "texyon.exe"
+        "qassatex.exe"
     } else {
-        "texyon"
+        "qassatex"
     };
     Ok(build.artifact(name))
 }

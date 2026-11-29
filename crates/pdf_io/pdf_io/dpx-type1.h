@@ -23,7 +23,7 @@
 #ifndef _TYPE1_H_
 #define _TYPE1_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include   "dpx-pdffont.h"
 

@@ -212,9 +212,9 @@ export interface LoadProgress {
   total?: number;
 }
 
-/** Settings for {@link TexyonEngine.create}. */
+/** Settings for {@link QassatexEngine.create}. */
 export interface EngineOptions {
-  /** URL of `texyon_wasm.wasm`. Defaults to the packaged copy. */
+  /** URL of `qassatex_wasm.wasm`. Defaults to the packaged copy. */
   moduleUrl?: string;
   /** URL of the support pack. Defaults to the packaged copy. */
   packUrl?: string;

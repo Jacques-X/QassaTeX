@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Differential test of TeXyoN against TeX Live's XeTeX.
+"""Differential test of QassaTeX against TeX Live's XeTeX.
 
 Both engines run the same documents and their normalized logs and XDV pages
 must match. A difference with a known cause is listed in known.tsv, a case
@@ -16,9 +16,9 @@ Suites:
     all     every suite
 
 Needs Linux, TeX Live 2026, a C compiler and, for --pixels, pdftoppm. The
-environment variables XETEX (TeX Live's xetex), TEXYON (default
-target/release/texyon), UPSTREAM_WORK (default target/upstream-diff) and
-TEXYON_CORPUS_DIR (default ~/.cache/texyon-corpus) override the defaults.
+environment variables XETEX (TeX Live's xetex), QASSATEX (default
+target/release/qassatex), UPSTREAM_WORK (default target/upstream-diff) and
+QASSATEX_CORPUS_DIR (default ~/.cache/qassatex-corpus) override the defaults.
 The fuzz/ generators write random probes for --probes.
 """
 
@@ -46,7 +46,7 @@ FONTS = HERE / "fonts"
 
 XETEX = os.environ.get("XETEX", "/usr/local/texlive/2026/bin/x86_64-linux/xetex")
 PLTOTF = os.environ.get("PLTOTF", str(Path(XETEX).with_name("pltotf")))
-TEXYON = os.environ.get("TEXYON", str(ROOT / "target" / "release" / "texyon"))
+QASSATEX = os.environ.get("QASSATEX", str(ROOT / "target" / "release" / "qassatex"))
 WORK = Path(os.environ.get("UPSTREAM_WORK", ROOT / "target" / "upstream-diff"))
 
 ENV = dict(os.environ, TZ="UTC", SOURCE_DATE_EPOCH="0", FORCE_SOURCE_DATE="1")
@@ -55,7 +55,7 @@ PROBE_TIMEOUT = 60
 DEFAULT_JOBS = max(1, (os.cpu_count() or 2) // 2)
 
 LOG_SUBS = [
-    # kpathsea's paths print as ./name, TeXyoN's as name.
+    # kpathsea's paths print as ./name, QassaTeX's as name.
     (re.compile(r"\(\./"), "("),
     (re.compile(r'(\\XeTeXp(ic|df)file) "\./'), r'\1 "'),
     # The XDV preamble comment and font names differ in length.
@@ -78,12 +78,12 @@ def make_bundle():
         subprocess.run([PLTOTF, pl, bundle / (pl.stem + ".tfm")], check=True, stdout=subprocess.DEVNULL)
     # The engine looks formats up under the bundle names it kept from Tectonic.
     (bundle / "tectonic-format-plain.tex").write_text("\\input knuth-plain \\dump\n")
-    # TeXyoN caches formats by this digest, so a new build must change it.
+    # QassaTeX caches formats by this digest, so a new build must change it.
     h = hashlib.sha256()
     for f in sorted(bundle.iterdir()):
         h.update(f.name.encode())
         h.update(f.read_bytes())
-    h.update(Path(TEXYON).read_bytes())
+    h.update(Path(QASSATEX).read_bytes())
     (bundle / "SHA256SUM").write_text(h.hexdigest() + "\n")
     return bundle
 
@@ -147,10 +147,10 @@ def run_tl(name, src, bundle, fmtdir):
     return d
 
 
-def run_texyon(name, src, bundle):
-    d = fresh_dir("texyon", name, src)
+def run_qassatex(name, src, bundle):
+    d = fresh_dir("qassatex", name, src)
     subprocess.run(
-        [TEXYON, "compile", "--outfmt", "xdv", "--keep-logs", "--untrusted",
+        [QASSATEX, "compile", "--outfmt", "xdv", "--keep-logs", "--untrusted",
          "-Z", "deterministic-mode", "-Z", "continue-on-errors", "--format", "plain",
          "--bundle", str(bundle), "probe.tex"],
         cwd=d, env=ENV, stdin=subprocess.DEVNULL,
@@ -165,7 +165,7 @@ def norm_log(path):
     start = next((i for i, l in enumerate(lines) if l.startswith(("(./probe.tex", "(probe.tex"))), 0)
     out = []
     for line in lines[start:]:
-        # TeXyoN's terminal holds no command line.
+        # QassaTeX's terminal holds no command line.
         if line == "<*> probe.tex":
             out += ["<*> ", "    "]
             continue
@@ -177,10 +177,10 @@ def norm_log(path):
     while out and out[-1] == "":
         out.pop()
     text = "\n".join(out)
-    # Without \end upstream reads the terminal, and TeXyoN has none.
+    # Without \end upstream reads the terminal, and QassaTeX has none.
     text = text.replace("*\n! Emergency stop.\n<*> \n    \nEnd of file on the terminal!\n\n", NO_END)
     text = text.replace("! Emergency stop\n*** (job aborted, no legal \\end found)\n", NO_END)
-    # TeXyoN's empty terminal line gives one \par before it stops.
+    # QassaTeX's empty terminal line gives one \par before it stops.
     text = text.replace("{\\par}\n" + NO_END, NO_END)
     return text.split("\n")
 
@@ -198,7 +198,7 @@ def load_list(path):
 def compare_probe(name, src, bundle, fmtdir):
     try:
         tl = run_tl(name, src, bundle, fmtdir)
-        ours = run_texyon(name, src, bundle)
+        ours = run_qassatex(name, src, bundle)
     except UpstreamCrash as e:
         return name, [f"<crash: {e}>"]
     except (OSError, subprocess.TimeoutExpired) as e:
@@ -206,12 +206,12 @@ def compare_probe(name, src, bundle, fmtdir):
     diffs = []
     a, b = norm_log(tl / "probe.log"), norm_log(ours / "probe.log")
     if a != b:
-        diffs += difflib.unified_diff(a, b, "upstream.log", "texyon.log", lineterm="", n=2)
-    # TeXyoN keeps no output after a fatal error.
+        diffs += difflib.unified_diff(a, b, "upstream.log", "qassatex.log", lineterm="", n=2)
+    # QassaTeX keeps no output after a fatal error.
     fatal = any(l.startswith(("! TeX capacity exceeded", "! Emergency stop")) for l in b)
     a, b = xdv.pages(tl / "probe.xdv"), xdv.pages(ours / "probe.xdv")
     if a != b and not fatal:
-        diffs += difflib.unified_diff(a, b, "upstream.xdv", "texyon.xdv", lineterm="", n=2)
+        diffs += difflib.unified_diff(a, b, "upstream.xdv", "qassatex.xdv", lineterm="", n=2)
     return name, diffs
 
 
@@ -227,7 +227,7 @@ def run_probes(args):
         name = str(rel.with_suffix("")).replace("/", "-")
         if not args.filters or any(f in name or f in str(rel) for f in args.filters):
             todo.append((name, path))
-    # The first probe builds TeXyoN's format, which the parallel ones then share.
+    # The first probe builds QassaTeX's format, which the parallel ones then share.
     if todo:
         compare_probe(*todo[0], bundle, fmtdir)
     with ThreadPoolExecutor(args.jobs) as ex:
@@ -268,7 +268,7 @@ def compare_case(tl, case, cache, keep, pixels):
 
 
 def run_latex(args, suites):
-    tl = latex.TeXLive(XETEX, TEXYON, WORK / "latex")
+    tl = latex.TeXLive(XETEX, QASSATEX, WORK / "latex")
     tl.prepare()
     cases = [c for s in suites for c in latex.SUITES[s](tl)]
     if args.filters:
@@ -288,7 +288,7 @@ def run_latex(args, suites):
         old.unlink()
 
     cases.sort(key=lambda c: c.cost(), reverse=True)
-    tl.warm_texyon()
+    tl.warm_qassatex()
     results = []
     tally = {}
 
@@ -343,7 +343,7 @@ def main():
     ap.add_argument("--probes", type=Path, default=PROBES, help="probe directory")
     ap.add_argument("--suite", default="probes",
                     help="comma-separated: probes, " + ", ".join(latex.SUITES) + ", or all")
-    ap.add_argument("--keep", action="store_true", help="keep TeXyoN's outputs of diverging cases")
+    ap.add_argument("--keep", action="store_true", help="keep QassaTeX's outputs of diverging cases")
     ap.add_argument("--pixels", action="store_true", help="render diverging XDVs and compare their pages")
     ap.add_argument("--timeout-scale", type=int, default=1,
                     help="multiply each case's timeout, for documents that are just slow")
@@ -352,8 +352,8 @@ def main():
 
     if not Path(XETEX).exists():
         sys.exit(f"TeX Live's xetex not found at {XETEX} (set XETEX)")
-    if not Path(TEXYON).exists():
-        sys.exit(f"texyon not found at {TEXYON} (cargo build --release, or set TEXYON)")
+    if not Path(QASSATEX).exists():
+        sys.exit(f"qassatex not found at {QASSATEX} (cargo build --release, or set QASSATEX)")
     suites = ["probes", *latex.SUITES] if args.suite == "all" else args.suite.split(",")
     unknown = [s for s in suites if s != "probes" and s not in latex.SUITES]
     if unknown:

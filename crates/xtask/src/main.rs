@@ -1,4 +1,4 @@
-//! Builds, tests and profiles TeXyoN's release artifacts: `cargo xtask --help`.
+//! Builds, tests and profiles QassaTeX's release artifacts: `cargo xtask --help`.
 
 mod bench;
 mod cargo;
@@ -25,7 +25,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use crate::session::Host;
 
 #[derive(Parser)]
-#[command(about = "Build, test and profile TeXyoN's release artifacts")]
+#[command(about = "Build, test and profile QassaTeX's release artifacts")]
 struct Cli {
     #[command(subcommand)]
     command: Task,
@@ -60,7 +60,7 @@ enum Task {
         #[arg(long)]
         out: Option<PathBuf>,
     },
-    /// Build the native `texyon` binary.
+    /// Build the native `qassatex` binary.
     Native {
         /// The target triple, the host's by default.
         #[arg(long)]
@@ -117,7 +117,7 @@ struct HostArgs {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum HostKind {
-    /// `texyon preview`.
+    /// `qassatex preview`.
     Native,
     /// The wasm module under Node.
     Wasm,
@@ -180,8 +180,8 @@ fn main() -> Result<()> {
             for seed in &seeds {
                 all.push(corpus::open(seed)?.into());
             }
-            let texyon = native::build(&cargo::host()?, &[], &native::Variant::Release)?;
-            pack::build(&texyon, None, &all, &assets(out), pack::Archive::Write)
+            let qassatex = native::build(&cargo::host()?, &[], &native::Variant::Release)?;
+            pack::build(&qassatex, None, &all, &assets(out), pack::Archive::Write)
         }
         Task::Test(args) => test::run(&args.host()?),
         Task::Bench {

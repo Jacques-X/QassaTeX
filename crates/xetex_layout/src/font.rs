@@ -3,19 +3,19 @@
 use crate::manager::FontManager;
 use crate::utils::{d_to_fix, fix_to_d};
 use crate::{Fixed, GlyphBBox, GlyphID, OTTag, PlatformFontRef};
+use qassatex_bridge_core::{CoreBridgeState, FileFormat};
+#[cfg(not(target_os = "macos"))]
+use qassatex_bridge_fontconfig as fc;
+use qassatex_bridge_freetype2 as ft;
+use qassatex_bridge_harfbuzz as hb;
+#[cfg(target_os = "macos")]
+use qassatex_mac_core::{
+    CFArray, CFDictionary, CFType, CFUrl, CTFont, CTFontDescriptor, FontAttribute, FontNameKey,
+};
 use std::ffi::{CStr, CString};
 use std::path::Path;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, OnceLock};
-use texyon_bridge_core::{CoreBridgeState, FileFormat};
-#[cfg(not(target_os = "macos"))]
-use texyon_bridge_fontconfig as fc;
-use texyon_bridge_freetype2 as ft;
-use texyon_bridge_harfbuzz as hb;
-#[cfg(target_os = "macos")]
-use texyon_mac_core::{
-    CFArray, CFDictionary, CFType, CFUrl, CTFont, CTFontDescriptor, FontAttribute, FontNameKey,
-};
 
 fn get_glyph_advance(face: &ft::Face, gid: libc::c_uint, vertical: bool) -> ft::Fixed {
     let flags = if vertical {

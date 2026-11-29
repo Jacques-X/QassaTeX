@@ -31,8 +31,8 @@ pub fn wasm() -> Result<PathBuf> {
         );
     }
     let raw = raw_dir("wasm")?;
-    let texyon = native::build(&cargo::host()?, &[], &native::Variant::Release)?;
-    let pack = training_pack(&texyon, None)?;
+    let qassatex = native::build(&cargo::host()?, &[], &native::Variant::Release)?;
+    let pack = training_pack(&qassatex, None)?;
     let module = wasm::build(&wasm::Variant::Instrumented)?;
     let profile = train(&Host::Wasm { module, pack }, &raw)?;
     wasm::build(&wasm::Variant::Optimized(profile))
@@ -65,11 +65,11 @@ fn raw_dir(name: &str) -> Result<PathBuf> {
 }
 
 /// A pack with what the training documents read, so training never waits on the network.
-fn training_pack(texyon: &Path, profile: Option<&Path>) -> Result<PathBuf> {
+fn training_pack(qassatex: &Path, profile: Option<&Path>) -> Result<PathBuf> {
     let out = cargo::target_dir().join("pgo/pack");
     let mut seeds = pack::standard_seeds()?;
     seeds.extend(corpus::training_seeds()?);
-    pack::build(texyon, profile, &seeds, &out, Archive::Skip)?;
+    pack::build(qassatex, profile, &seeds, &out, Archive::Skip)?;
     Ok(out)
 }
 

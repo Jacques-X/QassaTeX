@@ -21,7 +21,7 @@ fn run_test_program(env_vars: &[(&str, &str)]) -> String {
         .arg("--target")
         .arg(target_platform)
         .current_dir(&test_dir)
-        .env_remove("TEXYON_BUNDLE_LOCKED");
+        .env_remove("QASSATEX_BUNDLE_LOCKED");
 
     for (key, value) in env_vars {
         cmd.env(key, value);
@@ -44,7 +44,7 @@ fn test_bundle_default() {
 #[test]
 fn test_bundle_locked() {
     assert_eq!(
-        run_test_program(&[("TEXYON_BUNDLE_LOCKED", TEST_BUNDLE_LOCKED)]),
+        run_test_program(&[("QASSATEX_BUNDLE_LOCKED", TEST_BUNDLE_LOCKED)]),
         TEST_BUNDLE_LOCKED
     );
 }
@@ -52,7 +52,7 @@ fn test_bundle_locked() {
 #[test]
 fn test_bundle_locked_empty_is_ignored() {
     assert_eq!(
-        run_test_program(&[("TEXYON_BUNDLE_LOCKED", "")]),
+        run_test_program(&[("QASSATEX_BUNDLE_LOCKED", "")]),
         DEFAULT_BUNDLE_URL
     );
 }

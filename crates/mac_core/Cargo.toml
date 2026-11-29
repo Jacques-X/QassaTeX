@@ -1,7 +1,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_mac_core"
+name = "qassatex_mac_core"
 license = "MIT"
 version = "0.0.0-dev.0"
 edition = "2024"
@@ -17,5 +17,5 @@ readme = "README.md"
 libc = "0.2"
 
 [build-dependencies]
-texyon_cfg_support = { path = "../cfg_support", version = "0.0.0-dev.0" }
+qassatex_cfg_support = { path = "../cfg_support", version = "0.0.0-dev.0" }
 

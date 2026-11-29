@@ -16,7 +16,7 @@ use tempfile::TempDir;
 
 #[path = "util/mod.rs"]
 mod util;
-use crate::util::{ensure_plain_format, texyon_bin};
+use crate::util::{ensure_plain_format, qassatex_bin};
 
 lazy_static! {
     static ref TEST_ROOT: PathBuf = {
@@ -52,10 +52,10 @@ fn get_plain_format_arg() -> String {
 /// tells the Tectonic binary to go into "test mode" and use local test
 /// assets, rather than an actual network bundle.
 fn prep_tectonic(cwd: &Path, args: &[&str]) -> Command {
-    let tectonic = texyon_bin();
+    let tectonic = qassatex_bin();
 
     if fs::metadata(&tectonic).is_err() {
-        panic!("texyon binary not found at {tectonic:?}. Do you need to run `cargo build`?")
+        panic!("qassatex binary not found at {tectonic:?}. Do you need to run `cargo build`?")
     }
     println!("using tectonic binary at {tectonic:?}");
     println!("using cwd {cwd:?}");
@@ -71,11 +71,10 @@ fn prep_tectonic(cwd: &Path, args: &[&str]) -> Command {
         Command::new(tectonic)
     };
 
-    command
-        .arg("compile")
-        .args(args)
-        .current_dir(cwd)
-        .env(texyon::test_util::TEST_ROOT_ENV_VAR, TEST_ROOT.as_os_str());
+    command.arg("compile").args(args).current_dir(cwd).env(
+        qassatex::test_util::TEST_ROOT_ENV_VAR,
+        TEST_ROOT.as_os_str(),
+    );
     command
 }
 
@@ -107,7 +106,7 @@ fn run_tectonic_with_stdin(cwd: &Path, args: &[&str], stdin: &str) -> Output {
 
 fn setup_and_copy_files(files: &[&str]) -> TempDir {
     let tempdir = tempfile::Builder::new()
-        .prefix("texyon_executable_test")
+        .prefix("qassatex_executable_test")
         .tempdir()
         .unwrap();
 
@@ -221,7 +220,7 @@ fn run_with_biber_exe(executable: Option<&str>, args: &str, stdin: &str, files: 
         format!("{} {}", util::test_path(&["fake-biber.sh"]).display(), args)
     };
 
-    command.env("TEXYON_TEST_FAKE_BIBER", &test_cmd);
+    command.env("QASSATEX_TEST_FAKE_BIBER", &test_cmd);
 
     command
         .stdin(Stdio::piped())
@@ -329,7 +328,7 @@ fn biber_success() {
 
 /// Test `tectonic-biber` override: when no args passed, fall back to $PATH
 /// lookup for `tectonic-biber` first, and then `biber`. Currently defined in:
-/// [`texyon::driver::ProcessingSession::check_biber_requirement`]
+/// [`qassatex::driver::ProcessingSession::check_biber_requirement`]
 #[cfg(unix)]
 #[test]
 fn biber_tectonic_override() {
@@ -634,7 +633,7 @@ fn shell_escape_env_override() {
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .env("TEXYON_UNTRUSTED_MODE", "0");
+        .env("QASSATEX_UNTRUSTED_MODE", "0");
 
     println!("running {command:?}");
     let mut child = command.spawn().expect("tectonic failed to start");

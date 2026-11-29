@@ -23,7 +23,7 @@
 #ifndef _DVICODES_H_
 #define _DVICODES_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 /* DVI op codes */
 #define SET_CHAR_0 0

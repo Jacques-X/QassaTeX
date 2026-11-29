@@ -4,7 +4,7 @@
 use std::io::Cursor;
 
 #[cfg(test)]
-use texyon_xdv::{XdvEvents, XdvParser};
+use qassatex_xdv::{XdvEvents, XdvParser};
 
 use crate::RenderError;
 use crate::units::{SP_TO_BP, normalize_zero};

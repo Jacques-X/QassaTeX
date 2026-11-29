@@ -21,7 +21,7 @@
 #ifndef _CID_BASEFONT_H_
 #define _CID_BASEFONT_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 /* PLEASE SEND INFORMATION ON FONTS
  *

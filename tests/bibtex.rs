@@ -6,11 +6,11 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use texyon::io::{FilesystemIo, IoProvider, IoStack, MemoryIo};
-use texyon::{BibtexEngine, errors::Result};
-use texyon_bridge_core::{CoreBridgeLauncher, MinimalDriver};
-use texyon_engine_xetex::TexOutcome;
-use texyon_status_base::NoopStatusBackend;
+use qassatex::io::{FilesystemIo, IoProvider, IoStack, MemoryIo};
+use qassatex::{BibtexEngine, errors::Result};
+use qassatex_bridge_core::{CoreBridgeLauncher, MinimalDriver};
+use qassatex_engine_xetex::TexOutcome;
+use qassatex_status_base::NoopStatusBackend;
 
 #[path = "util/mod.rs"]
 mod util;

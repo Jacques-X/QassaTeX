@@ -7,7 +7,7 @@ use std::{
 };
 
 use anyhow::{Result, bail};
-use texyon_preview_protocol::session::{Response, SessionRequest};
+use qassatex_preview_protocol::session::{Response, SessionRequest};
 
 use crate::{
     project::Project,

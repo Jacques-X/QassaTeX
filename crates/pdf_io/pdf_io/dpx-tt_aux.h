@@ -21,7 +21,7 @@
 #ifndef _TT_AUX_H_
 #define _TT_AUX_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include "dpx-pdfobj.h"
 #include "dpx-sfnt.h"

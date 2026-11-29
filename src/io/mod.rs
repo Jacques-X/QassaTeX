@@ -3,11 +3,11 @@
 
 //! Extensions to Tectonic’s pluggable I/O backend.
 
-// These used to live here. They moved down into `texyon_io_base` when the
+// These used to live here. They moved down into `qassatex_io_base` when the
 // live-preview engine became its own crate, because both it and this one need
 // them and nothing about them was specific to the driver.
 
-pub use texyon_io_base::{
+pub use qassatex_io_base::{
     InputFeatures, InputHandle, InputOrigin, IoProvider, OpenResult, OutputHandle,
     digest::{self, DigestData},
     filesystem::{FilesystemIo, FilesystemPrimaryInputIo},

@@ -28,7 +28,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 #include "dpx-bmpimage.h"
 #include "dpx-dpxconf.h"
 #include "dpx-dpxfile.h"
@@ -315,7 +315,7 @@ load_image (const char *ident, const char *filename, const char *fullname,
     case IMAGE_TYPE_EPS:
         if (dpx_conf.verbose_level > 0)
             dpx_message("[EPS]");
-        dpx_warning("PostScript images are not supported by TeXyoN");
+        dpx_warning("PostScript images are not supported by QassaTeX");
         dpx_warning("for details, please see https://github.com/tectonic-typesetting/tectonic/issues/27");
         goto error;
     default:

@@ -211,7 +211,7 @@ see each other through `pub(super)`.
   with `param(f, n)`), and checkpoints share both through `Rc`.
 - `build/extension.rs` (`do_extension`, `\openout`/`\write`/`\special`, source specials).
 - `fonts.rs` (`FontState`, TFM and font parameters), `fonts/ext.rs` (loading OpenType and
-  Graphite fonts through `texyon_xetex_layout`, feature parsing, TECkit
+  Graphite fonts through `qassatex_xetex_layout`, feature parsing, TECkit
   mappings, font queries) with `fonts/ext/native.rs` (shaping and measuring native
   words and glyphs) and `fonts/ot_math.rs` (OpenType MATH), `shipout/pic.rs` (pictures).
 - `tables/save.rs` (save stack, `eqtb` definitions, sparse registers), `tables/hash.rs`,
@@ -236,7 +236,7 @@ Crate and C boundaries:
   and backs the one static pointer `with_bridge` reads. bridge-core's C global
   state (`ttbc_global_engine_enter`) is set only around calls into C that do
   their own I/O, which are the pdf_io picture probes (`bridge::with_c_io`).
-- Fonts and shaping go straight to `texyon_xetex_layout`'s Rust API:
+- Fonts and shaping go straight to `qassatex_xetex_layout`'s Rust API:
   `Font`, `LayoutEngine` (`state::FontEngineHandle`), `FontManager`, the
   glyph-box and protrusion caches. Loading a font file takes the run's
   `CoreBridgeState` (`with_bridge`). That crate has no C API. `fonts/ot_math.rs`
@@ -314,11 +314,11 @@ deliberate fix toward upstream.
 - Dashboard, after every change:
 
   ```sh
-  cargo test -p texyon --test tex-outputs
-  cargo test -p texyon --test trip
-  cargo test -p texyon --test engine_rust
-  cargo test -p texyon --test latex_goldens
-  cargo test -p texyon_engine_xetex
+  cargo test -p qassatex --test tex-outputs
+  cargo test -p qassatex --test trip
+  cargo test -p qassatex --test engine_rust
+  cargo test -p qassatex --test latex_goldens
+  cargo test -p qassatex_engine_xetex
   ```
 
   `cargo test` builds without optimization and with overflow checks, so the
@@ -326,12 +326,12 @@ deliberate fix toward upstream.
 
   Add `--test formats` for format changes, and `--test live_preview_session`
   plus `--test live_preview_replay_regressions` for checkpoint or journal work.
-- Clippy: `cargo clippy -p texyon_engine_xetex --all-targets -- -D warnings`
+- Clippy: `cargo clippy -p qassatex_engine_xetex --all-targets -- -D warnings`
   must stay clean. CI runs it on the latest stable, whose clippy can be newer
   than a local one.
 - Upstream differential tests live under `tests/upstream/` and compare the
   engine against upstream XeTeX directly. Running them with a debug
-  `texyon` binary also checks for overflow panics (`probes/limits/wrap_*`
+  `qassatex` binary also checks for overflow panics (`probes/limits/wrap_*`
   push the wraparound paths). A debug build overflows its stack on
   `cov-control-expand_depth`, which release handles.
 - `tests/algorithms/` runs small documents through INITEX in-process and
@@ -341,4 +341,4 @@ deliberate fix toward upstream.
   `tests/assets`. INITEX has no `\tracingparagraphs` or `\tracingpages`
   output here (no `stat` code), so tests show boxes and values instead.
 - `FORMAT_SERIAL` (`lib.rs`) only versions dumped formats. The default
-  bundle URL is fixed in `texyon_bundles::get_fallback_bundle_url`.
+  bundle URL is fixed in `qassatex_bundles::get_fallback_bundle_url`.

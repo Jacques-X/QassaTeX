@@ -7,14 +7,14 @@
 //! crate, unless we want to get into creating wrapper types.
 
 use flate2::read::GzDecoder;
+use qassatex_errors::Result;
 use std::io::{Read, SeekFrom};
-use texyon_errors::Result;
 
-use super::{InputFeatures, TexyonIoError};
+use super::{InputFeatures, QassatexIoError};
 
 impl<R: Read> InputFeatures for GzDecoder<R> {
     fn get_size(&mut self) -> Result<usize> {
-        Err(TexyonIoError::NotSizeable.into())
+        Err(QassatexIoError::NotSizeable.into())
     }
 
     fn get_unix_mtime(&mut self) -> Result<Option<i64>> {
@@ -25,6 +25,6 @@ impl<R: Read> InputFeatures for GzDecoder<R> {
     }
 
     fn try_seek(&mut self, _: SeekFrom) -> Result<u64> {
-        Err(TexyonIoError::NotSeekable.into())
+        Err(QassatexIoError::NotSeekable.into())
     }
 }

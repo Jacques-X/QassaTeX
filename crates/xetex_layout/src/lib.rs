@@ -6,7 +6,7 @@
 //! [Tectonic]: https://tectonic-typesetting.github.io/
 
 #[cfg(not(target_os = "macos"))]
-use texyon_bridge_fontconfig as fc;
+use qassatex_bridge_fontconfig as fc;
 
 pub mod engine;
 pub mod font;
@@ -51,7 +51,7 @@ pub type GlyphID = u16;
 pub type PlatformFontRef = fc::Pattern;
 /// A font reference from the platform's font manager.
 #[cfg(target_os = "macos")]
-pub type PlatformFontRef = texyon_mac_core::CTFontDescriptor;
+pub type PlatformFontRef = qassatex_mac_core::CTFontDescriptor;
 
 /// Does our resulting executable link correctly?
 #[test]

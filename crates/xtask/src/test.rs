@@ -4,7 +4,7 @@
 use std::fs;
 
 use anyhow::{Context, Result, ensure};
-use texyon_preview_protocol::session::{
+use qassatex_preview_protocol::session::{
     CompileReport, InlineBytes, Response, SessionRequest, Severity,
 };
 
@@ -27,7 +27,7 @@ const MAIN: &str = r"\documentclass{article}
 const CHILD: &str = "chapters/one.tex";
 
 fn child(extra: &str) -> String {
-    format!("Hello from TeXyoN.{extra}\n")
+    format!("Hello from QassaTeX.{extra}\n")
 }
 
 /// Run every check against `host`.

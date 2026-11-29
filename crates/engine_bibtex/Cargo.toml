@@ -6,7 +6,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_engine_bibtex"
+name = "qassatex_engine_bibtex"
 version = "0.0.0-dev.0" 
 description = """
 The `bibtex` program as a reusable crate.
@@ -21,10 +21,10 @@ edition = "2024"
 [dependencies]
 libc = "^0.2"
 indexmap = "2.0"
-texyon_io_base = { path = "../io_base", version = '0.0.0-dev.0' }
-texyon_bridge_core = { path = "../bridge_core", version = "0.0.0-dev.0" }
-texyon_errors = { path = "../errors", version = "0.0.0-dev.0" }
+qassatex_io_base = { path = "../io_base", version = '0.0.0-dev.0' }
+qassatex_bridge_core = { path = "../bridge_core", version = "0.0.0-dev.0" }
+qassatex_errors = { path = "../errors", version = "0.0.0-dev.0" }
 
 [dev-dependencies]
-texyon_status_base = { path = "../status_base", version = "0.0.0-dev.0" }
+qassatex_status_base = { path = "../status_base", version = "0.0.0-dev.0" }
 

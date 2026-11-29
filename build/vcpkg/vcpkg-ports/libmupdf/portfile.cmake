@@ -13,7 +13,7 @@ vcpkg_from_github(
 
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/CMakeLists.txt" DESTINATION "${SOURCE_PATH}")
 
-# MuPDF links against the HarfBuzz TeXyoN bundles, so a binary holds one copy.
+# MuPDF links against the HarfBuzz QassaTeX bundles, so a binary holds one copy.
 # vcpkg's ABI hash covers this file but not those headers, so a submodule bump
 # must change the pin below to rebuild MuPDF.
 set(BUNDLED_HARFBUZZ_VERSION "12.3.2")

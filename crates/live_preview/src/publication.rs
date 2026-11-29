@@ -1,7 +1,7 @@
 use std::{collections::BTreeMap, fmt, sync::Arc};
 
-use texyon_preview_protocol::{OperationMetrics, UpdateOutcome};
-use texyon_preview_render::{PageSvg, PageVisual};
+use qassatex_preview_protocol::{OperationMetrics, UpdateOutcome};
+use qassatex_preview_render::{PageSvg, PageVisual};
 
 use super::{FrameId, FramePhase, RequestSeq, SequenceExhausted, SourceRevision};
 
@@ -313,7 +313,7 @@ fn index_rendered<E>(
 mod tests {
     use std::collections::BTreeMap;
 
-    use texyon_preview_render::PageFingerprint;
+    use qassatex_preview_render::PageFingerprint;
 
     use super::*;
 

@@ -1,8 +1,8 @@
-# The `texyon_bundles` crate
+# The `qassatex_bundles` crate
 
-This crate is part of [TeXyoN](https://github.com/texyon-org/texyon), which grew
+This crate is part of [QassaTeX](https://github.com/texyon-org/texyon), which grew
 out of [Tectonic](https://tectonic-typesetting.github.io/). It implements various
-TeXyoN "bundles" that provide access to collections of TeX support files.
+QassaTeX "bundles" that provide access to collections of TeX support files.
 
 - [Main Git repository](https://github.com/texyon-org/texyon).
 

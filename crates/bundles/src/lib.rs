@@ -5,7 +5,7 @@
 //!
 //! A Tectonic "bundle" is a collection of TeX support files. In code, bundles
 //! implement the [`Bundle`] trait defined here, although most of the action in
-//! a bundle will be in its implementation of [`texyon_io_base::IoProvider`].
+//! a bundle will be in its implementation of [`qassatex_io_base::IoProvider`].
 //!
 //! This crate provides the following bundle implementations:
 //!
@@ -15,10 +15,10 @@
 //!   useful for testing and lightweight usage.
 //! - [`zip::ZipBundle`] for a ZIP-format bundle.
 
+use qassatex_errors::{Result, prelude::bail};
+use qassatex_io_base::{InputHandle, IoProvider, OpenResult, digest::DigestData};
+use qassatex_status_base::StatusBackend;
 use std::{fmt::Debug, io::Read, path::PathBuf};
-use texyon_errors::{Result, prelude::bail};
-use texyon_io_base::{InputHandle, IoProvider, OpenResult, digest::DigestData};
-use texyon_status_base::StatusBackend;
 
 pub mod cache;
 pub mod dir;
@@ -253,12 +253,12 @@ pub fn detect_bundle(
 
 /// Get the URL of the default bundle.
 ///
-/// Setting `${TEXYON_BUNDLE_LOCKED}` at compile time replaces it, for example
+/// Setting `${QASSATEX_BUNDLE_LOCKED}` at compile time replaces it, for example
 /// to pin a mirror or a snapshot for reproducible builds. The higher-level
-/// `texyon` crate lets the user override this setting at runtime, so prefer
+/// `qassatex` crate lets the user override this setting at runtime, so prefer
 /// that if you are in a position to use it.
 pub fn get_fallback_bundle_url() -> String {
-    match option_env!("TEXYON_BUNDLE_LOCKED") {
+    match option_env!("QASSATEX_BUNDLE_LOCKED") {
         Some(locked) if !locked.is_empty() => locked.to_owned(),
         _ => DEFAULT_BUNDLE_URL.to_owned(),
     }
@@ -266,7 +266,7 @@ pub fn get_fallback_bundle_url() -> String {
 
 /// Open the fallback bundle.
 ///
-/// The higher-level `texyon` crate provides a configuration mechanism to
+/// The higher-level `qassatex` crate provides a configuration mechanism to
 /// override the bundle URL, and that should be preferred if you are in a
 /// position to use it.
 pub fn get_fallback_bundle(only_cached: bool) -> Result<Box<dyn Bundle>> {

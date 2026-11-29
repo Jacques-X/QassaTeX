@@ -20,18 +20,18 @@ use std::{
     str::FromStr,
 };
 
-use texyon::{
+use qassatex::{
     TexEngine,
     digest::DigestData,
     io::{IoStack, MemoryIo},
 };
-use texyon_bridge_core::{CoreBridgeLauncher, DriverHooks};
-use texyon_errors::Result;
-use texyon_io_base::{
+use qassatex_bridge_core::{CoreBridgeLauncher, DriverHooks};
+use qassatex_errors::Result;
+use qassatex_io_base::{
     InputHandle, IoProvider, OpenResult, OutputHandle,
     filesystem::{FilesystemIo, FilesystemPrimaryInputIo},
 };
-use texyon_status_base::{NoopStatusBackend, StatusBackend};
+use qassatex_status_base::{NoopStatusBackend, StatusBackend};
 
 mod util;
 use crate::util::test_path;
@@ -142,7 +142,7 @@ fn test_format_generation(texname: &str, fmtname: &str, sha256: &str) {
     let mem_stdout_allowed = !DEBUG;
     let mut mem = MemoryIo::new(mem_stdout_allowed);
 
-    use texyon::io::GenuineStdoutIo;
+    use qassatex::io::GenuineStdoutIo;
     let mut stdout = GenuineStdoutIo::new();
 
     // Run the engine!

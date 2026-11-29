@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use texyon_xdv::XdvError;
+use qassatex_xdv::XdvError;
 
 /// Failure from parsing, resource resolution, or a rendering backend.
 #[derive(Clone, Debug, PartialEq, Eq)]

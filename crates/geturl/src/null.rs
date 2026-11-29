@@ -3,13 +3,13 @@
 
 //! A geturl backend that always fails.
 
+use qassatex_errors::Result;
 use std::{
     error::Error,
     fmt::{Display, Error as FmtError, Formatter},
     io::Empty,
     result::Result as StdResult,
 };
-use texyon_errors::Result;
 
 use crate::{GetUrlBackend, RangeReader};
 

@@ -19,18 +19,18 @@ LOG_CONTEXT = 300
 
 # (cause, side, pattern found right at the first difference)
 LOG_CAUSES = [
-    ("file found by case-insensitive lookup upstream", "texyon", r"^Nofile|^!LaTeXError:File`"),
+    ("file found by case-insensitive lookup upstream", "qassatex", r"^Nofile|^!LaTeXError:File`"),
     ("missing file: upstream's emergency stop is not logged", "tl", r"!Emergencystop\.<read\*>"),
     ("OpenType script list (UPSTREAM_BUGS.md 18)", "tl", r"Script'[^']*'notexplicitlysupported"),
-    ("OpenType script list (UPSTREAM_BUGS.md 18)", "texyon", r"^script=\w+;"),
-    ("file found by case-insensitive lookup upstream", "texyon", r"^LaTeXWarning:File`[^']*'notfound"),
-    ("installed font traced from freed memory upstream (UPSTREAM_BUGS.md 21)", "texyon",
+    ("OpenType script list (UPSTREAM_BUGS.md 18)", "qassatex", r"^script=\w+;"),
+    ("file found by case-insensitive lookup upstream", "qassatex", r"^LaTeXWarning:File`[^']*'notfound"),
+    ("installed font traced from freed memory upstream (UPSTREAM_BUGS.md 21)", "qassatex",
      r"^\S*\.(otf|ttf|otc|ttc)Requestedfont"),
     ("tl-nostat counts stand in for STAT tracing upstream", "tl", r"\\count3276\d"),
     ("font generated upstream (mktex is off from the next run)", "tl", r"^Badmetric\(TFM\)file"),
     ("main memory: upstream overflows", "tl", r"TeXcapacityexceeded,sorry\[mainmemorysize="),
     ("pool size: upstream overflows, both have 6.25M", "tl", r"^!TeXcapacityexceeded,sorry\[poolsize="),
-    ("TeXyoN stopped early", "texyon", r"^$"),
+    ("QassaTeX stopped early", "qassatex", r"^$"),
 ]
 # Matched against the first upstream line that differs.
 XDV_CAUSES = [
@@ -49,26 +49,26 @@ def first_changes(lines):
 def classify(path):
     lines = path.read_text(errors="replace").split("\n")
     first = lines[0] if lines else ""
-    if first.startswith(("upstream xetex", "<texyon timed out", "upstream bugs:")):
+    if first.startswith(("upstream xetex", "<qassatex timed out", "upstream bugs:")):
         return first
     if first == "--- upstream.log":
         m = re.search(r"character (\d+)", next((l for l in lines if l.startswith("@@")), ""))
         if not m:
             return "other"
         lo = min(LOG_CONTEXT, int(m.group(1)))
-        tl, texyon = (side[lo:] for side in first_changes(lines))
+        tl, qassatex = (side[lo:] for side in first_changes(lines))
         for cause, side, rx in LOG_CAUSES:
-            if re.search(rx, tl if side == "tl" else texyon):
+            if re.search(rx, tl if side == "tl" else qassatex):
                 return cause
-        if re.match(r"^File:\S+Graphicfile", tl) and "notfound" in texyon[:200]:
+        if re.match(r"^File:\S+Graphicfile", tl) and "notfound" in qassatex[:200]:
             return "file found by case-insensitive lookup upstream"
-        return f"log: upstream `{tl[:50]}` vs `{texyon[:50]}`"
+        return f"log: upstream `{tl[:50]}` vs `{qassatex[:50]}`"
     if first == "--- upstream.xdv":
-        tl, texyon = first_changes(lines)
+        tl, qassatex = first_changes(lines)
         for cause, rx in XDV_CAUSES:
             if re.search(rx, tl):
                 return cause
-        return f"xdv: `{tl.split(' ')[0]}` vs `{texyon.split(' ')[0]}`"
+        return f"xdv: `{tl.split(' ')[0]}` vs `{qassatex.split(' ')[0]}`"
     return "other"
 
 

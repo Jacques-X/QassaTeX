@@ -23,7 +23,7 @@
 #ifndef _PDFDEV_H_
 #define _PDFDEV_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include <stddef.h>
 #include <stdint.h>

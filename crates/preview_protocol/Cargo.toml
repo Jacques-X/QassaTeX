@@ -1,9 +1,9 @@
 [package]
-name = "texyon_preview_protocol"
+name = "qassatex_preview_protocol"
 version = "0.0.0-dev.0"
 license = "MIT"
 edition = "2024"
-description = "Messages shared by TeXyoN's live-preview hosts"
+description = "Messages shared by QassaTeX's live-preview hosts"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }

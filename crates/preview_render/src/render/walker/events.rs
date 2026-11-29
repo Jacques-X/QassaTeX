@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use texyon_xdv::{FileType, XdvEvents};
+use qassatex_xdv::{FileType, XdvEvents};
 
 use crate::RenderError;
 use crate::color::Color;

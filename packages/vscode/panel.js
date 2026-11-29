@@ -9,7 +9,7 @@ class PreviewPanel {
     this.onDispose = null;
     this.mediaRoot = vscode.Uri.joinPath(context.extensionUri, "media");
     this.panel = vscode.window.createWebviewPanel(
-      "texyon",
+      "qassatex",
       title,
       { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
       {
@@ -52,12 +52,12 @@ class PreviewPanel {
   <meta http-equiv="Content-Security-Policy" content="${csp}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="${media("viewer.css")}">
-  <title>TeXyoN Preview</title>
+  <title>QassaTeX Preview</title>
 </head>
 <body>
   <div id="progress" role="progressbar" aria-label="Compiling"></div>
   <div id="banner" role="alert" hidden></div>
-  <main id="pages" tabindex="0" aria-label="Preview pages"><p id="empty">Starting TeXyoN…</p></main>
+  <main id="pages" tabindex="0" aria-label="Preview pages"><p id="empty">Starting QassaTeX…</p></main>
   <div id="counter" aria-live="polite"></div>
   <script src="${media("viewer.js")}"></script>
 </body>

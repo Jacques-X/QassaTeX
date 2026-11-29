@@ -17,6 +17,10 @@
 
 use crate::{Bundle, CachableBundle, FileIndex, FileInfo, NET_RETRY_ATTEMPTS, NET_RETRY_SLEEP_MS};
 use flate2::read::GzDecoder;
+use qassatex_errors::prelude::*;
+use qassatex_geturl::{DefaultBackend, DefaultRangeReader, GetUrlBackend, RangeReader};
+use qassatex_io_base::{InputHandle, InputOrigin, IoProvider, OpenResult, digest};
+use qassatex_status_base::{NoopStatusBackend, StatusBackend, tt_note, tt_warning};
 use std::{
     collections::HashMap,
     io::{BufRead, BufReader, Cursor, Read},
@@ -24,10 +28,6 @@ use std::{
     thread,
     time::Duration,
 };
-use texyon_errors::prelude::*;
-use texyon_geturl::{DefaultBackend, DefaultRangeReader, GetUrlBackend, RangeReader};
-use texyon_io_base::{InputHandle, InputOrigin, IoProvider, OpenResult, digest};
-use texyon_status_base::{NoopStatusBackend, StatusBackend, tt_note, tt_warning};
 
 /// The internal file-information struct used by the [`ItarBundle`].
 #[derive(Clone, Debug)]
@@ -170,7 +170,7 @@ impl Bundle for ItarBundle {
         self.index.iter().map(|x| x.path().to_owned()).collect()
     }
 
-    fn get_digest(&mut self) -> Result<texyon_io_base::digest::DigestData> {
+    fn get_digest(&mut self) -> Result<qassatex_io_base::digest::DigestData> {
         let digest_text = match self.input_open_name(digest::DIGEST_NAME, &mut NoopStatusBackend {})
         {
             OpenResult::Ok(h) => {

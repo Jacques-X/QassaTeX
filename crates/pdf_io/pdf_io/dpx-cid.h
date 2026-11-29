@@ -21,7 +21,7 @@
 #ifndef _CID_H_
 #define _CID_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include <stdbool.h>
 

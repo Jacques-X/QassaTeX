@@ -1,9 +1,9 @@
 {
-  "name": "texyon",
-  "displayName": "TeXyoN Live Preview",
-  "description": "Live LaTeX preview that updates as you type, backed by a resident TeXyoN engine.",
+  "name": "qassatex",
+  "displayName": "QassaTeX Live Preview",
+  "description": "Live LaTeX preview that updates as you type, backed by a resident QassaTeX engine.",
   "version": "0.3.1",
-  "publisher": "texyon",
+  "publisher": "qassatex",
   "license": "MIT AND AGPL-3.0-or-later",
   "icon": "media/icon.png",
   "repository": {
@@ -41,61 +41,61 @@
   "contributes": {
     "commands": [
       {
-        "command": "texyon.start",
+        "command": "qassatex.start",
         "title": "Start Live Preview",
-        "category": "TeXyoN",
+        "category": "QassaTeX",
         "icon": "$(open-preview)"
       },
       {
-        "command": "texyon.stop",
+        "command": "qassatex.stop",
         "title": "Stop Live Preview",
-        "category": "TeXyoN"
+        "category": "QassaTeX"
       },
       {
-        "command": "texyon.cancel",
+        "command": "qassatex.cancel",
         "title": "Cancel In-Flight Preview",
-        "category": "TeXyoN"
+        "category": "QassaTeX"
       },
       {
-        "command": "texyon.forwardSearch",
+        "command": "qassatex.forwardSearch",
         "title": "Show Cursor in Live Preview",
-        "category": "TeXyoN",
+        "category": "QassaTeX",
         "icon": "$(go-to-file)"
       },
       {
-        "command": "texyon.exportPdf",
+        "command": "qassatex.exportPdf",
         "title": "Export PDF",
-        "category": "TeXyoN",
+        "category": "QassaTeX",
         "icon": "$(export)"
       },
       {
-        "command": "texyon.zoomIn",
+        "command": "qassatex.zoomIn",
         "title": "Zoom In",
-        "category": "TeXyoN",
+        "category": "QassaTeX",
         "icon": "$(zoom-in)"
       },
       {
-        "command": "texyon.zoomOut",
+        "command": "qassatex.zoomOut",
         "title": "Zoom Out",
-        "category": "TeXyoN",
+        "category": "QassaTeX",
         "icon": "$(zoom-out)"
       },
       {
-        "command": "texyon.zoomFit",
+        "command": "qassatex.zoomFit",
         "title": "Fit Width",
-        "category": "TeXyoN",
+        "category": "QassaTeX",
         "icon": "$(screen-normal)"
       }
     ],
     "configuration": {
-      "title": "TeXyoN Live Preview",
+      "title": "QassaTeX Live Preview",
       "properties": {
-        "texyon.executable": {
+        "qassatex.executable": {
           "type": "string",
           "default": "",
-          "description": "Path to a TeXyoN executable built with the preview-mupdf feature. Leave empty to use the one bundled with the extension."
+          "description": "Path to a QassaTeX executable built with the preview-mupdf feature. Leave empty to use the one bundled with the extension."
         },
-        "texyon.format": {
+        "qassatex.format": {
           "type": "string",
           "default": "latex",
           "description": "XeTeX format to preview with. It is built on first use."
@@ -105,75 +105,75 @@
     "menus": {
       "editor/title": [
         {
-          "command": "texyon.start",
-          "when": "resourceExtname == .tex && !texyon.previewOpen",
+          "command": "qassatex.start",
+          "when": "resourceExtname == .tex && !qassatex.previewOpen",
           "group": "navigation"
         },
         {
-          "command": "texyon.forwardSearch",
-          "when": "resourceExtname == .tex && texyon.previewOpen",
+          "command": "qassatex.forwardSearch",
+          "when": "resourceExtname == .tex && qassatex.previewOpen",
           "group": "navigation"
         },
         {
-          "command": "texyon.zoomOut",
-          "when": "activeWebviewPanelId == 'texyon'",
+          "command": "qassatex.zoomOut",
+          "when": "activeWebviewPanelId == 'qassatex'",
           "group": "navigation@1"
         },
         {
-          "command": "texyon.zoomFit",
-          "when": "activeWebviewPanelId == 'texyon'",
+          "command": "qassatex.zoomFit",
+          "when": "activeWebviewPanelId == 'qassatex'",
           "group": "navigation@2"
         },
         {
-          "command": "texyon.zoomIn",
-          "when": "activeWebviewPanelId == 'texyon'",
+          "command": "qassatex.zoomIn",
+          "when": "activeWebviewPanelId == 'qassatex'",
           "group": "navigation@3"
         },
         {
-          "command": "texyon.exportPdf",
-          "when": "activeWebviewPanelId == 'texyon'",
+          "command": "qassatex.exportPdf",
+          "when": "activeWebviewPanelId == 'qassatex'",
           "group": "navigation@4"
         }
       ],
       "commandPalette": [
         {
-          "command": "texyon.zoomIn",
-          "when": "activeWebviewPanelId == 'texyon'"
+          "command": "qassatex.zoomIn",
+          "when": "activeWebviewPanelId == 'qassatex'"
         },
         {
-          "command": "texyon.zoomOut",
-          "when": "activeWebviewPanelId == 'texyon'"
+          "command": "qassatex.zoomOut",
+          "when": "activeWebviewPanelId == 'qassatex'"
         },
         {
-          "command": "texyon.zoomFit",
-          "when": "activeWebviewPanelId == 'texyon'"
+          "command": "qassatex.zoomFit",
+          "when": "activeWebviewPanelId == 'qassatex'"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "texyon.zoomIn",
+        "command": "qassatex.zoomIn",
         "key": "ctrl+=",
         "mac": "cmd+=",
-        "when": "activeWebviewPanelId == 'texyon'"
+        "when": "activeWebviewPanelId == 'qassatex'"
       },
       {
-        "command": "texyon.zoomOut",
+        "command": "qassatex.zoomOut",
         "key": "ctrl+-",
         "mac": "cmd+-",
-        "when": "activeWebviewPanelId == 'texyon'"
+        "when": "activeWebviewPanelId == 'qassatex'"
       },
       {
-        "command": "texyon.zoomFit",
+        "command": "qassatex.zoomFit",
         "key": "ctrl+0",
         "mac": "cmd+0",
-        "when": "activeWebviewPanelId == 'texyon'"
+        "when": "activeWebviewPanelId == 'qassatex'"
       },
       {
-        "command": "texyon.forwardSearch",
+        "command": "qassatex.forwardSearch",
         "key": "ctrl+alt+j",
         "mac": "cmd+alt+j",
-        "when": "editorTextFocus && texyon.previewOpen"
+        "when": "editorTextFocus && qassatex.previewOpen"
       }
     ]
   },

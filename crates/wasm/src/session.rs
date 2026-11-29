@@ -6,11 +6,11 @@ use std::{
     time::{Duration, SystemTime},
 };
 
-use texyon_engine_xetex::EnginePreviewConfig;
-use texyon_errors::{Result, anyhow::anyhow};
-use texyon_live_preview::{DocumentRoot, PreviewSession, SessionConfig, SessionHost};
-use texyon_preview_protocol::ProtocolLimits;
-use texyon_preview_render::MupdfBackend;
+use qassatex_engine_xetex::EnginePreviewConfig;
+use qassatex_errors::{Result, anyhow::anyhow};
+use qassatex_live_preview::{DocumentRoot, PreviewSession, SessionConfig, SessionHost};
+use qassatex_preview_protocol::ProtocolLimits;
+use qassatex_preview_render::MupdfBackend;
 
 use crate::{host, io::HostIo, resources::HostResources, support::HostEngineSupport};
 

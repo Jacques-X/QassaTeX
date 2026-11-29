@@ -33,7 +33,7 @@
 #include <string.h>
 #include <sys/types.h>
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 #include "dpx-cff.h"
 #include "dpx-cff_dict.h"
 #include "dpx-cff_types.h"
@@ -2541,7 +2541,7 @@ scan_special_config (const char **start, const char *end, int *opt_flags,
       dpx_warning("Error reading argument for \"-g\" option: %s", arg);
     }
   } else {
-    dpx_warning("TeXyoN doesn't support '%s' config special"
+    dpx_warning("QassaTeX doesn't support '%s' config special"
                 " or the argument is missing", option);
   }
 

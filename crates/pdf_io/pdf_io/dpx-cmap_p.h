@@ -21,7 +21,7 @@
 #ifndef _CMAP_P_H_
 #define _CMAP_P_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include "dpx-cid.h"
 

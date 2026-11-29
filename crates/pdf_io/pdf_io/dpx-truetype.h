@@ -23,7 +23,7 @@
 #ifndef _TRUETYPE_H_
 #define _TRUETYPE_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include   "dpx-pdffont.h"
 

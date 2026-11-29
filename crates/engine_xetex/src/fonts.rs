@@ -694,7 +694,7 @@ fn load_native_font(st: &mut EngineState, font: FontSpec, name: &[u8]) -> Result
     Ok(font_ptr)
 }
 
-pub(crate) type FontEngineHandle = texyon_xetex_layout::LayoutEngine<'static>;
+pub(crate) type FontEngineHandle = qassatex_xetex_layout::LayoutEngine<'static>;
 
 pub(crate) struct FontState {
     pub loaded_font_mapping: Option<Arc<FontMappingHandle>>,
@@ -733,7 +733,7 @@ pub(crate) struct FontState {
     pub mapped_text: Vec<u16>,
     pub cp_codes: ProtrusionCodes,
     /// Glyph bounds in TeX points, valid for the fonts through `font_ptr`.
-    pub glyph_bboxes: RefCell<BTreeMap<(FontId, u16), texyon_xetex_layout::GlyphBBox>>,
+    pub glyph_bboxes: RefCell<BTreeMap<(FontId, u16), qassatex_xetex_layout::GlyphBBox>>,
 }
 
 impl Default for FontState {

@@ -2,7 +2,7 @@
 
 use std::{cell::RefCell, collections::HashMap, path::Path};
 
-use texyon_preview_render::{
+use qassatex_preview_render::{
     RenderError, Resource, ResourceKind, ResourceProvider, ResourceRequest,
 };
 

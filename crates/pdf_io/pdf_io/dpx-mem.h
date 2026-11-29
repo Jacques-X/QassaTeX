@@ -23,7 +23,7 @@
 #ifndef _MEM_H_
 #define _MEM_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include <stdint.h>
 #include <stdlib.h>

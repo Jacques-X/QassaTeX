@@ -10,8 +10,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 use std::{mem, panic};
 
-use texyon_bridge_core::{CoreBridgeLauncher, CoreBridgeState};
-use texyon_errors::prelude::*;
+use qassatex_bridge_core::{CoreBridgeLauncher, CoreBridgeState};
+use qassatex_errors::prelude::*;
 
 use crate::engine::{
     InitOutcome, cleanup, initialize_engine, release_operation_inputs, resume_resident_document,

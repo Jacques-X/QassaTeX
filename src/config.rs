@@ -9,13 +9,13 @@
 //! running the command-line client. So we begrudgingly have a *little*
 //! configuration.
 
+use qassatex_bundles::{Bundle, detect_bundle};
+use qassatex_io_base::app_dirs;
 use serde::{Deserialize, Serialize};
 use std::{
     path::PathBuf,
     sync::atomic::{AtomicBool, Ordering},
 };
-use texyon_bundles::{Bundle, detect_bundle};
-use texyon_io_base::app_dirs;
 
 use crate::errors::{ErrorKind, Result};
 
@@ -156,7 +156,7 @@ impl PersistentConfig {
 
 impl Default for PersistentConfig {
     fn default() -> Self {
-        let url = texyon_bundles::get_fallback_bundle_url();
+        let url = qassatex_bundles::get_fallback_bundle_url();
 
         PersistentConfig {
             default_bundles: vec![BundleInfo { url }],

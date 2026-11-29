@@ -1,6 +1,6 @@
-# The `texyon_bridge_freetype2` crate
+# The `qassatex_bridge_freetype2` crate
 
-This crate is part of [TeXyoN](https://github.com/texyon-org/texyon), which grew
+This crate is part of [QassaTeX](https://github.com/texyon-org/texyon), which grew
 out of [Tectonic](https://tectonic-typesetting.github.io/). It exposes the *C* API
 of the [FreeType] font rendering engine within the Rust/Cargo build framework,
 **with no Rust bindings**.
@@ -17,7 +17,7 @@ There are a variety of other low-level FreeType-related crates available, includ
 
 This package is distinctive because:
 
-- It uses TeXyoN’s dependency-finding framework, which supports both
+- It uses QassaTeX’s dependency-finding framework, which supports both
   [pkg-config] and [vcpkg].
 - It ensures that FreeType’s C API is exposed to Cargo.
 
@@ -38,7 +38,7 @@ suffice:
 ```rust
 #[allow(unused_imports)]
 #[allow(clippy::single_component_path_imports)]
-use texyon_bridge_freetype2;
+use qassatex_bridge_freetype2;
 ```
 
 

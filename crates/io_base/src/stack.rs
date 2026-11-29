@@ -4,8 +4,8 @@
 //! An "I/O stack" is an I/O provider that delegates requests to
 //! a series of sub-providers in turn.
 
+use qassatex_status_base::StatusBackend;
 use std::path::PathBuf;
-use texyon_status_base::StatusBackend;
 
 use super::{InputHandle, IoProvider, OpenResult, OutputHandle};
 

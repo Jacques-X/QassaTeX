@@ -1,7 +1,7 @@
 // Copyright 2021-2022 the Tectonic Project
 // Licensed under the MIT License.
 
-//! The XeTeX engine of TeXyoN, ported to Rust and kept resident for live preview.
+//! The XeTeX engine of QassaTeX, ported to Rust and kept resident for live preview.
 //!
 //! [`TexEngine`] runs one batch compile. [`IncrementalXeTeXSession`] keeps an
 //! engine alive between edits and replays from the nearest checkpoint.
@@ -10,8 +10,8 @@
 
 use std::time::SystemTime;
 
-use texyon_bridge_core::{CoreBridgeLauncher, EngineAbortedError};
-use texyon_errors::prelude::*;
+use qassatex_bridge_core::{CoreBridgeLauncher, EngineAbortedError};
+use qassatex_errors::prelude::*;
 
 use crate::state::ConfigState;
 
@@ -178,7 +178,7 @@ impl TexEngine {
 
 mod linkage {
     // Anonymous imports deliberately make Cargo link these bridge crates.
-    use {texyon_bridge_icu as _, texyon_pdf_io as _};
+    use {qassatex_bridge_icu as _, qassatex_pdf_io as _};
 }
 
 #[test]

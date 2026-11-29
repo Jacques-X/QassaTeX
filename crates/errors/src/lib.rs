@@ -79,7 +79,7 @@ impl error::Error for AnnotatedMessage {}
 /// # Example
 ///
 /// ```
-/// # use texyon_errors::{atry, Result};
+/// # use qassatex_errors::{atry, Result};
 /// # fn my_fallible_operation(a: bool, b: bool) -> Result<()> { Ok(()) }
 /// # fn my_caller() -> Result<()> {
 /// # let arg = true;

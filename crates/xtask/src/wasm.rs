@@ -17,7 +17,7 @@ use crate::{
 /// The module's target triple.
 pub const TARGET: &str = "wasm32-wasip1";
 /// The module's file name, in the build and in an assets directory.
-pub const MODULE: &str = "texyon_wasm.wasm";
+pub const MODULE: &str = "qassatex_wasm.wasm";
 
 /// How the module is compiled.
 pub enum Variant {
@@ -34,7 +34,7 @@ pub enum Variant {
 /// Build the module and return the path cargo wrote it to.
 pub fn build(variant: &Variant) -> Result<PathBuf> {
     let sdk = WasiSdk::locate()?;
-    let mut build = Build::release("texyon_wasm", TARGET);
+    let mut build = Build::release("qassatex_wasm", TARGET);
     build.rustflags = sdk.rustflags();
     match variant {
         Variant::Debug => build.release = false,
@@ -98,7 +98,7 @@ fn check_imports(module: &[u8]) -> Result<()> {
         .into_iter()
         .filter(|(module, name)| match module.as_str() {
             "wasi_snapshot_preview1" => false,
-            "env" => !name.starts_with("texyon_host_"),
+            "env" => !name.starts_with("qassatex_host_"),
             _ => true,
         })
         .map(|(module, name)| format!("{module}::{name}"))
@@ -240,7 +240,7 @@ mod tests {
     fn host_imports_pass() {
         let bytes = module(&[
             ("wasi_snapshot_preview1", "fd_write", FUNCTION),
-            ("env", "texyon_host_read_file", FUNCTION),
+            ("env", "qassatex_host_read_file", FUNCTION),
         ]);
         assert!(check_imports(&bytes).is_ok());
     }

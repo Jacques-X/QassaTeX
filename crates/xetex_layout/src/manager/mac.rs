@@ -3,13 +3,13 @@ use crate::manager::{
     FontInfo, FontManager, FontManagerBackend, FontMaps, NameCollection,
     base_get_op_size_rec_and_style_flags,
 };
-use std::borrow::Cow;
-use std::ffi::{CStr, CString};
-use texyon_bridge_core::CoreBridgeState;
-use texyon_mac_core::{
+use qassatex_bridge_core::CoreBridgeState;
+use qassatex_mac_core::{
     CFArray, CFDictionary, CFSet, CFString, CFUrl, CTFont, CTFontDescriptor, CoreType,
     FontAttribute, FontNameKey,
 };
+use std::borrow::Cow;
+use std::ffi::{CStr, CString};
 
 fn find_fonts_with_name(name: CFString, key: FontAttribute) -> CFArray<CTFontDescriptor> {
     let attributes = CFDictionary::new([(key.to_str(), name.into_ty())]);

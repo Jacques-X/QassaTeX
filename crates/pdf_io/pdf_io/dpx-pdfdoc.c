@@ -35,7 +35,7 @@
 #include <string.h>
 #include <time.h>
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 #include "dpx-dpxconf.h"
 #include "dpx-dpxutil.h"
 #include "dpx-dvipdfmx.h"

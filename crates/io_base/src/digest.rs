@@ -3,12 +3,12 @@
 
 //! Helpers to tidy up the computation of digests in various places.
 
+use qassatex_errors::{Error, Result};
 use std::{
     fmt, fs,
     path::{Path, PathBuf},
     str::FromStr,
 };
-use texyon_errors::{Error, Result};
 use thiserror::Error as ThisError;
 
 pub use sha2::Digest;

@@ -4,26 +4,26 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::Mutex;
 
-use texyon::engines::tex::{
+use qassatex::engines::tex::{
     Diagnostic, DiagnosticKind, EngineCancellation, EnginePreviewConfig, IncrementalXeTeXSession,
     SourceSnapshot, SyncIndex, SyncRect, TexEngine, TexOutcome,
 };
-use texyon::io::testing::SingleInputFileIo;
-use texyon::io::{IoProvider, IoStack, MemoryIo};
-use texyon::live_preview::{
+use qassatex::io::testing::SingleInputFileIo;
+use qassatex::io::{IoProvider, IoStack, MemoryIo};
+use qassatex::live_preview::{
     AssembledDocument, DocumentAssembler, DocumentFragment, DocumentRoot, FramePatch, FrameSink,
     PreviewSession, PreviewWorkerProcessor, ResidentEngineOutput, ResidentEngineSupport,
     ResidentPreviewProcessor, ResidentXeTeX, SessionConfig, SessionHost, SourceSet, WorkerRun,
 };
-use texyon_bridge_core::{CoreBridgeLauncher, MinimalDriver};
-use texyon_io_base::stdstreams::BufferedPrimaryIo;
-use texyon_preview_protocol::{
+use qassatex_bridge_core::{CoreBridgeLauncher, MinimalDriver};
+use qassatex_io_base::stdstreams::BufferedPrimaryIo;
+use qassatex_preview_protocol::{
     FramePhase, OperationMetrics, ProtocolLimits, RequestSeq, SourceFile,
 };
-use texyon_preview_render::{
+use qassatex_preview_render::{
     NullBackend, RenderError, Resource, ResourceKind, ResourceProvider, ResourceRequest,
 };
-use texyon_status_base::NoopStatusBackend;
+use qassatex_status_base::NoopStatusBackend;
 
 #[path = "util/mod.rs"]
 mod util;
@@ -1682,7 +1682,7 @@ impl ResourceProvider for ClassicResources {
 struct InlineSources;
 
 impl SessionHost for InlineSources {
-    fn read_source(&mut self, _path: &str) -> texyon_errors::Result<Option<Vec<u8>>> {
+    fn read_source(&mut self, _path: &str) -> qassatex_errors::Result<Option<Vec<u8>>> {
         Ok(None)
     }
 }

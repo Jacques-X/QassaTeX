@@ -3,7 +3,7 @@
 use std::ffi::c_int;
 use std::rc::Rc;
 
-use texyon_xetex_layout::{FloatPoint, GlyphBBox};
+use qassatex_xetex_layout::{FloatPoint, GlyphBBox};
 
 use super::{FONT_FLAGS_COLORED, FONT_FLAGS_VERTICAL, d2fix, fix2d};
 use crate::base::units::{FontId, Scaled, StrNumber};

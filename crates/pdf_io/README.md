@@ -1,6 +1,6 @@
-# The `texyon_pdf_io` crate
+# The `qassatex_pdf_io` crate
 
-This crate is part of [TeXyoN](https://github.com/texyon-org/texyon), which grew
+This crate is part of [QassaTeX](https://github.com/texyon-org/texyon), which grew
 out of [Tectonic](https://tectonic-typesetting.github.io/). It provides the PDF,
 XDV, and image I/O capabilities of [XeTeX]’s `xdvipdfmx` as a crate, *currently
 providing only a C API*.
@@ -19,7 +19,7 @@ yet.
 [vcpkg]: https://github.com/microsoft/vcpkg
 
 If your project depends on this crate, Cargo will export for your build script
-an environment variable named `DEP_TEXYON_PDF_IO_INCLUDE_PATH`, which will be
+an environment variable named `DEP_QASSATEX_PDF_IO_INCLUDE_PATH`, which will be
 a semicolon-separated list of directories enabling your code to include the
 `dpx-*.h` headers.
 
@@ -30,7 +30,7 @@ suffice:
 ```rust
 #[allow(unused_imports)]
 #[allow(clippy::single_component_path_imports)]
-use texyon_pdf_io;
+use qassatex_pdf_io;
 ```
 
 

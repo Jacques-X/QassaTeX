@@ -1,11 +1,11 @@
-# @texyon/wasm
+# @qassatex/wasm
 
-TeXyoN, a LaTeX engine built for live preview, compiled to WebAssembly.
+QassaTeX, a LaTeX engine built for live preview, compiled to WebAssembly.
 
 ```ts
-import { TexyonEngine } from "@texyon/wasm";
+import { QassatexEngine } from "@qassatex/wasm";
 
-const engine = await TexyonEngine.create();
+const engine = await QassatexEngine.create();
 
 const result = await engine.compile({
     "main.tex": source,
@@ -23,12 +23,12 @@ whose appearance changed. Everything runs in a Worker.
 ## Setup
 
 ```sh
-npm install @texyon/wasm
+npm install @qassatex/wasm
 ```
 
-The package ships the module (`texyon_wasm.wasm`) and the support pack
-(`texyon-pack.tar.gz`, the format and a common set of classes, packages and
-fonts). `TexyonEngine.create()` loads both from next to its own code, and
+The package ships the module (`qassatex_wasm.wasm`) and the support pack
+(`qassatex-pack.tar.gz`, the format and a common set of classes, packages and
+fonts). `QassatexEngine.create()` loads both from next to its own code, and
 bundlers copy them into the build. Pass `moduleUrl` and `packUrl` to serve them
 from elsewhere. Both are resolved against the page.
 
@@ -45,7 +45,7 @@ To build from source, run `cargo xtask pack` and `cargo xtask wasm`, see
 
 ## API
 
-### `TexyonEngine.create(options?)`
+### `QassatexEngine.create(options?)`
 
 Starts the engine and resolves once it can typeset. Options: `moduleUrl`,
 `packUrl`, `bundleUrl`, `workerUrl`, `primary` (default `main.tex`), `raster`,
@@ -106,8 +106,8 @@ Stop the running compile, keeping the previous preview, or shut the engine down.
 
 ## License
 
-The TypeScript in this package is MIT. The bundled engine, `texyon_wasm.wasm`,
+The TypeScript in this package is MIT. The bundled engine, `qassatex_wasm.wasm`,
 links MuPDF and is distributed under AGPL-3.0-or-later as a whole, so serving
 it to browsers means offering its source, which is
-[texyon-org/texyon](https://github.com/texyon-org/texyon) at the published
+[texyon-org/qassatex](https://github.com/texyon-org/texyon) at the published
 version. See `THIRD_PARTY_NOTICES.md`.

@@ -5,8 +5,8 @@ use std::ffi::c_int;
 use std::str;
 use std::sync::Arc;
 
-use texyon_bridge_harfbuzz::Feature;
-use texyon_xetex_layout::{
+use qassatex_bridge_harfbuzz::Feature;
+use qassatex_xetex_layout::{
     Engine, EngineOptions, Font, FontManager, LayoutEngine, PlatformFontRef,
 };
 

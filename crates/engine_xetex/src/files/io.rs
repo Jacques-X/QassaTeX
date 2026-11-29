@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::io::Error;
 use std::{iter, mem, ptr, slice};
 
-use texyon_bridge_core::EOF;
+use qassatex_bridge_core::EOF;
 
 use crate::base::cmd::Cmd;
 use crate::base::consts::{BIGGEST_USV, CLOSED, EMPTY_STRING, INVALID_HANDLE, JUST_OPEN};
@@ -219,11 +219,11 @@ pub(crate) fn open_input_file(
     path: &[u8],
     filefmt: FileFormat,
 ) -> Option<(usize, FoundInput)> {
-    let handle = if filefmt == FileFormat::TexyonPrimary {
+    let handle = if filefmt == FileFormat::QassatexPrimary {
         input_open_primary()
     } else if path.first() == Some(&b'|') {
         // TeX Live without shell escape takes the name as a file, which is not found.
-        warn_host(st, "TeXyoN cannot read from shell commands");
+        warn_host(st, "QassaTeX cannot read from shell commands");
         return None;
     } else {
         input_open(path, filefmt, false)
@@ -233,7 +233,7 @@ pub(crate) fn open_input_file(
         return None;
     }
 
-    let name = if filefmt == FileFormat::TexyonPrimary {
+    let name = if filefmt == FileFormat::QassatexPrimary {
         path.to_vec()
     } else {
         last_found_name(path)
@@ -1109,7 +1109,7 @@ pub(crate) fn start_input(
     let format = if primary_input_name.is_none() {
         FileFormat::Tex
     } else {
-        FileFormat::TexyonPrimary
+        FileFormat::QassatexPrimary
     };
 
     let scanned = if let Some(name) = primary_input_name {

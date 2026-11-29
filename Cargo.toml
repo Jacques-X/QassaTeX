@@ -5,7 +5,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon"
+name = "qassatex"
 version = "0.0.0-dev.0"
 description = """
 A fast, embeddable TeX/LaTeX engine: XeTeX ported to Rust, with incremental live preview.
@@ -66,7 +66,7 @@ missing_docs = "deny"
 undocumented_unsafe_blocks = "deny"
 
 [lib]
-name = "texyon"
+name = "qassatex"
 crate-type = ["rlib"]
 
 [dependencies]
@@ -78,20 +78,20 @@ quick-xml = "0.37"
 serde = { version = "^1.0", features = ["derive"] }
 sha2 = "^0.10"
 clap = { version = "4.5.1", features = ["derive"] }
-texyon_bridge_core = { path = "crates/bridge_core", version = "0.0.0-dev.0" }
-texyon_bundles = { path = "crates/bundles", version = "0.0.0-dev.0", default-features = false }
-texyon_engine_bibtex = { path = "crates/engine_bibtex", version = "0.0.0-dev.0" }
-texyon_engine_xdvipdfmx = { path = "crates/engine_xdvipdfmx", version = "0.0.0-dev.0" }
-texyon_engine_xetex = { path = "crates/engine_xetex", version = "0.0.0-dev.0" }
-texyon_errors = { path = "crates/errors", version = "0.0.0-dev.0" }
-texyon_geturl = { path = "crates/geturl", version = "0.0.0-dev.0", default-features = false }
-texyon_io_base = { path = "crates/io_base", version = "0.0.0-dev.0" }
-texyon_live_preview = { path = "crates/live_preview", version = "0.0.0-dev.0" }
-texyon_preview_protocol = { path = "crates/preview_protocol", version = "0.0.0-dev.0" }
-texyon_preview_render = { path = "crates/preview_render", version = "0.0.0-dev.0" }
-texyon_status_base = { path = "crates/status_base", version = "0.0.0-dev.0" }
-texyon_xdv = { path = "crates/xdv", version = "0.0.0-dev.0" }
-texyon_xetex_layout = { path = "crates/xetex_layout", version = "0.0.0-dev.0" }
+qassatex_bridge_core = { path = "crates/bridge_core", version = "0.0.0-dev.0" }
+qassatex_bundles = { path = "crates/bundles", version = "0.0.0-dev.0", default-features = false }
+qassatex_engine_bibtex = { path = "crates/engine_bibtex", version = "0.0.0-dev.0" }
+qassatex_engine_xdvipdfmx = { path = "crates/engine_xdvipdfmx", version = "0.0.0-dev.0" }
+qassatex_engine_xetex = { path = "crates/engine_xetex", version = "0.0.0-dev.0" }
+qassatex_errors = { path = "crates/errors", version = "0.0.0-dev.0" }
+qassatex_geturl = { path = "crates/geturl", version = "0.0.0-dev.0", default-features = false }
+qassatex_io_base = { path = "crates/io_base", version = "0.0.0-dev.0" }
+qassatex_live_preview = { path = "crates/live_preview", version = "0.0.0-dev.0" }
+qassatex_preview_protocol = { path = "crates/preview_protocol", version = "0.0.0-dev.0" }
+qassatex_preview_render = { path = "crates/preview_render", version = "0.0.0-dev.0" }
+qassatex_status_base = { path = "crates/status_base", version = "0.0.0-dev.0" }
+qassatex_xdv = { path = "crates/xdv", version = "0.0.0-dev.0" }
+qassatex_xetex_layout = { path = "crates/xetex_layout", version = "0.0.0-dev.0" }
 tempfile = "^3.1"
 termcolor = "^1.1"
 toml = "^0.8"
@@ -108,8 +108,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # by default keeps `cargo build` behaving exactly as before while letting a
 # --no-default-features wasm build skip the binary instead of failing on it.
 [[bin]]
-name = "texyon"
-path = "src/bin/texyon/main.rs"
+name = "qassatex"
+path = "src/bin/qassatex/main.rs"
 required-features = ["cli"]
 
 [features]
@@ -118,18 +118,18 @@ default = ["cli", "geturl-reqwest"]
 # The command-line program, which a WebAssembly build of the library skips.
 cli = []
 
-external-harfbuzz = ["texyon_engine_xetex/external-harfbuzz"]
+external-harfbuzz = ["qassatex_engine_xetex/external-harfbuzz"]
 
-geturl-curl = ["texyon_bundles/geturl-curl", "texyon_geturl/curl"]
-geturl-reqwest = ["texyon_bundles/geturl-reqwest", "texyon_geturl/reqwest"]
+geturl-curl = ["qassatex_bundles/geturl-curl", "qassatex_geturl/curl"]
+geturl-reqwest = ["qassatex_bundles/geturl-reqwest", "qassatex_geturl/reqwest"]
 geturl-wasm-fetch = [
-    "texyon_bundles/geturl-wasm-fetch",
-    "texyon_geturl/wasm-fetch",
+    "qassatex_bundles/geturl-wasm-fetch",
+    "qassatex_geturl/wasm-fetch",
 ]
 
 native-tls-vendored = [
-    "texyon_bundles/native-tls-vendored",
-    "texyon_geturl/native-tls-vendored",
+    "qassatex_bundles/native-tls-vendored",
+    "qassatex_geturl/native-tls-vendored",
 ]
 
 # developer feature to compile with the necessary flags for profiling tectonic.
@@ -138,8 +138,8 @@ profile = []
 # The native SVG backend links MuPDF, whose distribution terms are AGPL.
 # Keep it opt-in so the portable/MIT library build remains unchanged.
 preview-mupdf = [
-    "texyon_live_preview/preview-mupdf",
-    "texyon_preview_render/backend-mupdf",
+    "qassatex_live_preview/preview-mupdf",
+    "qassatex_preview_render/backend-mupdf",
 ]
 
 [dev-dependencies]

@@ -1,6 +1,6 @@
 # XeTeX bugs found while porting
 
-Bugs in upstream XeTeX that the port ran into, with what TeXyoN does about each. Line numbers are
+Bugs in upstream XeTeX that the port ran into, with what QassaTeX does about each. Line numbers are
 in the TeX Live 2026 `xetex.web` (XeTeX 0.999998) and its C++ sources. Every repro was checked
 against TeX Live 2026 `xetex` with plain XeTeX (`xetex -no-pdf file.tex`) unless the entry says
 otherwise.
@@ -15,7 +15,7 @@ otherwise.
 - **Repro:** `\XeTeXinterchartoks 4096 0 {x}` is accepted without an error (4097 gives "Bad
   character class") and writes one word past the root index node. Probe `mainloop-interchartoks_tfm`.
 - **Fix:** `if (cur_val<0)or(cur_val>=char_class_limit)`.
-- **TeXyoN:** rejects 4096 with "Bad character class" (`scan/numbers.rs`). Listed in
+- **QassaTeX:** rejects 4096 with "Bad character class" (`scan/numbers.rs`). Listed in
   `tests/upstream/known.tsv`, test `interchartoks_classes_stop_below_the_ignored_class`.
 
 ## 2. `do_marks` visits 16 of the 64 slots of each index node
@@ -29,7 +29,7 @@ otherwise.
 - **Repro:** `\marks20{B}\marks2{B}` on page 1. On page 2 `\topmarks2` is `B` and `\topmarks20`
   is empty.
 - **Fix:** `for i:=0 to 63 do`.
-- **TeXyoN:** visits all 64, test `every_mark_class_carries_over`.
+- **QassaTeX:** visits all 64, test `every_mark_class_carries_over`.
 
 ## 3. Interword space shaping can read a kern as a native word
 
@@ -45,7 +45,7 @@ otherwise.
   \XeTeXlinebreaklocale "en" \noindent foo \kern1pt x\showlists` adds `\kern -0.99998 (space
   adjustment)` after the glue. Without the locale an empty word is appended and no kern appears.
 - **Fix:** skip the measurement when `tail` is not a native word.
-- **TeXyoN:** skips the kern when the tail is not a native word (`shape_interword_space`).
+- **QassaTeX:** skips the kern when the tail is not a native word (`shape_interword_space`).
 
 ## 4. `\ifcsname` with one character above U+FFFF reads past `null_cs`
 
@@ -57,7 +57,7 @@ otherwise.
 - **Repro:** with `\😀` undefined, `\ifcsname 😀\endcsname yes\else no\fi` gives yes. Probe
   `etex-ifcsname_astral_undefined`.
 - **Fix:** test `(m>first+1)or(buffer[first]>@"FFFF)` before `m=first`, as in `\csname`.
-- **TeXyoN:** looks the name up in the hash (`expand.rs`). Listed in `tests/upstream/known.tsv`.
+- **QassaTeX:** looks the name up in the hash (`expand.rs`). Listed in `tests/upstream/known.tsv`.
 
 ## 5. `\partokenname` after a prefix or `\accent` is a confusion
 
@@ -72,7 +72,7 @@ otherwise.
   pdfTeX shares the change file.
 - **Fix:** test `cur_cmd>max_non_prefixed_command` and `cur_cmd<partoken_name` in both places, or
   number `partoken_name` below `max_non_prefixed_command`.
-- **TeXyoN:** the first fix (`Cmd::MAX_PREFIXED_COMMAND`). A prefix gets "You can't use a prefix
+- **QassaTeX:** the first fix (`Cmd::MAX_PREFIXED_COMMAND`). A prefix gets "You can't use a prefix
   with", and `do_assignments` stops at `\partokenname`, which then runs as usual. Test
   `partokenname_takes_no_prefix_and_ends_assignments`, listed in `tests/upstream/known.tsv`.
 
@@ -93,7 +93,7 @@ otherwise.
   `xetex-nested_name_in_font_size`.
 - **Fix:** save the scanned name in locals before scanning further, as `new_font` already does
   for `u` and `t`.
-- **TeXyoN:** each scan returns its own name, so the font is `cmr10` and the picture `b.pdf`.
+- **QassaTeX:** each scan returns its own name, so the font is `cmr10` and the picture `b.pdf`.
   Listed in `tests/upstream/known.tsv`, test `a_name_scanned_inside_a_font_size_keeps_the_font_name`.
 
 ## 7. `\tracingstacklevels` traces the first input file as the log file
@@ -105,7 +105,7 @@ otherwise.
 - **Repro:** `xetex '\tracingstacklevels=1 \input a'` logs `~INPUT a.log`. Files input later
   are traced by their own names.
 - **Fix:** print the trace before `open_log_file`, or save `cur_name`/`cur_ext` around it.
-- **TeXyoN:** prints the input's own name, test `the_first_input_is_traced_by_its_own_name`.
+- **QassaTeX:** prints the input's own name, test `the_first_input_is_traced_by_its_own_name`.
 
 ## 8. An unquoted native font is loaded under its TFM lookup name
 
@@ -122,7 +122,7 @@ otherwise.
   `xetex-unquoted_native_font_name`.
 - **Fix:** pass the name as written to the native fallback and keep the TFM form for the TFM
   lookup only.
-- **TeXyoN:** that fix. Unquoted and quoted names load the same native font when no TFM exists.
+- **QassaTeX:** that fix. Unquoted and quoted names load the same native font when no TFM exists.
   One cost: unquoted `DejaVuSans.ttf` no longer finds the installed `DejaVuSans`, as quoted
   `"DejaVuSans.ttf"` already did not. Listed in `tests/upstream/known.tsv`, tests
   `an_unquoted_native_font_keeps_its_name_as_written` and `an_unquoted_native_font_loads_its_mapping`.
@@ -139,7 +139,7 @@ otherwise.
   with `\noindent\prevgraf=2147483647`, which is set 20pt wide and shifted 20pt. Probe
   `par-wrapped_prevgraf_stale_hang`.
 - **Fix:** set `first_width:=hsize` and `first_indent:=0` when `hang_indent=0`.
-- **TeXyoN:** that fix, so the paragraph keeps the full `\hsize`. Listed in
+- **QassaTeX:** that fix, so the paragraph keeps the full `\hsize`. Listed in
   `tests/upstream/known.tsv`, test `a_wrapped_prevgraf_without_hanging_indent_keeps_the_full_measure`.
 
 ## 10. A dimension scanned during another dimension's units clears its overflow
@@ -154,7 +154,7 @@ otherwise.
   `\dimen0=3000000 true\ifdim0pt=0pt \fi sp` gives no error and `1.39697pt`. Probe
   `limits-nested_dimen_overflow`.
 - **Fix:** save `arith_error` on entry to `scan_dimen` and restore it on exit, as `scan_expr` does.
-- **TeXyoN:** each dimension keeps its own overflow, so both report "Dimension too large". Listed in
+- **QassaTeX:** each dimension keeps its own overflow, so both report "Dimension too large". Listed in
   `tests/upstream/known.tsv`, test `a_dimension_scanned_inside_another_keeps_the_outer_overflow`.
 
 ## 11. A register reached through `\primitive` takes a decimal fraction
@@ -169,7 +169,7 @@ otherwise.
   `\dimen0=\count5.5pt` gives "Illegal unit of measure" and `3.0pt`. Probe
   `prim-primitive_register_fraction`.
 - **Fix:** set `radix:=0` after `scan_something_internal` in `scan_int`.
-- **TeXyoN:** that fix, so both give the error. Listed in `tests/upstream/known.tsv`, test
+- **QassaTeX:** that fix, so both give the error. Listed in `tests/upstream/known.tsv`, test
   `a_register_value_takes_no_decimal_fraction`.
 
 ## 12. A sparse register lookup after a native word drops the next token
@@ -187,7 +187,7 @@ otherwise.
   `\XeTeXinterchartoks 0 4095 {}` in a group, over a non-empty one, drops `\message` the same way.
   Probe `native-sparse_lookup_drops_token`.
 - **Fix:** go to `big_switch` only when the token list was actually inserted, with a local flag.
-- **TeXyoN:** that fix. Listed in `tests/upstream/known.tsv`, test
+- **QassaTeX:** that fix. Listed in `tests/upstream/known.tsv`, test
   `a_sparse_register_lookup_after_a_native_word_drops_no_token`.
 
 ## 13. A vertical OpenType assembly takes its width from a glue node
@@ -203,7 +203,7 @@ otherwise.
   width0pt\right.$` builds a `\vbox` 5.76pt wide, the width of the top part, while its extender
   glyph 2669 is 6.16pt wide. Probe `otmath-assembly_width`.
 - **Fix:** leave `width(b)` alone, so it stays the maximum over all parts.
-- **TeXyoN:** that fix, so the brace is 6.16pt wide (`stack_glue_into_box` in `math/mlist.rs`).
+- **QassaTeX:** that fix, so the brace is 6.16pt wide (`stack_glue_into_box` in `math/mlist.rs`).
   Listed in `tests/upstream/known.tsv`. Not reported yet.
 
 ## 14. `\showgroups` prints the `\vadjust pre` flag as the insert number
@@ -215,7 +215,7 @@ otherwise.
   `\insert100` show as `\insert0`, `\vadjust pre` as `\insert1`.
 - **Repro:** `\insert100{\showgroups}` prints `(\insert0{)`.
 - **Fix:** read the number from `saved(-3)` and the flag from `saved(-2)`.
-- **TeXyoN:** prints `\insert100{`, `\vadjust{` and `\vadjust pre{` (`output/show.rs`). Listed in
+- **QassaTeX:** prints `\insert100{`, `\vadjust{` and `\vadjust pre{` (`output/show.rs`). Listed in
   `tests/upstream/known.tsv`, test `showgroups_names_inserts_and_vadjusts`. Not reported yet.
 
 ## 15. Inter-character tokens after a TFM ligature lose the ligature
@@ -229,7 +229,7 @@ otherwise.
   then `\hbox{fia}` in `cmr10` gives `f`, `i`, `a (ligature a)`.
 - **Fix:** end the word there as for any non-character token (`cur_r:=bchar; lig_stack:=null; goto
   main_lig_loop`), and go to `big_switch` instead of `reswitch` once the word is wrapped up.
-- **TeXyoN:** ends the word, so `fia` gives `fi (ligature)`, `a`, and the boundary ligatures and kerns
+- **QassaTeX:** ends the word, so `fia` gives `fi (ligature)`, `a`, and the boundary ligatures and kerns
   of the font apply (`main_control/main_loop.rs`). The ligature flags are per run. Listed in
   `tests/upstream/known.tsv`, probe `mainloop-interchar_after_ligature`, test
   `inter_char_tokens_end_the_word_before_them`. Not reported yet.
@@ -244,7 +244,7 @@ otherwise.
   ligature for `k`) and any native font `\nat`, `\hbox{\xa klm}` starts with `m (ligature |k)`, but
   `\hbox{\nat \noboundary a\xa klm}` leaves `k` plain. Probe `mainloop-noboundary_native`.
 - **Fix:** clear `cancel_boundary` before the `collect_native` branch.
-- **TeXyoN:** `\noboundary` applies to the character right after it and nothing else
+- **QassaTeX:** `\noboundary` applies to the character right after it and nothing else
   (`main_control.rs`). Listed in `tests/upstream/known.tsv`. Not reported yet.
 
 ## 17. Hyphenation marks the left boundary with a real character code
@@ -264,7 +264,7 @@ otherwise.
   (`efrench.tex` line 3147) TL puts the italic font's `-0.0511em` kern between an upright `(` and
   `e`, from ec-lmri10, which has no boundary program.
 - **Fix:** set the marker to `non_char`, as `tex.web` does with 256.
-- **TeXyoN:** writes `non_char` (`linebreak/hyphenate.rs`), so the boundary program runs and no
+- **QassaTeX:** writes `non_char` (`linebreak/hyphenate.rs`), so the boundary program runs and no
   character is added. Listed in `tests/upstream/known.tsv` (18 hyphenation probes, writeongrid,
   efrench), test `left_boundary_after_a_hyphen_is_no_character`. Not reported yet.
 
@@ -279,7 +279,7 @@ otherwise.
   `\XeTeXOTcountscripts\x` gives 0, so fontspec warns "Script 'CJK' not explicitly supported" and
   drops the script from font requests. Suite case `docs/cjk`.
 - **Fix:** pass `HB_OT_TAG_GPOS` in the second `hb_ot_layout_table_get_script_tags` call.
-- **TeXyoN:** takes the longer list (`get_larger_script_list_table_ot` in `xetex_layout`), so
+- **QassaTeX:** takes the longer list (`get_larger_script_list_table_ot` in `xetex_layout`), so
   fontspec sees the scripts. Listed in `tests/upstream/known.tsv`. Not reported yet.
 
 ## 19. Interword space shaping reads the width of a null `font_glue`
@@ -292,7 +292,7 @@ otherwise.
   We \bye` segfaults. Without `\spaceskip` it runs.
 - **Fix:** compare against `param(space_code)(main_f)`, which is the width `font_glue` gets when it
   is built.
-- **TeXyoN:** uses the font's space parameter (`shape_interword_space`), so the kern is what
+- **QassaTeX:** uses the font's space parameter (`shape_interword_space`), so the kern is what
   upstream gives whenever `font_glue` exists. Test `mainloop_spaceskip_shaping` in
   `tests/tex-outputs.rs`. Not reported yet.
 
@@ -307,7 +307,7 @@ otherwise.
   the same font as `\a`, and valgrind reports reads 8 and 4 bytes before `str_start`. With the
   7-character area `abcdef/` the font is "not loadable".
 - **Fix:** for a native font, the area matches only when `cur_area` is empty.
-- **TeXyoN:** compares that way (`main_control/assign.rs`), test `font_area_native` in
+- **QassaTeX:** compares that way (`main_control/assign.rs`), test `font_area_native` in
   `tests/tex-outputs.rs`. It panicked before (TeX Live doc biblatex-gost, through fontspec's
   `Name/B` requests). Not reported yet.
 
@@ -322,7 +322,7 @@ otherwise.
   prints ` -> V~^^/0` or similar instead of the font file.
 - **Fix:** keep the string alive, e.g. `std::string desc = getPlatformFontDesc(...);
   printcstring(desc.c_str());`.
-- **TeXyoN:** prints the font file (`ext.rs`). Suite cases iodhbwm and others, grouped by
+- **QassaTeX:** prints the font file (`ext.rs`). Suite cases iodhbwm and others, grouped by
   `triage.py`. Not reported yet.
 
 ## 22. `\XeTeXpdffile` ignores an inherited `/Rotate`
@@ -336,7 +336,7 @@ otherwise.
   gets a box 100.375pt wide and 203.63077pt high. With the `/Rotate` on the page it gets
   203.63077pt by 100.375pt.
 - **Fix:** read `/Rotate` through the parents as well, as the boxes are.
-- **TeXyoN:** inherits it as the PDF spec says (`pdf_doc_get_page_rect` in `pdf_io`), test `pdf_box`
+- **QassaTeX:** inherits it as the PDF spec says (`pdf_doc_get_page_rect` in `pdf_io`), test `pdf_box`
   in `tests/tex-outputs.rs`. Not reported yet.
 
 ## 23. `\XeTeXOTlanguagetag` indexes GPOS without skipping GSUB's languages
@@ -350,7 +350,7 @@ otherwise.
   `\XeTeXOTcountlanguages\x "6C61746E` gives 8, and indices 5 to 7 of `\XeTeXOTlanguagetag`
   give 0.
 - **Fix:** `index -= langCount` before the GPOS lookup, as in `getIndFeature`.
-- **TeXyoN:** takes the count off (`Font::ind_language` in `xetex_layout`), test `ot_languages`
+- **QassaTeX:** takes the count off (`Font::ind_language` in `xetex_layout`), test `ot_languages`
   in `tests/tex-outputs.rs`. Not reported yet.
 
 ## 24. An OpenType math accent over a TFM character aborts
@@ -368,7 +368,7 @@ otherwise.
   Live docs abort, `pst-tree-doc` among them).
 - **Fix:** for a TFM nucleus, place the accent by the character's skew (its kern with
   `\skewchar`), as a TFM accent would.
-- **TeXyoN:** does that (`AccentAttach::Skew` in `math/mlist.rs`), test
+- **QassaTeX:** does that (`AccentAttach::Skew` in `math/mlist.rs`), test
   `an_opentype_accent_over_a_tfm_character_takes_its_skew`. Not reported yet.
 
 ## 25. A native word at the start of a list does not merge its next piece
@@ -385,7 +385,7 @@ otherwise.
   tokens between classes 0 and 1, then `\noindent 2014/05 x` gives `2014/`, `\penalty 0`, `05`.
   After `\noindent\kern0pt` it gives `2014/05`.
 - **Fix:** let the head pass the test, so a word merges the same way wherever it stands.
-- **TeXyoN:** the head is no char node (`extendable_native_word` in `main_control/main_loop.rs`),
+- **QassaTeX:** the head is no char node (`extendable_native_word` in `main_control/main_loop.rs`),
   test `a_word_at_the_start_of_a_list_merges_its_interrupted_pieces`. Listed in
   `tests/upstream/known.tsv` (kotex-utf-doc). Not reported yet.
 
@@ -399,5 +399,5 @@ otherwise.
   of a box with infinite shrink logs `ignored: Infinit` and `e glue shrinkage found in box being
   split` on two lines.
 - **Fix:** start the line with `print_ln` and print the prefix with `print`.
-- **TeXyoN:** that fix (`print_ignored_err` in `print.rs`), test
+- **QassaTeX:** that fix (`print_ignored_err` in `print.rs`), test
   `an_ignored_vsplit_error_is_logged_on_a_line_of_its_own`. Not reported yet.

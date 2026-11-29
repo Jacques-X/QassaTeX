@@ -2,12 +2,12 @@
 
 use std::time::{Duration, SystemTime};
 
-use texyon_engine_xetex::introspect::{self, DefinedCommand};
-use texyon_preview_protocol::session::{
+use qassatex_engine_xetex::introspect::{self, DefinedCommand};
+use qassatex_preview_protocol::session::{
     Command, CommandKind, CompileReport, Destination, Link, PageOverlay, RasterPage, RenderedPage,
     Response, SessionRequest,
 };
-use texyon_preview_render::{Backend, LinkAction, ResourceProvider};
+use qassatex_preview_render::{Backend, LinkAction, ResourceProvider};
 
 use crate::{CompileOutput, PreviewSession, SessionHost, session};
 
@@ -164,7 +164,7 @@ fn overlay(overlay: session::PageOverlay) -> PageOverlay {
     }
 }
 
-fn link(link: texyon_preview_render::Link) -> Link {
+fn link(link: qassatex_preview_render::Link) -> Link {
     let (uri, destination) = match link.action {
         LinkAction::Uri(uri) => (Some(uri), None),
         LinkAction::Destination(name) => (None, Some(name)),

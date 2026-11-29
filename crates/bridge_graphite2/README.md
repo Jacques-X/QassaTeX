@@ -1,6 +1,6 @@
-# The `texyon_bridge_graphite2` crate
+# The `qassatex_bridge_graphite2` crate
 
-This crate is part of [TeXyoN](https://github.com/texyon-org/texyon), which grew
+This crate is part of [QassaTeX](https://github.com/texyon-org/texyon), which grew
 out of [Tectonic](https://tectonic-typesetting.github.io/). It exposes the *C* API
 of the [graphite2] "smart font" system within the Rust/Cargo build framework,
 **with no Rust bindings**. This is why it is not named `graphite2-sys`.
@@ -10,7 +10,7 @@ of the [graphite2] "smart font" system within the Rust/Cargo build framework,
 - [Main Git repository](https://github.com/texyon-org/texyon).
 
 The intention is that eventually this crate will provide the option of
-"vendoring" the graphite2 library, so that the TeXyoN C code can use the
+"vendoring" the graphite2 library, so that the QassaTeX C code can use the
 library without it needing to be installed on the system. However, this has not
 yet been implemented.
 
@@ -28,7 +28,7 @@ suffice:
 ```rust
 #[allow(unused_imports)]
 #[allow(clippy::single_component_path_imports)]
-use texyon_bridge_graphite2;
+use qassatex_bridge_graphite2;
 ```
 
 

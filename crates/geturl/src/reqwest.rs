@@ -3,13 +3,13 @@
 
 //! A URL-get backend based on the `reqwest` crate.
 
+use qassatex_errors::{Result, anyhow::bail};
 use reqwest::{
     StatusCode, Url,
     blocking::{Client, Response},
     header::{HeaderMap, RANGE},
     redirect::Policy,
 };
-use texyon_errors::{Result, anyhow::bail};
 
 use crate::{GetUrlBackend, RangeReader};
 

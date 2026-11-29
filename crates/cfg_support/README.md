@@ -1,4 +1,4 @@
-# The `texyon_cfg_support` crate
+# The `qassatex_cfg_support` crate
 
 This crate helps `build.rs` files deal with `CARGO_CFG_TARGET_*` variables. When
 cross-compiling, these variables must be used instead of constructs such as

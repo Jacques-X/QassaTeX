@@ -18,8 +18,8 @@ use crate::{
     pool::{StrNumber, StringPool},
     scan::Scan,
 };
+use qassatex_bridge_core::FileFormat;
 use std::ffi::CString;
-use texyon_bridge_core::FileFormat;
 
 const AUX_STACK_SIZE: usize = 20;
 

@@ -6,7 +6,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_bridge_graphite2"
+name = "qassatex_bridge_graphite2"
 version = "0.0.0-dev.0" 
 description = """
 Expose the graphite2 library to Rust/Cargo.
@@ -24,5 +24,5 @@ libc = "0.2"
 
 [build-dependencies]
 cc = "^1.0.66"
-texyon_dep_support = { path = "../dep_support", version = "0.0.0-dev.0" }
+qassatex_dep_support = { path = "../dep_support", version = "0.0.0-dev.0" }
 

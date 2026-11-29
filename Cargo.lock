@@ -2078,7 +2078,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "texyon"
+name = "qassatex"
 version = "0.0.0-dev.0"
 dependencies = [
  "anyhow",
@@ -2096,20 +2096,20 @@ dependencies = [
  "tar",
  "tempfile",
  "termcolor",
- "texyon_bridge_core",
- "texyon_bundles",
- "texyon_engine_bibtex",
- "texyon_engine_xdvipdfmx",
- "texyon_engine_xetex",
- "texyon_errors",
- "texyon_geturl",
- "texyon_io_base",
- "texyon_live_preview",
- "texyon_preview_protocol",
- "texyon_preview_render",
- "texyon_status_base",
- "texyon_xdv",
- "texyon_xetex_layout",
+ "qassatex_bridge_core",
+ "qassatex_bundles",
+ "qassatex_engine_bibtex",
+ "qassatex_engine_xdvipdfmx",
+ "qassatex_engine_xetex",
+ "qassatex_errors",
+ "qassatex_geturl",
+ "qassatex_io_base",
+ "qassatex_live_preview",
+ "qassatex_preview_protocol",
+ "qassatex_preview_render",
+ "qassatex_status_base",
+ "qassatex_xdv",
+ "qassatex_xetex_layout",
  "toml",
  "tracing",
  "tracing-subscriber",
@@ -2119,7 +2119,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "texyon_bridge_core"
+name = "qassatex_bridge_core"
 version = "0.0.0-dev.0"
 dependencies = [
  "cc",
@@ -2127,13 +2127,13 @@ dependencies = [
  "lazy_static",
  "libc",
  "md-5",
- "texyon_errors",
- "texyon_io_base",
- "texyon_status_base",
+ "qassatex_errors",
+ "qassatex_io_base",
+ "qassatex_status_base",
 ]
 
 [[package]]
-name = "texyon_bridge_flate"
+name = "qassatex_bridge_flate"
 version = "0.0.0-dev.0"
 dependencies = [
  "flate2",
@@ -2141,90 +2141,90 @@ dependencies = [
 ]
 
 [[package]]
-name = "texyon_bridge_fontconfig"
+name = "qassatex_bridge_fontconfig"
 version = "0.0.0-dev.0"
 dependencies = [
  "libc",
- "texyon_bridge_png",
- "texyon_dep_support",
+ "qassatex_bridge_png",
+ "qassatex_dep_support",
 ]
 
 [[package]]
-name = "texyon_bridge_freetype2"
-version = "0.0.0-dev.0"
-dependencies = [
- "cc",
- "libc",
- "texyon_bridge_flate",
- "texyon_bridge_png",
- "texyon_dep_support",
-]
-
-[[package]]
-name = "texyon_bridge_graphite2"
+name = "qassatex_bridge_freetype2"
 version = "0.0.0-dev.0"
 dependencies = [
  "cc",
  "libc",
- "texyon_dep_support",
+ "qassatex_bridge_flate",
+ "qassatex_bridge_png",
+ "qassatex_dep_support",
 ]
 
 [[package]]
-name = "texyon_bridge_harfbuzz"
+name = "qassatex_bridge_graphite2"
 version = "0.0.0-dev.0"
 dependencies = [
  "cc",
  "libc",
- "texyon_bridge_freetype2",
- "texyon_bridge_graphite2",
- "texyon_cfg_support",
- "texyon_dep_support",
- "texyon_mac_core",
+ "qassatex_dep_support",
 ]
 
 [[package]]
-name = "texyon_bridge_icu"
+name = "qassatex_bridge_harfbuzz"
+version = "0.0.0-dev.0"
+dependencies = [
+ "cc",
+ "libc",
+ "qassatex_bridge_freetype2",
+ "qassatex_bridge_graphite2",
+ "qassatex_cfg_support",
+ "qassatex_dep_support",
+ "qassatex_mac_core",
+]
+
+[[package]]
+name = "qassatex_bridge_icu"
 version = "0.0.0-dev.0"
 dependencies = [
  "encoding_rs",
  "icu_segmenter",
  "libc",
- "texyon_dep_support",
+ "qassatex_dep_support",
  "unicode-bidi",
 ]
 
 [[package]]
-name = "texyon_bridge_png"
+name = "qassatex_bridge_png"
 version = "0.0.0-dev.0"
 dependencies = [
  "cc",
  "libz-sys",
- "texyon_dep_support",
+ "qassatex_dep_support",
 ]
 
 [[package]]
-name = "texyon_bundles"
+name = "qassatex_bundles"
 version = "0.0.0-dev.0"
 dependencies = [
  "flate2",
  "tempfile",
- "texyon_errors",
- "texyon_geturl",
- "texyon_io_base",
- "texyon_status_base",
+ "qassatex_errors",
+ "qassatex_geturl",
+ "qassatex_io_base",
+ "qassatex_status_base",
  "url",
  "zip",
 ]
 
 [[package]]
-name = "texyon_cfg_support"
+name = "qassatex_cfg_support"
 version = "0.0.0-dev.0"
 dependencies = [
  "lazy_static",
 ]
 
 [[package]]
-name = "texyon_dep_support"
+name = "qassatex_dep_support"
 version = "0.0.0-dev.0"
 dependencies = [
  "pkg-config",
@@ -2232,69 +2232,69 @@ dependencies = [
 ]
 
 [[package]]
-name = "texyon_engine_bibtex"
+name = "qassatex_engine_bibtex"
 version = "0.0.0-dev.0"
 dependencies = [
  "indexmap",
  "libc",
- "texyon_bridge_core",
- "texyon_errors",
- "texyon_io_base",
- "texyon_status_base",
+ "qassatex_bridge_core",
+ "qassatex_errors",
+ "qassatex_io_base",
+ "qassatex_status_base",
 ]
 
 [[package]]
-name = "texyon_engine_xdvipdfmx"
+name = "qassatex_engine_xdvipdfmx"
 version = "0.0.0-dev.0"
 dependencies = [
  "cc",
  "libc",
- "texyon_bridge_core",
- "texyon_errors",
- "texyon_pdf_io",
+ "qassatex_bridge_core",
+ "qassatex_errors",
+ "qassatex_pdf_io",
 ]
 
 [[package]]
-name = "texyon_engine_xetex"
+name = "qassatex_engine_xetex"
 version = "0.0.0-dev.0"
 dependencies = [
  "bytemuck",
  "cc",
  "libc",
- "texyon_bridge_core",
- "texyon_bridge_flate",
- "texyon_bridge_freetype2",
- "texyon_bridge_graphite2",
- "texyon_bridge_harfbuzz",
- "texyon_bridge_icu",
- "texyon_cfg_support",
- "texyon_errors",
- "texyon_io_base",
- "texyon_pdf_io",
- "texyon_status_base",
- "texyon_xetex_layout",
+ "qassatex_bridge_core",
+ "qassatex_bridge_flate",
+ "qassatex_bridge_freetype2",
+ "qassatex_bridge_graphite2",
+ "qassatex_bridge_harfbuzz",
+ "qassatex_bridge_icu",
+ "qassatex_cfg_support",
+ "qassatex_errors",
+ "qassatex_io_base",
+ "qassatex_pdf_io",
+ "qassatex_status_base",
+ "qassatex_xetex_layout",
 ]
 
 [[package]]
-name = "texyon_errors"
+name = "qassatex_errors"
 version = "0.0.0-dev.0"
 dependencies = [
  "anyhow",
 ]
 
 [[package]]
-name = "texyon_geturl"
+name = "qassatex_geturl"
 version = "0.0.0-dev.0"
 dependencies = [
  "cfg-if",
  "curl",
  "reqwest",
- "texyon_errors",
- "texyon_status_base",
+ "qassatex_errors",
+ "qassatex_status_base",
 ]
 
 [[package]]
-name = "texyon_io_base"
+name = "qassatex_io_base"
 version = "0.0.0-dev.0"
 dependencies = [
  "app_dirs2",
@@ -2302,49 +2302,49 @@ dependencies = [
  "libc",
  "sha2",
  "tempfile",
- "texyon_errors",
- "texyon_status_base",
+ "qassatex_errors",
+ "qassatex_status_base",
  "thiserror 2.0.12",
 ]
 
 [[package]]
-name = "texyon_live_preview"
+name = "qassatex_live_preview"
 version = "0.0.0-dev.0"
 dependencies = [
  "serde_json",
  "tempfile",
- "texyon_bridge_core",
- "texyon_bundles",
- "texyon_engine_xdvipdfmx",
- "texyon_engine_xetex",
- "texyon_errors",
- "texyon_io_base",
- "texyon_preview_protocol",
- "texyon_preview_render",
- "texyon_status_base",
+ "qassatex_bridge_core",
+ "qassatex_bundles",
+ "qassatex_engine_xdvipdfmx",
+ "qassatex_engine_xetex",
+ "qassatex_errors",
+ "qassatex_io_base",
+ "qassatex_preview_protocol",
+ "qassatex_preview_render",
+ "qassatex_status_base",
 ]
 
 [[package]]
-name = "texyon_mac_core"
+name = "qassatex_mac_core"
 version = "0.0.0-dev.0"
 dependencies = [
  "libc",
- "texyon_cfg_support",
+ "qassatex_cfg_support",
 ]
 
 [[package]]
-name = "texyon_pdf_io"
+name = "qassatex_pdf_io"
 version = "0.0.0-dev.0"
 dependencies = [
  "cc",
- "texyon_bridge_core",
- "texyon_bridge_flate",
- "texyon_bridge_png",
- "texyon_cfg_support",
+ "qassatex_bridge_core",
+ "qassatex_bridge_flate",
+ "qassatex_bridge_png",
+ "qassatex_cfg_support",
 ]
 
 [[package]]
-name = "texyon_preview_protocol"
+name = "qassatex_preview_protocol"
 version = "0.0.0-dev.0"
 dependencies = [
  "rmp-serde",
@@ -2354,25 +2354,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "texyon_preview_render"
+name = "qassatex_preview_render"
 version = "0.0.0-dev.0"
 dependencies = [
  "cc",
  "sha2",
- "texyon_dep_support",
- "texyon_xdv",
+ "qassatex_dep_support",
+ "qassatex_xdv",
  "vcpkg",
 ]
 
 [[package]]
-name = "texyon_status_base"
+name = "qassatex_status_base"
 version = "0.0.0-dev.0"
 dependencies = [
- "texyon_errors",
+ "qassatex_errors",
 ]
 
 [[package]]
-name = "texyon_wasm"
+name = "qassatex_wasm"
 version = "0.0.0-dev.0"
 dependencies = [
  "dlmalloc",
@@ -2380,19 +2380,19 @@ dependencies = [
  "minicov",
  "serde",
  "serde_json",
- "texyon_bridge_core",
- "texyon_engine_xetex",
- "texyon_errors",
- "texyon_io_base",
- "texyon_live_preview",
- "texyon_preview_protocol",
- "texyon_preview_render",
- "texyon_status_base",
- "texyon_xdv",
+ "qassatex_bridge_core",
+ "qassatex_engine_xetex",
+ "qassatex_errors",
+ "qassatex_io_base",
+ "qassatex_live_preview",
+ "qassatex_preview_protocol",
+ "qassatex_preview_render",
+ "qassatex_status_base",
+ "qassatex_xdv",
 ]
 
 [[package]]
-name = "texyon_xdv"
+name = "qassatex_xdv"
 version = "0.0.0-dev.0"
 dependencies = [
  "byteorder",
@@ -2400,19 +2400,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "texyon_xetex_layout"
+name = "qassatex_xetex_layout"
 version = "0.0.0-dev.0"
 dependencies = [
  "enrede",
  "libc",
- "texyon_bridge_core",
- "texyon_bridge_fontconfig",
- "texyon_bridge_freetype2",
- "texyon_bridge_graphite2",
- "texyon_bridge_harfbuzz",
- "texyon_bridge_icu",
- "texyon_io_base",
- "texyon_mac_core",
+ "qassatex_bridge_core",
+ "qassatex_bridge_fontconfig",
+ "qassatex_bridge_freetype2",
+ "qassatex_bridge_graphite2",
+ "qassatex_bridge_harfbuzz",
+ "qassatex_bridge_icu",
+ "qassatex_io_base",
+ "qassatex_mac_core",
 ]
 
 [[package]]
@@ -3178,7 +3178,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tar",
- "texyon_preview_protocol",
+ "qassatex_preview_protocol",
 ]
 
 [[package]]

@@ -9,17 +9,17 @@ const test = require("node:test");
 const { NativeEngine } = require("../engine");
 
 test("the real server opens, draws pixels, finds sources, exports and shuts down", {
-  skip: !process.env.TEXYON_PREVIEW_BIN,
+  skip: !process.env.QASSATEX_PREVIEW_BIN,
   // A cold cache downloads the bundle and builds the format first.
   timeout: 300_000
 }, async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "texyon-smoke-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "qassatex-smoke-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, "chapter.tex"), "From disk.\n");
   let stderr = "";
-  const engine = new NativeEngine(process.env.TEXYON_PREVIEW_BIN, {
+  const engine = new NativeEngine(process.env.QASSATEX_PREVIEW_BIN, {
     cwd: root,
-    pack: process.env.TEXYON_PREVIEW_PACK,
+    pack: process.env.QASSATEX_PREVIEW_PACK,
     onStderr: (text) => { stderr += text; },
     onExit: () => {}
   });

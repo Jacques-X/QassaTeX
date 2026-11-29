@@ -3,13 +3,13 @@
 
 //! Code for locally caching compiled format files.
 
+use qassatex_errors::{Result, anyhow::bail};
 use std::{
     io::{BufReader, Write},
     path::PathBuf,
 };
-use texyon_errors::{Result, anyhow::bail};
 
-use texyon_status_base::StatusBackend;
+use qassatex_status_base::StatusBackend;
 
 use crate::{InputHandle, InputOrigin, IoProvider, OpenResult, digest::DigestData};
 
@@ -34,7 +34,7 @@ impl FormatCache {
     ///
     /// The `format_serial` distinguishes dumps that the same bundle produced
     /// under incompatible engine versions; it is
-    /// [`texyon_engine_xetex::FORMAT_SERIAL`], passed in rather than read
+    /// [`qassatex_engine_xetex::FORMAT_SERIAL`], passed in rather than read
     /// directly because the engine crate is built on top of this one.
     pub fn new(
         bundle_digest: DigestData,

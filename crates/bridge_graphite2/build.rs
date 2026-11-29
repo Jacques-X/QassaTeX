@@ -4,8 +4,8 @@
 //! graphite2 build script. On normal targets we find it externally. WebAssembly
 //! has no system libraries, so there we compile the vendored sources.
 
+use qassatex_dep_support::{Configuration, Dependency, Spec, target_is_wasm, wasm_vendor_dir};
 use std::{env, fs, path::PathBuf};
-use texyon_dep_support::{Configuration, Dependency, Spec, target_is_wasm, wasm_vendor_dir};
 
 struct Graphite2Spec;
 

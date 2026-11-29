@@ -1,5 +1,5 @@
-#ifndef TEXYON_BRIDGE_FLATE_H
-#define TEXYON_BRIDGE_FLATE_H
+#ifndef QASSATEX_BRIDGE_FLATE_H
+#define QASSATEX_BRIDGE_FLATE_H
 
 #include <stdarg.h>
 #include <stdbool.h>
@@ -43,7 +43,7 @@ extern "C" {
  *
  * This is a C API function, so it is unsafe.
  */
-FlateResult texyon_flate_compress(uint8_t *output_ptr,
+FlateResult qassatex_flate_compress(uint8_t *output_ptr,
                                     uint64_t *output_len,
                                     const uint8_t *input_ptr,
                                     uint64_t input_len,
@@ -59,7 +59,7 @@ FlateResult texyon_flate_compress(uint8_t *output_ptr,
  *
  * This is a C API function, so it is unsafe.
  */
-FlateResult texyon_flate_decompress(uint8_t *output_ptr,
+FlateResult qassatex_flate_decompress(uint8_t *output_ptr,
                                       uint64_t *output_len,
                                       const uint8_t *input_ptr,
                                       uint64_t input_len);
@@ -71,7 +71,7 @@ FlateResult texyon_flate_decompress(uint8_t *output_ptr,
  *
  * This is a C API function, so it is unsafe.
  */
-void *texyon_flate_new_decompressor(const uint8_t *input_ptr, uint64_t input_len);
+void *qassatex_flate_new_decompressor(const uint8_t *input_ptr, uint64_t input_len);
 
 /**
  * Decompress some DEFLATEd data.
@@ -87,7 +87,7 @@ void *texyon_flate_new_decompressor(const uint8_t *input_ptr, uint64_t input_len
  *
  * This is a C API function, so it is unsafe.
  */
-int texyon_flate_decompress_chunk(void *handle, uint8_t *output_ptr, uint64_t *output_len);
+int qassatex_flate_decompress_chunk(void *handle, uint8_t *output_ptr, uint64_t *output_len);
 
 /**
  * Deallocate a DEFLATE decompressor.
@@ -96,10 +96,10 @@ int texyon_flate_decompress_chunk(void *handle, uint8_t *output_ptr, uint64_t *o
  *
  * This is a C API function, so it is unsafe.
  */
-void texyon_flate_free_decompressor(void *handle);
+void qassatex_flate_free_decompressor(void *handle);
 
 #ifdef __cplusplus
 } // extern "C"
 #endif // __cplusplus
 
-#endif /* TEXYON_BRIDGE_FLATE_H */
+#endif /* QASSATEX_BRIDGE_FLATE_H */

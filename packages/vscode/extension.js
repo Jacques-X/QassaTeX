@@ -50,16 +50,16 @@ class PreviewSession {
         this.loop.schedule();
       })
     );
-    void vscode.commands.executeCommand("setContext", "texyon.previewOpen", true);
+    void vscode.commands.executeCommand("setContext", "qassatex.previewOpen", true);
     this.start();
   }
 
   start() {
-    const configuration = vscode.workspace.getConfiguration("texyon");
+    const configuration = vscode.workspace.getConfiguration("qassatex");
     const { executable, pack } = resolveEngine(this.context, configuration);
     this.startedAt = Date.now();
     this.output.appendLine(`[preview] starting ${executable} for ${this.document.fileName}`);
-    this.setStatus("$(sync~spin) TeXyoN: starting…");
+    this.setStatus("$(sync~spin) QassaTeX: starting…");
     this.engine = new NativeEngine(executable, {
       cwd: this.root,
       pack,
@@ -72,7 +72,7 @@ class PreviewSession {
       failed: (message) => this.failed(message),
       busy: (running) => {
         this.panel.post({ type: "busy", running });
-        if (running) this.setStatus("$(sync~spin) TeXyoN: compiling…");
+        if (running) this.setStatus("$(sync~spin) QassaTeX: compiling…");
       }
     });
     const opened = this.engine.request({
@@ -116,8 +116,8 @@ class PreviewSession {
     for (const message of report.messages) this.output.appendLine(`[preview] ${message}`);
     const errors = report.diagnostics.filter((diagnostic) => diagnostic.severity === "error").length;
     this.setStatus(errors > 0
-      ? `$(error) TeXyoN: ${errors} error${errors === 1 ? "" : "s"}`
-      : `$(check) TeXyoN: ${report.pageCount} page${report.pageCount === 1 ? "" : "s"}`);
+      ? `$(error) QassaTeX: ${errors} error${errors === 1 ? "" : "s"}`
+      : `$(check) QassaTeX: ${report.pageCount} page${report.pageCount === 1 ? "" : "s"}`);
     this.output.appendLine(
       `[preview] ${report.published ? "frame" : "no frame"}: tex ${report.texMs.toFixed(1)} ms, ` +
       `render ${report.renderMs.toFixed(1)} ms, ${report.pagesRendered} page(s) drawn`
@@ -127,7 +127,7 @@ class PreviewSession {
   failed(message) {
     this.output.appendLine(`[preview] ${message}`);
     this.panel.post({ type: "error", message });
-    this.setStatus("$(warning) TeXyoN: preview failed, edit to retry");
+    this.setStatus("$(warning) QassaTeX: preview failed, edit to retry");
   }
 
   showDiagnostics(diagnostics) {
@@ -150,7 +150,7 @@ class PreviewSession {
         help ? `${found.message}\n\n${help}` : found.message,
         found.severity === "error" ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning
       );
-      entry.source = "TeXyoN";
+      entry.source = "QassaTeX";
       if (found.source) entry.code = found.source;
       if (!byFile.has(file)) byFile.set(file, []);
       byFile.get(file).push(entry);
@@ -217,24 +217,24 @@ class PreviewSession {
 
   async exportPdf() {
     const target = path.join(this.root, `${path.parse(this.primary).name}.pdf`);
-    this.setStatus("$(sync~spin) TeXyoN: exporting…");
+    this.setStatus("$(sync~spin) QassaTeX: exporting…");
     const response = await this.loop.settled(async () => {
       // The preview resumes from checkpoints and never rereads its .aux, so
       // references settle only by typesetting from the top until it stops changing.
       for (let pass = 1; pass <= MAX_EXPORT_PASSES; pass += 1) {
-        this.setStatus(`$(sync~spin) TeXyoN: exporting, pass ${pass}…`);
+        this.setStatus(`$(sync~spin) QassaTeX: exporting, pass ${pass}…`);
         const passed = await this.engine.request({ op: "fullPass" });
         if (passed.status !== "passed") throw new Error(passed.message || `unexpected ${passed.status} reply`);
         this.compiled(passed);
         if (passed.aborted) throw new Error(`the document did not finish: ${passed.aborted}`);
         if (!passed.rerun) break;
       }
-      this.setStatus("$(sync~spin) TeXyoN: writing the PDF…");
+      this.setStatus("$(sync~spin) QassaTeX: writing the PDF…");
       return this.engine.request({ op: "export", now: Math.floor(Date.now() / 1000) });
     });
     if (response.status !== "exported") throw new Error(response.message || "the export failed");
     await fs.promises.writeFile(target, response.data);
-    this.setStatus("$(check) TeXyoN: exported");
+    this.setStatus("$(check) QassaTeX: exported");
     return target;
   }
 
@@ -266,8 +266,8 @@ class PreviewSession {
   fatal(message) {
     if (this.disposed) return;
     this.failed(message);
-    this.setStatus("$(error) TeXyoN: preview stopped");
-    vscode.window.showErrorMessage(`TeXyoN preview: ${message}`);
+    this.setStatus("$(error) QassaTeX: preview stopped");
+    vscode.window.showErrorMessage(`QassaTeX preview: ${message}`);
     this.dispose(true);
   }
 
@@ -278,7 +278,7 @@ class PreviewSession {
     void this.engine.close();
     for (const disposable of this.disposables.splice(0)) disposable.dispose();
     this.diagnostics.clear();
-    void vscode.commands.executeCommand("setContext", "texyon.previewOpen", false);
+    void vscode.commands.executeCommand("setContext", "qassatex.previewOpen", false);
     if (!retainPanel) this.panel.dispose();
     this.onClose(this);
   }
@@ -309,8 +309,8 @@ function openLink(uri) {
 function resolveEngine(context, configuration) {
   const configured = configuration.get("executable", "");
   if (configured) return { executable: configured };
-  const bundled = context.asAbsolutePath(path.join("bin", process.platform === "win32" ? "texyon.exe" : "texyon"));
-  if (!fs.existsSync(bundled)) return { executable: "texyon" };
+  const bundled = context.asAbsolutePath(path.join("bin", process.platform === "win32" ? "qassatex.exe" : "qassatex"));
+  if (!fs.existsSync(bundled)) return { executable: "qassatex" };
   // Some VSIX extractors drop the executable bit.
   if (process.platform !== "win32") {
     try {
@@ -325,15 +325,15 @@ function resolveEngine(context, configuration) {
 }
 
 function activate(context) {
-  const output = vscode.window.createOutputChannel("TeXyoN Live Preview");
+  const output = vscode.window.createOutputChannel("QassaTeX Live Preview");
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 20);
-  const diagnostics = vscode.languages.createDiagnosticCollection("texyon");
-  status.command = "texyon.start";
+  const diagnostics = vscode.languages.createDiagnosticCollection("qassatex");
+  status.command = "qassatex.start";
   context.subscriptions.push(output, status, diagnostics);
 
   const command = (name, run) => context.subscriptions.push(vscode.commands.registerCommand(name, run));
 
-  command("texyon.start", () => {
+  command("qassatex.start", () => {
     const document = vscode.window.activeTextEditor && vscode.window.activeTextEditor.document;
     if (!document || document.isUntitled || document.uri.scheme !== "file") {
       vscode.window.showErrorMessage("Open a saved TeX document before starting the live preview.");
@@ -344,25 +344,25 @@ function activate(context) {
       if (activeSession === closed) activeSession = null;
     });
   });
-  command("texyon.stop", () => {
+  command("qassatex.stop", () => {
     if (activeSession) activeSession.dispose();
-    status.text = "TeXyoN: stopped";
+    status.text = "QassaTeX: stopped";
   });
-  command("texyon.cancel", () => {
+  command("qassatex.cancel", () => {
     if (activeSession) activeSession.cancel();
   });
-  command("texyon.forwardSearch", async () => {
+  command("qassatex.forwardSearch", async () => {
     const editor = vscode.window.activeTextEditor;
     if (!activeSession || !editor || !(await activeSession.forwardSearch(editor))) {
       vscode.window.showInformationMessage("Start a live preview and place the cursor in one of its TeX sources.");
     }
   });
   for (const action of ["in", "out", "fit"]) {
-    command(`texyon.zoom${action[0].toUpperCase()}${action.slice(1)}`, () => {
+    command(`qassatex.zoom${action[0].toUpperCase()}${action.slice(1)}`, () => {
       if (activeSession) activeSession.zoom(action);
     });
   }
-  command("texyon.exportPdf", async () => {
+  command("qassatex.exportPdf", async () => {
     if (!activeSession) {
       vscode.window.showInformationMessage("Start a live preview first.");
       return;
@@ -371,7 +371,7 @@ function activate(context) {
       const target = await activeSession.exportPdf();
       vscode.window.showInformationMessage(`Exported ${path.basename(target)}.`);
     } catch (error) {
-      vscode.window.showErrorMessage(`TeXyoN export: ${error.message}`);
+      vscode.window.showErrorMessage(`QassaTeX export: ${error.message}`);
     }
   });
 }

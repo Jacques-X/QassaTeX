@@ -3,13 +3,13 @@
 use crate::font::Font;
 use crate::manager::{Engine, FontManager};
 use crate::{FloatPoint, GlyphBBox, OTTag};
+use qassatex_bridge_graphite2 as gr;
+use qassatex_bridge_harfbuzz as hb;
 use std::cell::RefCell;
 use std::ffi::{CStr, CString};
 use std::marker::PhantomData;
 use std::ops::Deref;
 use std::ptr;
-use texyon_bridge_graphite2 as gr;
-use texyon_bridge_harfbuzz as hb;
 
 /// A font that an engine owns or borrows.
 enum FontSlot<'a> {

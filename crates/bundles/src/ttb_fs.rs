@@ -10,15 +10,15 @@ use crate::{
     ttb::{TTBFileIndex, TTBFileInfo, TTBv1Header},
 };
 use flate2::read::GzDecoder;
+use qassatex_errors::prelude::*;
+use qassatex_io_base::{InputHandle, InputOrigin, IoProvider, OpenResult, digest::DigestData};
+use qassatex_status_base::StatusBackend;
 use std::{
     convert::TryFrom,
     fs::File,
     io::{Cursor, Read, Seek, SeekFrom},
     path::Path,
 };
-use texyon_errors::prelude::*;
-use texyon_io_base::{InputHandle, InputOrigin, IoProvider, OpenResult, digest::DigestData};
-use texyon_status_base::StatusBackend;
 
 /// Read a [`TTBFileInfo`] from this bundle.
 /// We assume that `fileinfo` points to a valid file in this bundle.

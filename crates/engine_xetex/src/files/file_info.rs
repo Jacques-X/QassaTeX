@@ -90,7 +90,7 @@ impl StringsState {
         let digest = if file {
             get_file_md5(&xname)
         } else {
-            Some(texyon_bridge_core::data_md5(&xname))
+            Some(qassatex_bridge_core::data_md5(&xname))
         };
         let Some(digest) = digest else {
             return;

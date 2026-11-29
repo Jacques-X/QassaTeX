@@ -5,7 +5,7 @@
 use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail, ensure};
-use texyon_preview_protocol::session::{Response, SessionRequest};
+use qassatex_preview_protocol::session::{Response, SessionRequest};
 
 use crate::{
     corpus,

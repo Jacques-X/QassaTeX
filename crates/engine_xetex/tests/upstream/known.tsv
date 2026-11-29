@@ -2,43 +2,43 @@
 cov-control-graphite_names	TeX Live passes the WEB convert code to grprintfontname, which compares it with the C constant 8, so upstream prints no graphite feature or selector names
 cov-layout-graphite_shape	TeX Live passes the WEB convert code to grprintfontname, which compares it with the C constant 8, so upstream prints no graphite feature or selector names
 cov-layout-nativeword_tracing_fonts	\XeTeXtracingfonts prints the full kpathsea path upstream, and lmroman scaled 1200 drifts 1sp from float font metrics
-mainloop-interchartoks_tfm	upstream accepts class 4096 in \XeTeXinterchartoks and indexes past the sparse-array node, TeXyoN rejects it with "Bad character class" as the help text promises
-etex-ifcsname_astral_undefined	upstream \ifcsname reads eqtb[single_base+c] past null_cs for one character above U+FFFF, TeXyoN looks it up in the hash like \csname (UPSTREAM_BUGS.md 4)
-errors-partokenname_prefix	upstream reaches confusion("prefix") when \partokenname follows a prefix or \accent, TeXyoN gives the prefix error or ends the assignments (UPSTREAM_BUGS.md 5)
-xetex-nested_name_in_font_size	upstream lets \XeTeXpdfpagecount in a \font size overwrite cur_name and loads the font named there, TeXyoN keeps the name the \font scanned (UPSTREAM_BUGS.md 6)
-xetex-unquoted_native_font_name	upstream gives an unquoted native font its TFM lookup name, without extension and mapping, TeXyoN gives it the name as written (UPSTREAM_BUGS.md 8)
-par-wrapped_prevgraf_stale_hang	upstream lays out a paragraph whose \prevgraf wraps the line numbers with the previous paragraph's hanging indent, TeXyoN with the full \hsize (UPSTREAM_BUGS.md 9)
-limits-wrap_misc	upstream sets the lines of a paragraph whose \prevgraf wraps the line numbers to the stale first_width (0pt here) and reports them overfull, TeXyoN uses \hsize (UPSTREAM_BUGS.md 9)
-limits-nested_dimen_overflow	upstream loses a dimension's overflow when an expansion inside its units scans another dimension, TeXyoN reports "Dimension too large" (UPSTREAM_BUGS.md 10)
-prim-primitive_register_fraction	upstream reads a decimal fraction after \primitive\count5 because radix still holds the 10 of the register number, TeXyoN gives a register value no radix (UPSTREAM_BUGS.md 11)
-native-sparse_lookup_drops_token	upstream drops the token after a native word when its expansion looked up a register above 255, because collect_native tests the shared cur_ptr, TeXyoN keeps it (UPSTREAM_BUGS.md 12)
-etex-interchartoks	TeXyoN keeps tokens apart from nodes and caps memory at 64M words, so a runaway insertion loop overflows main memory at a later token and reports a larger size
-limits-math_mem_overflow	TeXyoN caps main memory at 64M words instead of 5M, so the same overflow reports a larger main memory size
-cov-control-showgroups_more	upstream \showgroups prints the \vadjust pre flag as the insert number, TeXyoN prints the insert or \vadjust as written
-etex-showgroups_all	upstream \showgroups prints the \vadjust pre flag as the insert number, TeXyoN prints the insert or \vadjust as written
-mainloop-interchar_after_ligature	upstream leaves the main loop without wrapup when inter-character tokens follow a TFM ligature, losing it and making the next character a ligature, TeXyoN ends the word (UPSTREAM_BUGS.md 15)
-mainloop-interchartoks_loops	upstream skips the right boundary of a TFM word when inter-character tokens follow it, TeXyoN ends the word as for any other token, so the boundary kern applies (UPSTREAM_BUGS.md 15)
-mainloop-noboundary_native	upstream keeps \noboundary set across a native-font character and cancels a later TFM left boundary, TeXyoN applies it to the next character only (UPSTREAM_BUGS.md 16)
-hyph-bigtable_hyph	upstream marks the left boundary of a reconstituted word with max_hyph_char, a real code since non_char became 65536, so it emits a bogus character node and reads char_info past ec, TeXyoN marks it as non_char as tex.web does (UPSTREAM_BUGS.md 17)
-cov-layout-hyph_boundary_recon	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-cov-layout-hyph_found2	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-hyph_after_lig_start	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-hyph_xliga_boundary_lig	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-hyph_xliga_pars	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_a	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_b	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_c	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_d	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_k	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_l	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_m	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_s	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_t	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_u	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_w	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-recon_y	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-hyph-word_end_contexts	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, TeXyoN matches Knuth TeX here (UPSTREAM_BUGS.md 17)
-limits-many_marks	upstream do_marks visits 16 of the 64 slots of each sparse-array index node, so classes 100 and 32767 never carry over, TeXyoN visits all of them (UPSTREAM_BUGS.md 2)
+mainloop-interchartoks_tfm	upstream accepts class 4096 in \XeTeXinterchartoks and indexes past the sparse-array node, QassaTeX rejects it with "Bad character class" as the help text promises
+etex-ifcsname_astral_undefined	upstream \ifcsname reads eqtb[single_base+c] past null_cs for one character above U+FFFF, QassaTeX looks it up in the hash like \csname (UPSTREAM_BUGS.md 4)
+errors-partokenname_prefix	upstream reaches confusion("prefix") when \partokenname follows a prefix or \accent, QassaTeX gives the prefix error or ends the assignments (UPSTREAM_BUGS.md 5)
+xetex-nested_name_in_font_size	upstream lets \XeTeXpdfpagecount in a \font size overwrite cur_name and loads the font named there, QassaTeX keeps the name the \font scanned (UPSTREAM_BUGS.md 6)
+xetex-unquoted_native_font_name	upstream gives an unquoted native font its TFM lookup name, without extension and mapping, QassaTeX gives it the name as written (UPSTREAM_BUGS.md 8)
+par-wrapped_prevgraf_stale_hang	upstream lays out a paragraph whose \prevgraf wraps the line numbers with the previous paragraph's hanging indent, QassaTeX with the full \hsize (UPSTREAM_BUGS.md 9)
+limits-wrap_misc	upstream sets the lines of a paragraph whose \prevgraf wraps the line numbers to the stale first_width (0pt here) and reports them overfull, QassaTeX uses \hsize (UPSTREAM_BUGS.md 9)
+limits-nested_dimen_overflow	upstream loses a dimension's overflow when an expansion inside its units scans another dimension, QassaTeX reports "Dimension too large" (UPSTREAM_BUGS.md 10)
+prim-primitive_register_fraction	upstream reads a decimal fraction after \primitive\count5 because radix still holds the 10 of the register number, QassaTeX gives a register value no radix (UPSTREAM_BUGS.md 11)
+native-sparse_lookup_drops_token	upstream drops the token after a native word when its expansion looked up a register above 255, because collect_native tests the shared cur_ptr, QassaTeX keeps it (UPSTREAM_BUGS.md 12)
+etex-interchartoks	QassaTeX keeps tokens apart from nodes and caps memory at 64M words, so a runaway insertion loop overflows main memory at a later token and reports a larger size
+limits-math_mem_overflow	QassaTeX caps main memory at 64M words instead of 5M, so the same overflow reports a larger main memory size
+cov-control-showgroups_more	upstream \showgroups prints the \vadjust pre flag as the insert number, QassaTeX prints the insert or \vadjust as written
+etex-showgroups_all	upstream \showgroups prints the \vadjust pre flag as the insert number, QassaTeX prints the insert or \vadjust as written
+mainloop-interchar_after_ligature	upstream leaves the main loop without wrapup when inter-character tokens follow a TFM ligature, losing it and making the next character a ligature, QassaTeX ends the word (UPSTREAM_BUGS.md 15)
+mainloop-interchartoks_loops	upstream skips the right boundary of a TFM word when inter-character tokens follow it, QassaTeX ends the word as for any other token, so the boundary kern applies (UPSTREAM_BUGS.md 15)
+mainloop-noboundary_native	upstream keeps \noboundary set across a native-font character and cancels a later TFM left boundary, QassaTeX applies it to the next character only (UPSTREAM_BUGS.md 16)
+hyph-bigtable_hyph	upstream marks the left boundary of a reconstituted word with max_hyph_char, a real code since non_char became 65536, so it emits a bogus character node and reads char_info past ec, QassaTeX marks it as non_char as tex.web does (UPSTREAM_BUGS.md 17)
+cov-layout-hyph_boundary_recon	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+cov-layout-hyph_found2	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-hyph_after_lig_start	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-hyph_xliga_boundary_lig	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-hyph_xliga_pars	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_a	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_b	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_c	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_d	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_k	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_l	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_m	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_s	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_t	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_u	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_w	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-recon_y	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+hyph-word_end_contexts	upstream emits a bogus max_hyph_char node for the left boundary of a reconstituted word and loses the boundary program, QassaTeX matches Knuth TeX here (UPSTREAM_BUGS.md 17)
+limits-many_marks	upstream do_marks visits 16 of the 64 slots of each sparse-array index node, so classes 100 and 32767 never carry over, QassaTeX visits all of them (UPSTREAM_BUGS.md 2)
 docs/cjk	upstream reads the GSUB script list twice (UPSTREAM_BUGS.md 18), so fontspec warns that FandolSong lacks CJK
 tldocs/latex/writeongrid/WriteOnGrid-5x5-A4	upstream emits a bogus max_hyph_char node when it reconstitutes a hyphenated word and loses the left boundary ligature of frcursive (UPSTREAM_BUGS.md 17)
 tldocs/latex/writeongrid/WriteOnGrid-Ruled-A5	upstream emits a bogus max_hyph_char node when it reconstitutes a hyphenated word and loses the left boundary ligature of frcursive (UPSTREAM_BUGS.md 17)
@@ -46,38 +46,38 @@ tldocs/latex/writeongrid/WriteOnGrid-Seyes-A5	upstream emits a bogus max_hyph_ch
 tldocs/latex/writeongrid/WriteOnGrid-doc-en	upstream emits a bogus max_hyph_char node when it reconstitutes a hyphenated word and loses the left boundary ligature of frcursive (UPSTREAM_BUGS.md 17)
 tldocs/latex/writeongrid/WriteOnGrid-doc-fr	upstream emits a bogus max_hyph_char node when it reconstitutes a hyphenated word and loses the left boundary ligature of frcursive (UPSTREAM_BUGS.md 17)
 tldocs/generic/e-french/src/efrench	upstream reads a bogus lig/kern program for its max_hyph_char left marker when it reconstitutes a hyphenated word and adds an italic kern after an upright ( (UPSTREAM_BUGS.md 17)
-tldocs/latex/worldflags/worldflags	upstream stops at its 5M-word main memory, TeXyoN's memory is larger and typesets the whole document
-tldocs/latex/twoxtwogame/twoxtwogame_doc	upstream stops at its 5M-word main memory, TeXyoN's memory is larger and typesets the whole document
-tldocs/xelatex/quran-id/quran-id-doc	upstream stops at its 5M-word main memory, TeXyoN's memory is larger and typesets the whole document
-tldocs/generic/pst-perspective/Parallelprojektion-Kreis	upstream stops at its 5M-word main memory, TeXyoN's memory is larger and typesets the whole document
-tldocs/generic/pst-perspective/pst-perspective-doc	upstream stops at its 5M-word main memory, TeXyoN's memory is larger and typesets the whole document
-tldocs/generic/pst-perspective/pst-perspective-docEN	upstream stops at its 5M-word main memory, TeXyoN's memory is larger and typesets the whole document
-tldocs/latex/pgf-interference/pgf-interference-en	upstream stops at its 5M-word main memory, TeXyoN's memory is larger and typesets the whole document
-tldocs/latex/pgf-interference/pgf-interference-de	upstream stops at its 5M-word main memory, TeXyoN's memory is larger and typesets the whole document
-arxiv/2603.01379	main file in tex/ with figures in fig/: TeXyoN's CLI resolves paths from the main file's directory, upstream from the working directory
-tldocs/latex/thaienum/thaienum	Thai line breaking comes from ICU: TeXyoN links the system ICU (74 here), upstream TeX Live 2025 ships ICU 76.1
-tldocs/generic/pst-3d/pst-3d-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-arrow/pst-arrow-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-bezier/pst-bezier-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-circ/pst-circ-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-marble/pst-marble-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-mirror/pst-mirror-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-tree/pst-tree-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-tvz/pst-tvz-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pstricks-add/pstricks-add-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-vehicle/pst-vehicle-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-vehicle/pst-vehicle-doc-fr	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-perspective/pst-perspective-doc	upstream stops at its 5M-word main memory in a 900-node pstricks picture, TeXyoN's memory is larger (equal output once upstream gets extra_mem_top)
-tldocs/generic/pst-perspective/pst-perspective-docEN	upstream stops at its 5M-word main memory in a 900-node pstricks picture, TeXyoN's memory is larger (equal output once upstream gets extra_mem_top)
-tldocs/generic/pst-fill/pst-fill-doc	a boxfill loop never ends: upstream stops at its 5M-word main memory, TeXyoN at its 64M words, at the same point
-tldocs/generic/pst-moire/pst-moire-doc	upstream stops at its 5M-word main memory in a runaway pstricks argument, TeXyoN's memory is larger and stops later at 64M words
-tldocs/latex/beamerthemecelestia/beamerthemeCelestia	neoschool's \IfFileExists{texgyrepagella-math.otf}: TeX input in upstream searches only TEXINPUTS, TeXyoN's lookup finds the bundle's font
-tldocs/latex/beamerthemecelestia/beamerthemeCelestia-fr	neoschool's \IfFileExists{texgyrepagella-math.otf}: TeX input in upstream searches only TEXINPUTS, TeXyoN's lookup finds the bundle's font
-tldocs/latex/tikzorbital/tikzorbital	\lstinputlisting{./tikzorbital.sty}: kpathsea does not path-search ./ names, TeXyoN strips ./ and finds the bundle's copy
-tldocs/latex/fretplot/doc_fretplot	\usepackage{./fretplot}: kpathsea does not path-search ./ names, TeXyoN strips ./ and finds the bundle's copy
-tldocs/latex/lettre/lettre	reads ../../../tex/latex/lettre/lettre.cls, relative to the doc's place in the TeX Live tree: upstream does not find it from the case directory, TeXyoN resolves it in the bundle
+tldocs/latex/worldflags/worldflags	upstream stops at its 5M-word main memory, QassaTeX's memory is larger and typesets the whole document
+tldocs/latex/twoxtwogame/twoxtwogame_doc	upstream stops at its 5M-word main memory, QassaTeX's memory is larger and typesets the whole document
+tldocs/xelatex/quran-id/quran-id-doc	upstream stops at its 5M-word main memory, QassaTeX's memory is larger and typesets the whole document
+tldocs/generic/pst-perspective/Parallelprojektion-Kreis	upstream stops at its 5M-word main memory, QassaTeX's memory is larger and typesets the whole document
+tldocs/generic/pst-perspective/pst-perspective-doc	upstream stops at its 5M-word main memory, QassaTeX's memory is larger and typesets the whole document
+tldocs/generic/pst-perspective/pst-perspective-docEN	upstream stops at its 5M-word main memory, QassaTeX's memory is larger and typesets the whole document
+tldocs/latex/pgf-interference/pgf-interference-en	upstream stops at its 5M-word main memory, QassaTeX's memory is larger and typesets the whole document
+tldocs/latex/pgf-interference/pgf-interference-de	upstream stops at its 5M-word main memory, QassaTeX's memory is larger and typesets the whole document
+arxiv/2603.01379	main file in tex/ with figures in fig/: QassaTeX's CLI resolves paths from the main file's directory, upstream from the working directory
+tldocs/latex/thaienum/thaienum	Thai line breaking comes from ICU: QassaTeX links the system ICU (74 here), upstream TeX Live 2025 ships ICU 76.1
+tldocs/generic/pst-3d/pst-3d-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-arrow/pst-arrow-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-bezier/pst-bezier-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-circ/pst-circ-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-marble/pst-marble-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-mirror/pst-mirror-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-tree/pst-tree-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-tvz/pst-tvz-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pstricks-add/pstricks-add-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-vehicle/pst-vehicle-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-vehicle/pst-vehicle-doc-fr	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-perspective/pst-perspective-doc	upstream stops at its 5M-word main memory in a 900-node pstricks picture, QassaTeX's memory is larger (equal output once upstream gets extra_mem_top)
+tldocs/generic/pst-perspective/pst-perspective-docEN	upstream stops at its 5M-word main memory in a 900-node pstricks picture, QassaTeX's memory is larger (equal output once upstream gets extra_mem_top)
+tldocs/generic/pst-fill/pst-fill-doc	a boxfill loop never ends: upstream stops at its 5M-word main memory, QassaTeX at its 64M words, at the same point
+tldocs/generic/pst-moire/pst-moire-doc	upstream stops at its 5M-word main memory in a runaway pstricks argument, QassaTeX's memory is larger and stops later at 64M words
+tldocs/latex/beamerthemecelestia/beamerthemeCelestia	neoschool's \IfFileExists{texgyrepagella-math.otf}: TeX input in upstream searches only TEXINPUTS, QassaTeX's lookup finds the bundle's font
+tldocs/latex/beamerthemecelestia/beamerthemeCelestia-fr	neoschool's \IfFileExists{texgyrepagella-math.otf}: TeX input in upstream searches only TEXINPUTS, QassaTeX's lookup finds the bundle's font
+tldocs/latex/tikzorbital/tikzorbital	\lstinputlisting{./tikzorbital.sty}: kpathsea does not path-search ./ names, QassaTeX strips ./ and finds the bundle's copy
+tldocs/latex/fretplot/doc_fretplot	\usepackage{./fretplot}: kpathsea does not path-search ./ names, QassaTeX strips ./ and finds the bundle's copy
+tldocs/latex/lettre/lettre	reads ../../../tex/latex/lettre/lettre.cls, relative to the doc's place in the TeX Live tree: upstream does not find it from the case directory, QassaTeX resolves it in the bundle
 tldocs/latex/kotex-utf/kotex-utf-doc	upstream does not merge the first native word of a list, so kotex's interchar tokens leave a locale break after 2014/ at a paragraph start (UPSTREAM_BUGS.md 25)
-arxiv/2610.25505	main file in latex/ with its inputs at the top: TeXyoN's CLI resolves paths from the main file's directory, upstream from the working directory
+arxiv/2610.25505	main file in latex/ with its inputs at the top: QassaTeX's CLI resolves paths from the main file's directory, upstream from the working directory
 tldocs/latex/bxcjkjatype/bxcjkjatype-ja	both engines loop on a font shape named by NUL characters until the 6.25M pool is full, upstream first since it keeps full file paths as strings
 tldocs/latex/bxjscls/bxjscls-manual	both engines loop on a font shape named by NUL characters until the 6.25M pool is full, upstream first since it keeps full file paths as strings
 tldocs/latex/bxcjkjatype/bxcjkvert-ja	both engines loop on a font shape named by NUL characters until the 6.25M pool is full, upstream first since it keeps full file paths as strings
@@ -87,20 +87,20 @@ tldocs/latex/chemobabel/chemobabel-ja	both engines loop on a font shape named by
 tldocs/latex/bxjalipsum/sample-bxjalipsum-1	both engines loop on a font shape named by NUL characters until the 6.25M pool is full, upstream first since it keeps full file paths as strings
 tldocs/latex/bxcoloremoji/bxcoloremoji-ja	both engines loop on a font shape named by NUL characters until the 6.25M pool is full, upstream first since it keeps full file paths as strings
 tldocs/latex/qworld/qworld	both engines loop on a font shape named by NUL characters until the 6.25M pool is full, upstream first since it keeps full file paths as strings
-tldocs/generic/pst-electricfield/pst-electricfield-docEN	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-electricfield/pst-electricfield-docFR	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-tldocs/generic/pst-electricfield/pst-electricfield-docDE	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-electricfield/pst-electricfield-docEN	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-electricfield/pst-electricfield-docFR	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+tldocs/generic/pst-electricfield/pst-electricfield-docDE	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
 latex2e/base/testfiles/github-0524	upstream's format stands counts in for the STAT tracing primitives (tl-nostat), which tracing and \meaning show as \count327xx
 latex2e/required/tools/testfiles/github-0524	upstream's format stands counts in for the STAT tracing primitives (tl-nostat), which tracing and \meaning show as \count327xx
 latex3/l3kernel/testfiles/m3names001	upstream's format stands counts in for the STAT tracing primitives (tl-nostat), which tracing and \meaning show as \count327xx
 tldocs/latex/leaflet/leaflet-manual	upstream's format stands counts in for the STAT tracing primitives (tl-nostat), which tracing and \meaning show as \count327xx
-arxiv/2611.08302	main file in Neurips/ loading Neurips/neurips_2026: TeXyoN's CLI resolves paths from the main file's directory, upstream from the working directory
+arxiv/2611.08302	main file in Neurips/ loading Neurips/neurips_2026: QassaTeX's CLI resolves paths from the main file's directory, upstream from the working directory
 tldocs/latex/abnt/abnt-doc	both engines loop on the same error until main memory is full and stop at different points, since upstream grows its token and node areas apart
 tldocs/latex/biblatex-fiwi/biblatex-fiwi	both engines loop on the same error until main memory is full and stop at different points, since upstream grows its token and node areas apart
 tldocs/latex/biblatex-phys/biblatex-phys	both engines loop on the same error until main memory is full and stop at different points, since upstream grows its token and node areas apart
 tldocs/latex/ecobiblatex/ecobiblatex	both engines loop on the same error until main memory is full and stop at different points, since upstream grows its token and node areas apart
 tldocs/latex/responsive/responsive-doc	both engines loop on the same error until main memory is full and stop at different points, since upstream grows its token and node areas apart
-tldocs/generic/pst-3dplot/pst-3dplot-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, TeXyoN typesets the rest (UPSTREAM_BUGS.md 24)
-arxiv/2309.07781	upstream runs out of main memory building the first page, since its boxes and glue keep 5M words while TeXyoN has one 2^26-word pool
-tldocs/latex/frankenstein/abbrevs	both engines loop on the same error until main memory is full, upstream stops early since its boxes keep 5M words, TeXyoN fills 2^26 and times out in the quadratic native-word walk
-otmath-assembly_width	upstream resets an OpenType vertical assembly's width at each connector glue (upstream bug 13), TeXyoN keeps the widest part
+tldocs/generic/pst-3dplot/pst-3dplot-doc	upstream aborts with "bad native font flag" at an OpenType math accent over a TFM letter, QassaTeX typesets the rest (UPSTREAM_BUGS.md 24)
+arxiv/2309.07781	upstream runs out of main memory building the first page, since its boxes and glue keep 5M words while QassaTeX has one 2^26-word pool
+tldocs/latex/frankenstein/abbrevs	both engines loop on the same error until main memory is full, upstream stops early since its boxes keep 5M words, QassaTeX fills 2^26 and times out in the quadratic native-word walk
+otmath-assembly_width	upstream resets an OpenType vertical assembly's width at each connector glue (upstream bug 13), QassaTeX keeps the widest part

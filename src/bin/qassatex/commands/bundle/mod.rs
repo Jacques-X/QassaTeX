@@ -1,10 +1,10 @@
 use clap::{Parser, Subcommand};
 use create::BundleCreateCommand;
-use texyon::{config::PersistentConfig, errors::Result};
-use texyon_bundles::Bundle;
-use texyon_status_base::StatusBackend;
+use qassatex::{config::PersistentConfig, errors::Result};
+use qassatex_bundles::Bundle;
+use qassatex_status_base::StatusBackend;
 
-use crate::{CommandCustomizations, TexyonCommand};
+use crate::{CommandCustomizations, QassatexCommand};
 
 mod actions;
 mod create;
@@ -41,7 +41,7 @@ enum BundleCommands {
     Create(BundleCreateCommand),
 }
 
-impl TexyonCommand for BundleCommand {
+impl QassatexCommand for BundleCommand {
     fn customize(&self, cc: &mut CommandCustomizations) {
         match &self.command {
             BundleCommands::Cat(c) => c.customize(cc),

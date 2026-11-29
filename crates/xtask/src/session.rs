@@ -13,7 +13,7 @@ use std::{
 };
 
 use anyhow::{Context, Result, bail};
-use texyon_preview_protocol::{
+use qassatex_preview_protocol::{
     frame,
     pack::{MANIFEST, PackManifest},
     session::{
@@ -29,7 +29,7 @@ const BUILD_DATE: u64 = 1_700_000_000;
 
 /// What serves the session.
 pub enum Host {
-    /// `texyon preview`.
+    /// `qassatex preview`.
     Native {
         /// The binary.
         binary: PathBuf,

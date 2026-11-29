@@ -21,8 +21,8 @@
 //! one.
 
 use cfg_if::cfg_if;
+use qassatex_errors::Result;
 use std::io::Read;
-use texyon_errors::Result;
 
 /// A trait for reading byte ranges from an HTTP resource.
 pub trait RangeReader {

@@ -4,7 +4,7 @@
 //! Read ttb v1 bundles on the internet.
 //!
 //! The main type offered by this module is the [`TTBNetBundle`] struct,
-//! which can (but should not) be used directly as a [`texyon_io_base::IoProvider`].
+//! which can (but should not) be used directly as a [`qassatex_io_base::IoProvider`].
 //!
 //! Instead, wrap it in a [`crate::BundleCache`] for filesystem-backed caching.
 
@@ -13,16 +13,16 @@ use crate::{
     ttb::{TTBFileIndex, TTBFileInfo, TTBv1Header},
 };
 use flate2::read::GzDecoder;
+use qassatex_errors::prelude::*;
+use qassatex_geturl::{DefaultBackend, DefaultRangeReader, GetUrlBackend, RangeReader};
+use qassatex_io_base::{InputHandle, InputOrigin, IoProvider, OpenResult};
+use qassatex_status_base::{StatusBackend, tt_note, tt_warning};
 use std::{
     convert::TryFrom,
     io::{Cursor, Read},
     thread,
     time::Duration,
 };
-use texyon_errors::prelude::*;
-use texyon_geturl::{DefaultBackend, DefaultRangeReader, GetUrlBackend, RangeReader};
-use texyon_io_base::{InputHandle, InputOrigin, IoProvider, OpenResult};
-use texyon_status_base::{StatusBackend, tt_note, tt_warning};
 
 /// Read a [`TTBFileInfo`] from this bundle.
 /// We assume that `fileinfo` points to a valid file in this bundle.
@@ -121,7 +121,7 @@ impl Bundle for TTBNetBundle<TTBFileIndex> {
         self.index.iter().map(|x| x.path().to_owned()).collect()
     }
 
-    fn get_digest(&mut self) -> Result<texyon_io_base::digest::DigestData> {
+    fn get_digest(&mut self) -> Result<qassatex_io_base::digest::DigestData> {
         let header = self.get_header()?;
         Ok(header.digest)
     }

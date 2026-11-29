@@ -1,4 +1,4 @@
-# The `texyon_engine_bibtex` crate
+# The `qassatex_engine_bibtex` crate
 
 [![](http://meritbadge.herokuapp.com/texyon_engine_bibtex)](https://crates.io/crates/texyon_engine_bibtex)
 

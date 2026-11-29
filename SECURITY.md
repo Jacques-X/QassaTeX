@@ -1,6 +1,6 @@
 # Security
 
-If you find a security problem in TeXyoN, please email texyon@yendric.be
+If you find a security problem in QassaTeX, please email qassatex@yendric.be
 instead of opening a public issue. I'll reply within a few days and keep you
 posted until it's fixed.
 

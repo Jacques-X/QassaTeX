@@ -23,7 +23,7 @@
 #ifndef _SPC_UTIL_H_
 #define _SPC_UTIL_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include "dpx-pdfcolor.h"
 #include "dpx-pdfdev.h"

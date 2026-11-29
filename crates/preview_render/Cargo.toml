@@ -1,7 +1,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_preview_render"
+name = "qassatex_preview_render"
 version = "0.0.0-dev.0"
 description = "Portable XDV analysis and rendering core for live preview"
 homepage = "https://github.com/texyon-org/texyon"
@@ -15,10 +15,10 @@ backend-mupdf = []
 
 [dependencies]
 sha2 = "^0.10"
-texyon_xdv = { path = "../xdv", version = "0.0.0-dev.0" }
+qassatex_xdv = { path = "../xdv", version = "0.0.0-dev.0" }
 
 [build-dependencies]
 cc = "^1.0"
-texyon_dep_support = { path = "../dep_support", version = "0.0.0-dev.0" }
+qassatex_dep_support = { path = "../dep_support", version = "0.0.0-dev.0" }
 vcpkg = "^0.2.15"
 

@@ -8,12 +8,12 @@ use std::{
     time::SystemTime,
 };
 
-use texyon_bundles::Bundle;
-use texyon_io_base::{IoProvider, OpenResult};
-use texyon_preview_render::{
+use qassatex_bundles::Bundle;
+use qassatex_io_base::{IoProvider, OpenResult};
+use qassatex_preview_render::{
     RenderError, Resource, ResourceKind, ResourceProvider, ResourceRequest,
 };
-use texyon_status_base::NoopStatusBackend;
+use qassatex_status_base::NoopStatusBackend;
 
 /// Worker-local shared ownership of one support bundle.
 #[derive(Clone)]

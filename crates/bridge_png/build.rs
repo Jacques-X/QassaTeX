@@ -3,8 +3,8 @@
 //! On normal targets we find libpng on the system. WebAssembly has no system
 //! libraries, so there we compile the vendored sources instead.
 
+use qassatex_dep_support::{Configuration, Dependency, Spec, target_is_wasm, wasm_vendor_dir};
 use std::{env, fs, path::PathBuf};
-use texyon_dep_support::{Configuration, Dependency, Spec, target_is_wasm, wasm_vendor_dir};
 
 struct LibpngSpec;
 

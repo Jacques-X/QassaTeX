@@ -4,7 +4,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_cfg_support"
+name = "qassatex_cfg_support"
 version = "0.0.0-dev.0" 
 description = """
 A build.rs support crate that helps deal with CARGO_CFG_TARGET_* variables.

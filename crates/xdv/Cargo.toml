@@ -4,7 +4,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_xdv"
+name = "qassatex_xdv"
 version = "0.0.0-dev.0"
 description = """
 A decoder for the XDV and SPX file formats used by XeTeX and Tectonic.

@@ -10,8 +10,8 @@ use std::marker::PhantomData;
 use std::ptr;
 use std::sync::atomic::{AtomicPtr, Ordering};
 
-use texyon_bridge_core::{CoreBridgeState, FoundAs, InputId, OutputId};
-pub(crate) use texyon_bridge_core::{Diagnostic, FileFormat};
+use qassatex_bridge_core::{CoreBridgeState, FoundAs, InputId, OutputId};
+pub(crate) use qassatex_bridge_core::{Diagnostic, FileFormat};
 
 use crate::preview::replay::adapter::{
     clear_last_path, close, get_size, getc, holds_directory, is_mem, last_abspath, open_named,
@@ -134,7 +134,7 @@ pub(crate) fn input_getc(handle: usize) -> libc::c_int {
     if let Some(value) = getc(handle) {
         return value;
     }
-    with_bridge(|es| es.input_getc(input_id(handle))).map_or(texyon_bridge_core::EOF, i32::from)
+    with_bridge(|es| es.input_getc(input_id(handle))).map_or(qassatex_bridge_core::EOF, i32::from)
 }
 
 pub(crate) fn input_ungetc(handle: usize, ch: libc::c_int) {
@@ -247,5 +247,5 @@ pub(crate) fn get_file_md5(path: &[u8]) -> Option<[u8; 16]> {
 
 /// Surfaces `message` as the run's abort message. A message with a NUL is dropped.
 pub(crate) fn set_error_message(message: impl AsRef<[u8]>) {
-    texyon_bridge_core::set_abort_message(message.as_ref());
+    qassatex_bridge_core::set_abort_message(message.as_ref());
 }

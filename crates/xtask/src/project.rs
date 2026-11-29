@@ -7,7 +7,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use texyon_preview_protocol::session::SessionRequest;
+use qassatex_preview_protocol::session::SessionRequest;
 
 /// Extensions an editor holds as text. Everything else is read from the project directory.
 const TEXT: [&str; 7] = ["tex", "ltx", "sty", "cls", "bib", "def", "cfg"];

@@ -6,9 +6,9 @@ use std::{
     sync::Arc,
 };
 
-use texyon_preview_protocol::{ProtocolLimits, SourceFile, SourceRevision};
+use qassatex_preview_protocol::{ProtocolLimits, SourceFile, SourceRevision};
 
-use texyon_engine_xetex::{
+use qassatex_engine_xetex::{
     SourceError as EngineSourceError, SourceRevision as EngineSourceRevision,
     SourceSnapshot as EngineSourceSnapshot,
 };

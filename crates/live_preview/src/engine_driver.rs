@@ -6,18 +6,18 @@ use std::{
     sync::Arc,
 };
 
-use texyon_bridge_core::{CoreBridgeLauncher, MinimalDriver};
-use texyon_engine_xetex::{
+use qassatex_bridge_core::{CoreBridgeLauncher, MinimalDriver};
+use qassatex_engine_xetex::{
     Diagnostic as EngineDiagnostic, EngineCancellation, EngineFrame, EnginePreviewConfig,
     IncrementalXeTeXSession, PageRange,
 };
-use texyon_errors::{Result, anyhow::bail};
+use qassatex_errors::{Result, anyhow::bail};
 #[cfg(feature = "native")]
-use texyon_io_base::format_cache::FormatCache;
-use texyon_io_base::{
+use qassatex_io_base::format_cache::FormatCache;
+use qassatex_io_base::{
     IoProvider, MemoryIo, filesystem::FilesystemIo, stack::IoStack, testing::SingleInputFileIo,
 };
-use texyon_status_base::NoopStatusBackend;
+use qassatex_status_base::NoopStatusBackend;
 
 use super::AcceptedSourceSnapshot;
 #[cfg(feature = "native")]
@@ -373,7 +373,7 @@ impl ResidentXeTeX {
     }
 
     /// Every control sequence the engine currently has defined, empty before the first compile.
-    pub fn defined_commands(&self) -> Vec<texyon_engine_xetex::introspect::DefinedCommand> {
+    pub fn defined_commands(&self) -> Vec<qassatex_engine_xetex::introspect::DefinedCommand> {
         self.session
             .as_ref()
             .map(IncrementalXeTeXSession::defined_commands)

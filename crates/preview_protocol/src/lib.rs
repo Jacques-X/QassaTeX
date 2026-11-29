@@ -1,4 +1,4 @@
-//! Messages and counters shared by TeXyoN's live-preview hosts.
+//! Messages and counters shared by QassaTeX's live-preview hosts.
 //!
 //! [`session`] holds the requests and responses every host speaks. Sequence
 //! counters serialize as canonical decimal strings so a JavaScript client

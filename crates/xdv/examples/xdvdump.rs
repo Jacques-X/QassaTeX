@@ -5,13 +5,13 @@
 
 use clap::parser::ValueSource;
 use clap::{Arg, Command, crate_version};
+use qassatex_xdv::{FileType, XdvError};
 use std::fmt::{Display, Error as FmtError, Formatter};
 use std::fs::File;
 use std::io;
 use std::path::PathBuf;
 use std::process;
 use std::str;
-use texyon_xdv::{FileType, XdvError};
 
 /// We'd like to use String as our error type, but we also would like to
 /// use the `XdvParser::process()` function, which when imposes the requirement
@@ -50,7 +50,7 @@ impl Stats {
     }
 }
 
-impl texyon_xdv::XdvEvents for Stats {
+impl qassatex_xdv::XdvEvents for Stats {
     type Error = Error;
 
     fn handle_header(&mut self, filetype: FileType, comment: &[u8]) -> Result<(), Self::Error> {
@@ -180,7 +180,7 @@ fn main() {
         .map(|x| x == ValueSource::CommandLine)
         .unwrap_or(false)
     {
-        match texyon_xdv::XdvParser::process_with_seeks(file, Stats::new()) {
+        match qassatex_xdv::XdvParser::process_with_seeks(file, Stats::new()) {
             Ok(x) => x,
             Err(e) => {
                 eprintln!(
@@ -194,7 +194,7 @@ fn main() {
 
         println!("Finished parsing the file.");
     } else {
-        let (_stats, n_bytes) = match texyon_xdv::XdvParser::process(file, Stats::new()) {
+        let (_stats, n_bytes) = match qassatex_xdv::XdvParser::process(file, Stats::new()) {
             Ok(x) => x,
             Err(e) => {
                 eprintln!(

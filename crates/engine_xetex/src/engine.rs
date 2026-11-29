@@ -498,7 +498,7 @@ fn initialize_primitives(st: &mut EngineState) -> Result<(), Abort> {
 /// A Rust panic is caught and turned into a `HISTORY_FATAL_ERROR` return with
 /// a surfaced message instead of unwinding into the host.
 pub(crate) fn run_engine(
-    api: &mut texyon_bridge_core::CoreBridgeState,
+    api: &mut qassatex_bridge_core::CoreBridgeState,
     config: ConfigState,
     dump_name: &str,
     input_file_name: &str,
@@ -882,7 +882,7 @@ pub(crate) fn cleanup(st: &mut EngineState) {
     forget_probed_pdfs();
     st.shipout.dvi.release_buffer();
 
-    texyon_xetex_layout::FontManager::destroy();
+    qassatex_xetex_layout::FontManager::destroy();
     st.fonts.release_linebreak_state();
 
     st.fonts.font_layout_engine.as_mut_slice().fill(None);

@@ -174,7 +174,7 @@ test("storage that refuses to write still serves the document", async () => {
   // A private window, or an origin over quota. The asset is fetched; it simply
   // does not persist.
   const storage = new FakeStorage();
-  storage.caches.set("texyon-assets-v1", new FakeCache(true));
+  storage.caches.set("qassatex-assets-v1", new FakeCache(true));
   const cache = (await AssetCache.open(storage))!;
 
   await cache.remember(BUNDLE, "cmr10.tfm", new Uint8Array([5]));
@@ -197,13 +197,13 @@ test("no storage at all is not an error", async () => {
 
 test("caches from an older version of this code are cleaned up", async () => {
   const storage = new FakeStorage();
-  storage.caches.set("texyon-assets-v0", new FakeCache());
+  storage.caches.set("qassatex-assets-v0", new FakeCache());
   storage.caches.set("something-else", new FakeCache());
 
   await AssetCache.open(storage);
 
   assert.deepEqual((await storage.keys()).sort(), [
     "something-else",
-    "texyon-assets-v1",
+    "qassatex-assets-v1",
   ]);
 });

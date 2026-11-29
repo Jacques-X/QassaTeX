@@ -23,7 +23,7 @@
 #ifndef _PDF_COLOR_H_
 #define _PDF_COLOR_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include <stdbool.h>
 

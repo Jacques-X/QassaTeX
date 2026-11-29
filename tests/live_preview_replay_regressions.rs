@@ -2,11 +2,11 @@
 
 use std::{path::PathBuf, sync::Mutex};
 
-use texyon::{
+use qassatex::{
     engines::tex::{EngineCancellation, EnginePreviewConfig},
     live_preview::{DocumentRoot, ResidentEngineSupport, ResidentXeTeX, SourceSet},
 };
-use texyon_preview_protocol::ProtocolLimits;
+use qassatex_preview_protocol::ProtocolLimits;
 
 #[path = "util/mod.rs"]
 mod util;

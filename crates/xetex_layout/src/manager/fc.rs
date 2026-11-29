@@ -5,11 +5,11 @@ use super::{
 use crate::PlatformFontRef;
 use enrede::Str;
 use enrede::encoding::{MacRoman, Utf8, Utf16BE};
+use qassatex_bridge_core::CoreBridgeState;
+use qassatex_bridge_fontconfig as fc;
+use qassatex_bridge_freetype2 as ft;
 use std::borrow::Cow;
 use std::ffi::{CStr, CString};
-use texyon_bridge_core::CoreBridgeState;
-use texyon_bridge_fontconfig as fc;
-use texyon_bridge_freetype2 as ft;
 
 pub const FONT_FAMILY_NAME: libc::c_ushort = 1;
 pub const FONT_STYLE_NAME: libc::c_ushort = 2;

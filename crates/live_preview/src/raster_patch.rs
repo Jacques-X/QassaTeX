@@ -4,7 +4,7 @@
 //! rows. A host that copies pixels between processes sends a keystroke's
 //! worth of change instead of the whole page.
 
-use texyon_preview_protocol::session::PixelRect;
+use qassatex_preview_protocol::session::PixelRect;
 
 const HEADER_BYTES: usize = 8;
 const PIXEL_BYTES: usize = 4;

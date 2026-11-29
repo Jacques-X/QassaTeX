@@ -30,14 +30,14 @@
 //! they are what you'd actually want in your own code, except we have a hidden
 //! one-liner when needed:
 //!
-//! # texyon::test_util::activate_test_mode_augmented(env!("CARGO_MANIFEST_DIR"));
+//! # qassatex::test_util::activate_test_mode_augmented(env!("CARGO_MANIFEST_DIR"));
 //!
 //! That call simultaneously tells this module where to find the test assets,
 //! and also activates the test mode.
 
+use qassatex_bundles::{Bundle, dir::DirBundle};
+use qassatex_errors::Result;
 use std::{env, ffi::OsStr, path::PathBuf, sync::OnceLock};
-use texyon_bundles::{Bundle, dir::DirBundle};
-use texyon_errors::Result;
 
 use crate::{
     digest::DigestData,
@@ -45,9 +45,9 @@ use crate::{
     status::StatusBackend,
 };
 
-/// The name of the environment variable that tells the `texyon` binary where
+/// The name of the environment variable that tells the `qassatex` binary where
 /// to find the testing resource files.
-pub const TEST_ROOT_ENV_VAR: &str = "TEXYON_INTERNAL_TEST_ROOT";
+pub const TEST_ROOT_ENV_VAR: &str = "QASSATEX_INTERNAL_TEST_ROOT";
 
 /// The test root set in this process, which tests share without touching the
 /// environment.
@@ -63,7 +63,7 @@ pub fn set_test_root_augmented<V: AsRef<OsStr>>(root: V) {
     TEST_ROOT.get_or_init(|| PathBuf::from(root.as_ref()).join("tests"));
 }
 
-/// The test root set in this process, or else the one the `texyon` binary was
+/// The test root set in this process, or else the one the `qassatex` binary was
 /// launched with.
 fn test_root() -> Option<PathBuf> {
     TEST_ROOT
@@ -91,7 +91,7 @@ pub fn maybe_activate_test_mode() {
 /// convenient doctests — you can secretly run them in the special test setup
 /// with a one-liner:
 ///
-/// # texyon::test_util::activate_test_mode_augmented(env!("CARGO_MANIFEST_DIR"));
+/// # qassatex::test_util::activate_test_mode_augmented(env!("CARGO_MANIFEST_DIR"));
 pub fn activate_test_mode_augmented<V: AsRef<OsStr>>(root: V) {
     set_test_root_augmented(root);
     maybe_activate_test_mode();

@@ -3,22 +3,22 @@
 
 //! A module for the directory bundle [`DirBundle`].
 
+use qassatex_errors::prelude::*;
+use qassatex_io_base::{InputHandle, IoProvider, OpenResult, digest, filesystem::FilesystemIo};
+use qassatex_status_base::{NoopStatusBackend, StatusBackend};
 use std::{
     fs,
     io::Read,
     path::{Path, PathBuf},
     str::FromStr,
 };
-use texyon_errors::prelude::*;
-use texyon_io_base::{InputHandle, IoProvider, OpenResult, digest, filesystem::FilesystemIo};
-use texyon_status_base::{NoopStatusBackend, StatusBackend};
 
 use super::Bundle;
 
 /// A "bundle" of a bunch of files in a directory.
 ///
 /// This implementation essentially just wraps
-/// [`texyon_io_base::filesystem::FilesystemIo`], ensuring that it is
+/// [`qassatex_io_base::filesystem::FilesystemIo`], ensuring that it is
 /// read-only, self-contained, and implements the [`Bundle`] trait. The
 /// directory should contain a file named `SHA256SUM` if the bundle fingerprint
 /// will be needed.
@@ -68,7 +68,7 @@ impl Bundle for DirBundle {
             .collect()
     }
 
-    fn get_digest(&mut self) -> Result<texyon_io_base::digest::DigestData> {
+    fn get_digest(&mut self) -> Result<qassatex_io_base::digest::DigestData> {
         let digest_text = match self.input_open_name(digest::DIGEST_NAME, &mut NoopStatusBackend {})
         {
             OpenResult::Ok(h) => {

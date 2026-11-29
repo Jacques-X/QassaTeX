@@ -4,12 +4,12 @@
 //! This crate exists to export the Harfbuzz *C/C++* API into the Cargo framework, as well as
 //! provide bindings to other tectonic crates.
 
+use qassatex_bridge_graphite2 as gr;
 use std::ffi::CStr;
 use std::marker::PhantomData;
 use std::ops::Deref;
 use std::ptr::NonNull;
 use std::{ptr, slice};
-use texyon_bridge_graphite2 as gr;
 
 mod font_funcs;
 pub mod ot;
@@ -35,10 +35,10 @@ pub use sys::hb_segment_properties_t as SegmentProperties;
 /// link with them, to pull in the symbols defined in the C APIs.
 mod linkage {
     #[allow(unused_imports)]
-    use texyon_bridge_freetype2 as clippyrenamehack1;
+    use qassatex_bridge_freetype2 as clippyrenamehack1;
     #[allow(unused_imports)]
     #[cfg(target_os = "macos")]
-    use texyon_mac_core as clippyrenamehack2;
+    use qassatex_mac_core as clippyrenamehack2;
 }
 
 unsafe extern "C" fn dealloc<T: 'static>(user_data: *mut ()) {

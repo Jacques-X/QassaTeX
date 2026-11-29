@@ -1,7 +1,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_bridge_fontconfig"
+name = "qassatex_bridge_fontconfig"
 license = "MIT"
 version = "0.0.0-dev.0"
 edition = "2024"
@@ -16,8 +16,8 @@ readme = "README.md"
 
 [dependencies]
 libc = "0.2"
-texyon_bridge_png = { path = "../bridge_png", version = "0.0.0-dev.0" }
+qassatex_bridge_png = { path = "../bridge_png", version = "0.0.0-dev.0" }
 
 [build-dependencies]
-texyon_dep_support = { path = "../dep_support", version = "0.0.0-dev.0" }
+qassatex_dep_support = { path = "../dep_support", version = "0.0.0-dev.0" }
 

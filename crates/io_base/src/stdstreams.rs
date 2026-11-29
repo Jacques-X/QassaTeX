@@ -3,12 +3,12 @@
 
 //! Tectonic I/O trait implementations for the standard I/O streams.
 
+use qassatex_errors::Result;
+use qassatex_status_base::StatusBackend;
 use std::{
     io::{Cursor, Read, Seek, SeekFrom, stdin, stdout},
     rc::Rc,
 };
-use texyon_errors::Result;
-use texyon_status_base::StatusBackend;
 
 use super::{InputFeatures, InputHandle, InputOrigin, IoProvider, OpenResult, OutputHandle};
 

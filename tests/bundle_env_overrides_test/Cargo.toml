@@ -6,7 +6,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-texyon_bundles = { path = "../../crates/bundles" }
+qassatex_bundles = { path = "../../crates/bundles" }
 
 # decouple this from the the top-level workspace
 [workspace]

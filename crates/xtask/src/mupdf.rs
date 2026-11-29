@@ -1,6 +1,6 @@
 //! MuPDF for the preview's renderer.
 //!
-//! It is built against TeXyoN's own FreeType, HarfBuzz and zlib, since two
+//! It is built against QassaTeX's own FreeType, HarfBuzz and zlib, since two
 //! copies of one library in a wasm module link silently under
 //! `--allow-multiple-definition` and hand one copy's structs to the other's code.
 //! MuPDF and pdf_io both define `pdf_*` symbols, so MuPDF's are renamed in the
@@ -22,7 +22,7 @@ use crate::{
 };
 
 /// The file of `#define`s that renames MuPDF's `pdf_*` symbols.
-pub const RENAMES: &str = "texyon-pdf-rename.h";
+pub const RENAMES: &str = "qassatex-pdf-rename.h";
 
 /// What MuPDF is compiled for.
 pub enum Target {
@@ -66,7 +66,7 @@ pub fn build(source: &Path, target: &Target) -> Result<()> {
     }
     let header: String = symbols
         .iter()
-        .map(|name| format!("#define {name} texyon_mupdf_{name}\n"))
+        .map(|name| format!("#define {name} qassatex_mupdf_{name}\n"))
         .collect();
     fs::write(&renames, header)?;
 

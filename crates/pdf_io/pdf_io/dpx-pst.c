@@ -27,7 +27,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 #include "dpx-dpxutil.h"
 #include "dpx-mem.h"
 #include "dpx-pst_obj.h"

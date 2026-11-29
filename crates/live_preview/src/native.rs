@@ -12,13 +12,13 @@ use std::{
     thread,
 };
 
-use texyon_engine_xetex::EngineCancellation;
-use texyon_errors::{Result, anyhow::anyhow};
-use texyon_preview_protocol::{
+use qassatex_engine_xetex::EngineCancellation;
+use qassatex_errors::{Result, anyhow::anyhow};
+use qassatex_preview_protocol::{
     frame::{self, FrameError},
     session::{HostRequest, InlineBytes, Request, Response, SessionRequest},
 };
-use texyon_preview_render::{Backend, ResourceProvider};
+use qassatex_preview_render::{Backend, ResourceProvider};
 
 use crate::{DocumentRoot, Payload, PreviewSession, SessionHost, handle};
 
@@ -112,7 +112,7 @@ where
 
     let worker_cancellation = Arc::clone(&cancellation);
     let worker = thread::Builder::new()
-        .name("texyon-preview".into())
+        .name("qassatex-preview".into())
         .stack_size(WORKER_STACK_BYTES)
         .spawn(move || run_session(incoming, output, open, &worker_cancellation))
         .map_err(|_| ServeError::Worker)?;

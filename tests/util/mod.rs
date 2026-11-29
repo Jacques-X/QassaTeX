@@ -11,6 +11,10 @@
 #![allow(dead_code)]
 
 use flate2::read::GzDecoder;
+use qassatex::errors::DefinitelySame;
+use qassatex::{errors::Result, io::memory::MemoryFileCollection};
+use qassatex_bridge_core::{CoreBridgeLauncher, MinimalDriver};
+use qassatex_engine_xetex::TexOutcome;
 use std::fmt::Debug;
 use std::{
     collections::HashSet,
@@ -18,27 +22,23 @@ use std::{
     io::{Read, Write},
     path::{Path, PathBuf},
 };
-use texyon::errors::DefinitelySame;
-use texyon::{errors::Result, io::memory::MemoryFileCollection};
-use texyon_bridge_core::{CoreBridgeLauncher, MinimalDriver};
-use texyon_engine_xetex::TexOutcome;
 
-pub use texyon::test_util::test_path;
-use texyon_errors::prelude::StdResult;
+pub use qassatex::test_util::test_path;
+use qassatex_errors::prelude::StdResult;
 
 /// Set the magic environment variable that enables the testing infrastructure
 /// embedded in the main Tectonic crate. This function is separated out from
 /// the main crate because it embeds `CARGO_MANIFEST_DIR`, which is not
 /// something we want to leak into the binary artifacts we produce.
 pub fn set_test_root() {
-    ::texyon::test_util::set_test_root_augmented(env!("CARGO_MANIFEST_DIR"));
+    ::qassatex::test_util::set_test_root_augmented(env!("CARGO_MANIFEST_DIR"));
 }
 
-/// The `texyon` binary Cargo built for this test run.
-pub fn texyon_bin() -> PathBuf {
-    match option_env!("CARGO_BIN_EXE_texyon") {
+/// The `qassatex` binary Cargo built for this test run.
+pub fn qassatex_bin() -> PathBuf {
+    match option_env!("CARGO_BIN_EXE_qassatex") {
         Some(path) => PathBuf::from(path),
-        None => panic!("the texyon binary needs the `cli` feature"),
+        None => panic!("the qassatex binary needs the `cli` feature"),
     }
 }
 
@@ -49,11 +49,11 @@ pub fn texyon_bin() -> PathBuf {
 /// the moment we just let everybody write and overwrite the file, but we
 /// could use a locking scheme to get smarter about this.
 pub fn ensure_plain_format() -> Result<PathBuf> {
-    use texyon::{
+    use qassatex::{
         TexEngine,
         io::{FilesystemIo, FilesystemPrimaryInputIo, IoStack, MemoryIo, try_open_file},
     };
-    use texyon_status_base::NoopStatusBackend;
+    use qassatex_status_base::NoopStatusBackend;
 
     let fmt_path = test_path(&["plain.fmt"]);
 

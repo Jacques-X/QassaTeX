@@ -7,15 +7,15 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::time;
 
-use texyon::engines::tex::TexOutcome;
-use texyon::errors::DefinitelySame;
-use texyon::io::testing::SingleInputFileIo;
-use texyon::io::{FilesystemIo, FilesystemPrimaryInputIo, IoProvider, IoStack, MemoryIo};
-use texyon::unstable_opts::UnstableOptions;
-use texyon::{TexEngine, XdvipdfmxEngine};
-use texyon_bridge_core::{CoreBridgeLauncher, MinimalDriver};
-use texyon_errors::{Result, anyhow::anyhow};
-use texyon_status_base::NoopStatusBackend;
+use qassatex::engines::tex::TexOutcome;
+use qassatex::errors::DefinitelySame;
+use qassatex::io::testing::SingleInputFileIo;
+use qassatex::io::{FilesystemIo, FilesystemPrimaryInputIo, IoProvider, IoStack, MemoryIo};
+use qassatex::unstable_opts::UnstableOptions;
+use qassatex::{TexEngine, XdvipdfmxEngine};
+use qassatex_bridge_core::{CoreBridgeLauncher, MinimalDriver};
+use qassatex_errors::{Result, anyhow::anyhow};
+use qassatex_status_base::NoopStatusBackend;
 
 #[path = "util/mod.rs"]
 mod util;
@@ -236,7 +236,7 @@ fn filename_prompt_eof() {
             continue_on_errors: true,
             ..Default::default()
         })
-        .expect_msg("failed to open input file \"texyon-no-such-file\"")
+        .expect_msg("failed to open input file \"qassatex-no-such-file\"")
         .go()
 }
 
@@ -457,7 +457,7 @@ fn prim_filesize() {
 
 #[test]
 fn shell_escape() {
-    let unstables = texyon::unstable_opts::UnstableOptions {
+    let unstables = qassatex::unstable_opts::UnstableOptions {
         shell_escape: true,
         ..Default::default()
     };
@@ -469,7 +469,7 @@ fn shell_escape() {
 
 #[test]
 fn no_shell_escape() {
-    let unstables = texyon::unstable_opts::UnstableOptions {
+    let unstables = qassatex::unstable_opts::UnstableOptions {
         shell_escape: false,
         ..Default::default()
     };

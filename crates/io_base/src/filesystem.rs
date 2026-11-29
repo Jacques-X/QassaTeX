@@ -3,6 +3,8 @@
 
 //! Tectonic I/O implementations for `std::fs` types.
 
+use qassatex_errors::Result;
+use qassatex_status_base::{StatusBackend, tt_warning};
 use std::{
     collections::HashSet,
     env,
@@ -10,11 +12,9 @@ use std::{
     io::{self, BufReader, Seek, SeekFrom},
     path::{Path, PathBuf},
 };
-use texyon_errors::Result;
-use texyon_status_base::{StatusBackend, tt_warning};
 
 use super::{
-    InputFeatures, InputHandle, InputOrigin, IoProvider, OpenResult, OutputHandle, TexyonIoError,
+    InputFeatures, InputHandle, InputOrigin, IoProvider, OpenResult, OutputHandle, QassatexIoError,
     casefold_match, try_open_file,
 };
 
@@ -112,7 +112,7 @@ impl FilesystemIo {
         let path = Path::new(name);
 
         if path.is_absolute() && !self.absolute_allowed {
-            return Err(TexyonIoError::PathForbidden(path.to_owned()).into());
+            return Err(QassatexIoError::PathForbidden(path.to_owned()).into());
         }
 
         let mut combined = PathBuf::from(&self.root);

@@ -6,7 +6,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_bridge_icu"
+name = "qassatex_bridge_icu"
 version = "0.0.0-dev.0" 
 description = """
 Expose a subset of the ICU Unicode APIs to Rust/Cargo.
@@ -29,5 +29,5 @@ libc = "^0.2"
 unicode-bidi = "^0.3.18"
 
 [build-dependencies]
-texyon_dep_support = { path = "../dep_support", version = "0.0.0-dev.0" }
+qassatex_dep_support = { path = "../dep_support", version = "0.0.0-dev.0" }
 

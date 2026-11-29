@@ -6,7 +6,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_bridge_flate"
+name = "qassatex_bridge_flate"
 version = "0.0.0-dev.0" 
 description = """
 Exposing flate compression to the Tectonic C code.
@@ -17,7 +17,7 @@ repository = "https://github.com/texyon-org/texyon"
 readme = "README.md"
 license = "MIT"
 edition = "2024"
-links = "texyon_bridge_flate"
+links = "qassatex_bridge_flate"
 
 [dependencies]
 flate2 = { version = "^1.0", default-features = false, features = ["zlib"] }

@@ -2,10 +2,10 @@
 
 use std::path::{Path, PathBuf};
 
-use texyon_bundles::{Bundle, dir::DirBundle};
-use texyon_errors::Result;
-use texyon_io_base::{InputHandle, IoProvider, OpenResult, digest::DigestData};
-use texyon_status_base::StatusBackend;
+use qassatex_bundles::{Bundle, dir::DirBundle};
+use qassatex_errors::Result;
+use qassatex_io_base::{InputHandle, IoProvider, OpenResult, digest::DigestData};
+use qassatex_status_base::StatusBackend;
 
 /// Path to a file in the workspace's shared `tests/` tree.
 pub fn asset_path(parts: &[&str]) -> PathBuf {

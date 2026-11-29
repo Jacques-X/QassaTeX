@@ -1,4 +1,4 @@
-# Builds the @texyon/wasm package with its module and support pack. A wasm-v*
+# Builds the @qassatex/wasm package with its module and support pack. A wasm-v*
 # tag also publishes it to npm; a manual run only builds.
 
 name: "Wasm Package"
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      TEXYON_DEP_BACKEND: pkg-config
+      QASSATEX_DEP_BACKEND: pkg-config
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: npm-package
-          path: packages/wasm/texyon-wasm-*.tgz
+          path: packages/wasm/qassatex-wasm-*.tgz
           if-no-files-found: error
 
   publish:
@@ -89,4 +89,4 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - name: "Publish to npm"
-        run: npm publish texyon-wasm-*.tgz --access public
+        run: npm publish qassatex-wasm-*.tgz --access public

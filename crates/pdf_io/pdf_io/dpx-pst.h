@@ -23,7 +23,7 @@
 #ifndef _PST_H_
 #define _PST_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include <stdio.h>
 

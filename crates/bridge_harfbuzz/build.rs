@@ -5,9 +5,9 @@
 
 #[cfg(feature = "external-harfbuzz")]
 mod inner {
+    use qassatex_cfg_support::target_cfg;
+    use qassatex_dep_support::{Configuration, Dependency, Spec};
     use std::env;
-    use texyon_cfg_support::target_cfg;
-    use texyon_dep_support::{Configuration, Dependency, Spec};
 
     struct HarfbuzzSpec;
 

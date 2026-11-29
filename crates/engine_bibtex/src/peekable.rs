@@ -3,8 +3,8 @@ use crate::{
     buffer::{BufTy, GlobalBuffer},
     char_info::LexClass,
 };
+use qassatex_bridge_core::{CoreBridgeState, EOF, FileFormat, InputId};
 use std::{ffi::CStr, io};
-use texyon_bridge_core::{CoreBridgeState, EOF, FileFormat, InputId};
 
 /* Sigh, I'm worried about ungetc() and EOF semantics in Bibtex's I/O, so
  * here's a tiny wrapper that lets us fake it. */

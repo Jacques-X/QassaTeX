@@ -46,10 +46,10 @@ const MAX_PASSES = 5;
 type ReplyOf<K extends Reply["kind"]> = Extract<Reply, { kind: K }>;
 
 /** Thrown when the engine could not do what was asked. */
-export class TexyonError extends Error {
+export class QassatexError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "TexyonError";
+    this.name = "QassatexError";
   }
 }
 
@@ -61,7 +61,7 @@ function sameOriginScript(url: URL): string {
 }
 
 /** A resident LaTeX engine running in a Worker. */
-export class TexyonEngine {
+export class QassatexEngine {
   #worker: Worker;
   #pending = new Map<number, { resolve: (reply: Reply) => void; reject: (error: Error) => void }>();
   #nextId = 1;
@@ -99,14 +99,14 @@ export class TexyonEngine {
     };
 
     worker.onerror = (event) => {
-      const error = new TexyonError(event.message || "the engine Worker failed");
+      const error = new QassatexError(event.message || "the engine Worker failed");
       for (const pending of this.#pending.values()) pending.reject(error);
       this.#pending.clear();
     };
   }
 
   /** Start an engine and wait until it can typeset. */
-  static async create(options: EngineOptions = {}): Promise<TexyonEngine> {
+  static async create(options: EngineOptions = {}): Promise<QassatexEngine> {
     // Resolved here, since inside the Worker a relative URL means relative to its script.
     const base = typeof document !== "undefined" ? document.baseURI : location.href;
     const absolute = (url: string) => new URL(url, base).href;
@@ -116,7 +116,7 @@ export class TexyonEngine {
         ? new URL(options.workerUrl, base)
         : new URL("./worker.js", import.meta.url);
     const script = sameOriginScript(workerUrl);
-    const engine = new TexyonEngine(new Worker(script, { type: "module", name: "texyon" }), options);
+    const engine = new QassatexEngine(new Worker(script, { type: "module", name: "qassatex" }), options);
 
     try {
       await engine.#call(
@@ -127,11 +127,11 @@ export class TexyonEngine {
             moduleUrl:
               options.moduleUrl !== undefined
                 ? absolute(options.moduleUrl)
-                : new URL("./texyon_wasm.wasm", import.meta.url).href,
+                : new URL("./qassatex_wasm.wasm", import.meta.url).href,
             packUrl:
               options.packUrl !== undefined
                 ? absolute(options.packUrl)
-                : new URL("./texyon-pack.tar.gz", import.meta.url).href,
+                : new URL("./qassatex-pack.tar.gz", import.meta.url).href,
             bundleUrl: options.bundleUrl ? absolute(options.bundleUrl) : undefined,
             primary: engine.#primary,
             raster: options.raster ?? false,
@@ -254,7 +254,7 @@ export class TexyonEngine {
         onStep?.({ phase: "pass", pass });
         const { result, changed } = await this.#call({ kind: "fullPass" }, "passed");
         tail.push(result);
-        if (result.aborted) throw new TexyonError(`the document did not finish: ${result.aborted}`);
+        if (result.aborted) throw new QassatexError(`the document did not finish: ${result.aborted}`);
         unsettled = changed;
       }
       onStep?.({ phase: "writing" });
@@ -292,15 +292,15 @@ export class TexyonEngine {
   }
 
   async #call<K extends Reply["kind"]>(request: Request, ...expected: K[]): Promise<ReplyOf<K>> {
-    if (this.#closed) throw new TexyonError("the engine has been closed");
+    if (this.#closed) throw new QassatexError("the engine has been closed");
     const id = this.#nextId++;
     const reply = await new Promise<Reply>((resolve, reject) => {
       this.#pending.set(id, { resolve, reject });
       this.#worker.postMessage({ ...request, id });
     });
-    if (reply.kind === "error") throw new TexyonError(reply.message);
+    if (reply.kind === "error") throw new QassatexError(reply.message);
     if (!isOneOf(reply, expected)) {
-      throw new TexyonError(`unexpected ${reply.kind} reply to ${request.kind}`);
+      throw new QassatexError(`unexpected ${reply.kind} reply to ${request.kind}`);
     }
     return reply;
   }

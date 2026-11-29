@@ -22,7 +22,7 @@ fn append_native_word(st: &mut EngineState, f: FontId, text: &[u16]) -> Result<(
 
 enum TextBreaks<'t> {
     Icu(IcuBreaks<'t>),
-    Graphite(texyon_xetex_layout::GraphiteBreaks<'t>),
+    Graphite(qassatex_xetex_layout::GraphiteBreaks<'t>),
     /// An ICU iterator left over from earlier text, which it already ran through.
     Stale(&'t LinebreakHandle),
 }

@@ -9,7 +9,7 @@ use std::{
 };
 
 use clap::Parser;
-use texyon::{
+use qassatex::{
     FORMAT_SERIAL,
     config::PersistentConfig,
     driver::{OutputFormat, ProcessingSessionBuilder},
@@ -22,12 +22,12 @@ use texyon::{
     },
     status::{NoopStatusBackend, StatusBackend},
 };
-use texyon_bundles::Bundle;
-use texyon_errors::anyhow::{anyhow, bail};
-use texyon_preview_protocol::{ProtocolLimits, session::SESSION_PROTOCOL_VERSION};
-use texyon_preview_render::MupdfBackend;
+use qassatex_bundles::Bundle;
+use qassatex_errors::anyhow::{anyhow, bail};
+use qassatex_preview_protocol::{ProtocolLimits, session::SESSION_PROTOCOL_VERSION};
+use qassatex_preview_render::MupdfBackend;
 
-use crate::{CommandCustomizations, TexyonCommand};
+use crate::{CommandCustomizations, QassatexCommand};
 
 /// Serve one live-preview session over stdio.
 #[derive(Debug, Eq, PartialEq, Parser)]
@@ -53,7 +53,7 @@ pub struct PreviewCommand {
     pack: Option<PathBuf>,
 }
 
-impl TexyonCommand for PreviewCommand {
+impl QassatexCommand for PreviewCommand {
     fn customize(&self, customizations: &mut CommandCustomizations) {
         // Protocol stdout must contain frames and nothing else.
         customizations.always_stderr = true;
@@ -108,7 +108,7 @@ fn open(
     config: &PersistentConfig,
     tuning: &Tuning,
     request: OpenRequest,
-) -> texyon_errors::Result<NativeSession> {
+) -> qassatex_errors::Result<NativeSession> {
     let format_name = if request.format.ends_with(".fmt") {
         request.format
     } else {

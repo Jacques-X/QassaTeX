@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run TeXyon Live Preview",
+      "name": "Run QassaTeX Live Preview",
       "type": "extensionHost",
       "request": "launch",
       "args": [

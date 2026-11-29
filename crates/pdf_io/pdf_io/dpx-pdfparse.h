@@ -23,7 +23,7 @@
 #ifndef _PDFPARSE_H_
 #define _PDFPARSE_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include "dpx-numbers.h"
 #include "dpx-pdfobj.h"

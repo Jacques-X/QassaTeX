@@ -49,7 +49,7 @@ impl From<Status> for FlateResult {
 ///
 /// This is a C API function, so it is unsafe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn texyon_flate_compress(
+pub unsafe extern "C" fn qassatex_flate_compress(
     output_ptr: *mut u8,
     output_len: *mut u64,
     input_ptr: *const u8,
@@ -86,7 +86,7 @@ pub unsafe extern "C" fn texyon_flate_compress(
 ///
 /// This is a C API function, so it is unsafe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn texyon_flate_decompress(
+pub unsafe extern "C" fn qassatex_flate_decompress(
     output_ptr: *mut u8,
     output_len: *mut u64,
     input_ptr: *const u8,
@@ -153,7 +153,7 @@ impl Decompressor<'_> {
 ///
 /// This is a C API function, so it is unsafe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn texyon_flate_new_decompressor(
+pub unsafe extern "C" fn qassatex_flate_new_decompressor(
     input_ptr: *const u8,
     input_len: u64,
 ) -> *mut libc::c_void {
@@ -183,12 +183,12 @@ pub unsafe extern "C" fn texyon_flate_new_decompressor(
 ///
 /// This is a C API function, so it is unsafe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn texyon_flate_decompress_chunk(
+pub unsafe extern "C" fn qassatex_flate_decompress_chunk(
     handle: *mut libc::c_void,
     output_ptr: *mut u8,
     output_len: *mut u64,
 ) -> libc::c_int {
-    // SAFETY: `handle` came from `texyon_flate_new_decompressor` and is leaked again below.
+    // SAFETY: `handle` came from `qassatex_flate_new_decompressor` and is leaked again below.
     let mut dc = unsafe { Box::from_raw(handle.cast::<Decompressor>()) };
     // SAFETY: the caller passes an output buffer of `*output_len` bytes.
     let output = unsafe { slice::from_raw_parts_mut(output_ptr, *output_len as usize) };
@@ -210,7 +210,7 @@ pub unsafe extern "C" fn texyon_flate_decompress_chunk(
 ///
 /// This is a C API function, so it is unsafe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn texyon_flate_free_decompressor(handle: *mut libc::c_void) {
-    // SAFETY: `handle` came from `texyon_flate_new_decompressor` and is not used again.
+pub unsafe extern "C" fn qassatex_flate_free_decompressor(handle: *mut libc::c_void) {
+    // SAFETY: `handle` came from `qassatex_flate_new_decompressor` and is not used again.
     drop(unsafe { Box::from_raw(handle.cast::<Decompressor>()) });
 }

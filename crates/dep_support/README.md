@@ -1,10 +1,10 @@
-# The `texyon_dep_support` crate
+# The `qassatex_dep_support` crate
 
-This crate is part of [TeXyoN](https://github.com/texyon-org/texyon), which grew
+This crate is part of [QassaTeX](https://github.com/texyon-org/texyon), which grew
 out of [Tectonic](https://tectonic-typesetting.github.io/). It provides build-time
 utilities for finding external library dependencies, allowing either
 [pkg-config] or [vcpkg] to be used as the dep-finding backend, and providing
-whatever fiddly features are needed to enable the TeXyoN build process.
+whatever fiddly features are needed to enable the QassaTeX build process.
 
 - [Main Git repository](https://github.com/texyon-org/texyon).
 

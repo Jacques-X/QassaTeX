@@ -4,8 +4,8 @@
 //! A URL-get backend based on the `curl` crate.
 
 use curl::easy::Easy;
+use qassatex_errors::{Result, anyhow::bail};
 use std::io::Cursor;
-use texyon_errors::{Result, anyhow::bail};
 
 use crate::{GetUrlBackend, RangeReader};
 

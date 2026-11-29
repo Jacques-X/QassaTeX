@@ -31,13 +31,13 @@
 //! structured and better documented than this crate, which grew somewhat
 //! organically. The foundational crates are:
 //!
-//! - [`texyon_errors`](https://docs.rs/texyon_errors) for core error
+//! - [`qassatex_errors`](https://docs.rs/texyon_errors) for core error
 //!   handing types.
-//! - [`texyon_status_base`](https://docs.rs/texyon_status_base) for a basic
+//! - [`qassatex_status_base`](https://docs.rs/texyon_status_base) for a basic
 //!   user-facing status-reporting framework.
-//! - [`texyon_io_base`](https://docs.rs/texyon_io_base) for the I/O
+//! - [`qassatex_io_base`](https://docs.rs/texyon_io_base) for the I/O
 //!   abstraction framework.
-//! - [`texyon_bridge_core`](https://docs.rs/texyon_bridge_core) for a
+//! - [`qassatex_bridge_core`](https://docs.rs/texyon_bridge_core) for a
 //!   framework to launch unsafe (C/C++) "engines" through [FFI].
 //!
 //! [FFI]: https://doc.rust-lang.org/std/ffi/index.html
@@ -45,20 +45,20 @@
 //! Building on these and other support crates of less general interest are the
 //! following major pieces of Tectonic’s functionality:
 //!
-//! - [`texyon_bundles`](https://docs.rs/texyon_bundles) for the"bundles" of
+//! - [`qassatex_bundles`](https://docs.rs/texyon_bundles) for the"bundles" of
 //!   TeX support files underlying Tectonic processing.
-//! - [`texyon_engine_xetex`](https://docs.rs/texyon_engine_xetex) for the
+//! - [`qassatex_engine_xetex`](https://docs.rs/texyon_engine_xetex) for the
 //!   XeTeX engine.
-//! - [`texyon_engine_xdvipdfmx`](https://docs.rs/texyon_engine_xdvipdfmx)
+//! - [`qassatex_engine_xdvipdfmx`](https://docs.rs/texyon_engine_xdvipdfmx)
 //!   for the `xdvipdfmx` engine.
-//! - [`texyon_engine_bibtex`](https://docs.rs/texyon_engine_bibtex) for the
+//! - [`qassatex_engine_bibtex`](https://docs.rs/texyon_engine_bibtex) for the
 //!   BibTeX engine.
 //!
 //! The main module of this crate provides an all-in-wonder function for
 //! compiling LaTeX code to a PDF:
 //!
 //! ```
-//! use texyon;
+//! use qassatex;
 //!
 //! let latex = r#"
 //! \documentclass{article}
@@ -67,8 +67,8 @@
 //! \end{document}
 //! "#;
 //!
-//! # texyon::test_util::activate_test_mode_augmented(env!("CARGO_MANIFEST_DIR"));
-//! let pdf_data: Vec<u8> = texyon::latex_to_pdf(latex).expect("processing failed");
+//! # qassatex::test_util::activate_test_mode_augmented(env!("CARGO_MANIFEST_DIR"));
+//! let pdf_data: Vec<u8> = qassatex::latex_to_pdf(latex).expect("processing failed");
 //! println!("Output PDF size is {} bytes", pdf_data.len());
 //! ```
 //!
@@ -95,14 +95,14 @@ pub use crate::engines::xdvipdfmx::XdvipdfmxEngine;
 pub use crate::errors::{Error, ErrorKind, Result};
 
 // Convenienece re-exports for migration into our multi-crate setup
-pub use texyon_engine_xetex::FORMAT_SERIAL;
+pub use qassatex_engine_xetex::FORMAT_SERIAL;
 /// Document-level orchestration for realtime preview.
 ///
 /// This lives in its own crate so that targets without this one's
 /// filesystem and process assumptions — the browser build, above all — can
 /// link the same preview pipeline the CLI serves.
-pub use texyon_live_preview as live_preview;
-pub use texyon_status_base::{tt_error, tt_note, tt_warning};
+pub use qassatex_live_preview as live_preview;
+pub use qassatex_status_base::{tt_error, tt_note, tt_warning};
 
 /// Compile LaTeX text to a PDF.
 ///
@@ -118,8 +118,8 @@ pub use texyon_status_base::{tt_error, tt_note, tt_warning};
 /// \end{document}
 /// "#;
 ///
-/// # texyon::test_util::activate_test_mode_augmented(env!("CARGO_MANIFEST_DIR"));
-/// let pdf_data: Vec<u8> = texyon::latex_to_pdf(latex).expect("processing failed");
+/// # qassatex::test_util::activate_test_mode_augmented(env!("CARGO_MANIFEST_DIR"));
+/// let pdf_data: Vec<u8> = qassatex::latex_to_pdf(latex).expect("processing failed");
 /// println!("Output PDF size is {} bytes", pdf_data.len());
 /// ```
 ///

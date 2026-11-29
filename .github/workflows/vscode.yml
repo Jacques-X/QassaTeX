@@ -59,7 +59,7 @@ jobs:
         uses: ./.github/actions/pkgconfig-deps
       - name: "Build the support pack"
         env:
-          TEXYON_DEP_BACKEND: pkg-config
+          QASSATEX_DEP_BACKEND: pkg-config
         run: cargo xtask pack --out "$PWD/pack"
       - uses: actions/upload-artifact@v4
         with:
@@ -67,7 +67,7 @@ jobs:
           # The archive is the browser's copy of the same files.
           path: |
             pack
-            !pack/texyon-pack.tar.gz
+            !pack/qassatex-pack.tar.gz
           if-no-files-found: error
 
   build:
@@ -182,13 +182,13 @@ jobs:
         if: ${{ runner.os == 'Linux' }}
         shell: bash
         run: |
-          echo "TEXYON_DEP_BACKEND=pkg-config" >> "$GITHUB_ENV"
-          echo "TEXYON_PKGCONFIG_FORCE_SEMI_STATIC=true" >> "$GITHUB_ENV"
+          echo "QASSATEX_DEP_BACKEND=pkg-config" >> "$GITHUB_ENV"
+          echo "QASSATEX_PKGCONFIG_FORCE_SEMI_STATIC=true" >> "$GITHUB_ENV"
       - name: "Setup build variables (vcpkg)"
         if: ${{ runner.os != 'Linux' }}
         shell: bash
         run: |
-          echo "TEXYON_DEP_BACKEND=vcpkg" >> "$GITHUB_ENV"
+          echo "QASSATEX_DEP_BACKEND=vcpkg" >> "$GITHUB_ENV"
           echo "VCPKG_ROOT=$GITHUB_WORKSPACE/target/vcpkg" >> "$GITHUB_ENV"
       - name: "Setup build variables (Windows)"
         if: ${{ runner.os == 'Windows' }}
@@ -210,16 +210,16 @@ jobs:
           fi
           cargo xtask mupdf --source "$(echo "$RUNNER_TEMP"/mupdf-*-source.tar.gz)"
       # Profile-guided: an instrumented build replays editing sessions first.
-      - name: "Build texyon"
+      - name: "Build qassatex"
         shell: bash
         run: |
           cargo xtask native --pgo --target ${{ matrix.target }} --features "${{ matrix.features }}"
           mkdir -p packages/vscode/bin
           if [[ $RUNNER_OS == Windows ]]; then
-            cp target/${{ matrix.target }}/release/texyon.exe packages/vscode/bin/
+            cp target/${{ matrix.target }}/release/qassatex.exe packages/vscode/bin/
           else
-            cp target/${{ matrix.target }}/release/texyon packages/vscode/bin/
-            strip packages/vscode/bin/texyon
+            cp target/${{ matrix.target }}/release/qassatex packages/vscode/bin/
+            strip packages/vscode/bin/qassatex
           fi
           cp licenses/AGPL-3.0.txt packages/vscode/bin/LICENSE
           cp THIRD_PARTY_NOTICES.md packages/vscode/bin/
@@ -232,7 +232,7 @@ jobs:
         if: ${{ runner.os != 'Windows' }}
         shell: bash
         run: |
-          if [[ $RUNNER_OS == macOS ]]; then otool -L packages/vscode/bin/texyon; else ldd packages/vscode/bin/texyon; fi
+          if [[ $RUNNER_OS == macOS ]]; then otool -L packages/vscode/bin/qassatex; else ldd packages/vscode/bin/qassatex; fi
       - name: "Install extension dependencies"
         shell: bash
         working-directory: packages/vscode
@@ -240,7 +240,7 @@ jobs:
       - name: "Package"
         shell: bash
         working-directory: packages/vscode
-        run: npx -y @vscode/vsce@3.2.1 package --target ${{ matrix.vsce-target }} -o "texyon-${{ matrix.vsce-target }}.vsix"
+        run: npx -y @vscode/vsce@3.2.1 package --target ${{ matrix.vsce-target }} -o "qassatex-${{ matrix.vsce-target }}.vsix"
       - uses: actions/upload-artifact@v4
         with:
           name: vsix-${{ matrix.vsce-target }}
@@ -276,8 +276,8 @@ jobs:
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          if [[ "$(curl -s -o /dev/null -w '%{http_code}' https://open-vsx.org/api/texyon)" == 404 ]]; then
-            npx -y ovsx@0.10.1 create-namespace texyon
+          if [[ "$(curl -s -o /dev/null -w '%{http_code}' https://open-vsx.org/api/qassatex)" == 404 ]]; then
+            npx -y ovsx@0.10.1 create-namespace qassatex
           fi
           for vsix in dist/*.vsix; do
             npx -y ovsx@0.10.1 publish "$vsix"
@@ -311,12 +311,12 @@ jobs:
             exit 0
           fi
           version="${GITHUB_REF_NAME#vscode-v}"
-          query='{"filters":[{"criteria":[{"filterType":7,"value":"texyon.texyon"}]}],"flags":1}'
+          query='{"filters":[{"criteria":[{"filterType":7,"value":"qassatex.qassatex"}]}],"flags":1}'
           vsixes=(dist/*.vsix)
           for i in "${!vsixes[@]}"; do
             vsix="${vsixes[$i]}"
             target="$(basename "$vsix" .vsix)"
-            target="${target#texyon-}"
+            target="${target#qassatex-}"
             npx -y @vscode/vsce@3.2.1 publish --packagePath "$vsix"
             (( i + 1 < ${#vsixes[@]} )) || break
             # The Marketplace drops a target uploaded while another one of the same version is still validating.

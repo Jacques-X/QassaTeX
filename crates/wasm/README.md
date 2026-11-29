@@ -1,4 +1,4 @@
-# texyon_wasm
+# qassatex_wasm
 
 The engine and the live preview as a `wasm32-wasip1` module, for the browser
 through [`packages/wasm`](../../packages/wasm) and for VS Code where no native
@@ -21,7 +21,7 @@ release module from that profile. Typesetting gets about 5-8% faster. It needs
 
 rustup ships no profiler runtime for wasm, so the counting module links
 [minicov](https://crates.io/crates/minicov) through the `pgo` feature and hands
-its counters to the host through `texyon_pgo_profile`. minicov's raw format
+its counters to the host through `qassatex_pgo_profile`. minicov's raw format
 follows one LLVM version. When stable rustc moves to a new LLVM, `cargo xtask
 wasm --pgo` says so, and minicov needs the matching release. A profile of the
 native binary does not transfer: the hot engine functions compile to a different
@@ -59,9 +59,9 @@ is right everywhere.
 
 **Two copies of a library link silently.** `--allow-multiple-definition` lets
 the allocator shim win, so a duplicate symbol is not an error but a pick of
-whichever came first. MuPDF bundles FreeType, HarfBuzz and zlib, and TeXyoN's
+whichever came first. MuPDF bundles FreeType, HarfBuzz and zlib, and QassaTeX's
 `hb_font_create` once resolved to MuPDF's `hb_face_set_user_data` and trapped in
-font setup. MuPDF is therefore built against TeXyoN's copies, and the `pdf_*`
+font setup. MuPDF is therefore built against QassaTeX's copies, and the `pdf_*`
 names both define are renamed in the preprocessor, since `llvm-objcopy` cannot
 rename wasm symbols.
 

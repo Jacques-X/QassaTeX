@@ -1,17 +1,17 @@
 // Copyright 2016-2026 the Tectonic Project
 // Licensed under the MIT License.
 
-//! The `texyon` command-line program.
+//! The `qassatex` command-line program.
 
 use clap::{Parser, Subcommand, ValueEnum};
-use std::{ffi::OsString, io::IsTerminal, process::ExitCode};
-use texyon::{
+use qassatex::{
     config::PersistentConfig,
     errors::{Result, SyncError},
     status::{ChatterLevel, StatusBackend, termcolor::TermcolorStatusBackend},
     unstable_opts,
 };
-use texyon_status_base::plain::PlainStatusBackend;
+use qassatex_status_base::plain::PlainStatusBackend;
+use std::{ffi::OsString, io::IsTerminal, process::ExitCode};
 use tracing::level_filters::LevelFilter;
 
 use self::commands::bundle::BundleCommand;
@@ -29,7 +29,7 @@ mod commands;
 mod compile;
 
 #[derive(Debug, Parser)]
-#[command(name = "texyon", about = "A resident LaTeX engine for live preview")]
+#[command(name = "qassatex", about = "A resident LaTeX engine for live preview")]
 struct Cli {
     /// How much chatter to print when running
     #[arg(long = "chatter", short, default_value = "default", global = true)]
@@ -95,7 +95,7 @@ struct CommandCustomizations {
     minimal_chatter: bool,
 }
 
-trait TexyonCommand {
+trait QassatexCommand {
     fn customize(&self, cc: &mut CommandCustomizations);
     fn execute(self, config: PersistentConfig, status: &mut dyn StatusBackend) -> Result<i32>;
 }
@@ -112,14 +112,14 @@ struct PeekUnstableOptions {
 fn main() -> ExitCode {
     let args: Vec<OsString> = std::env::args_os().collect();
 
-    // `texyon -Z help` prints its usage before a missing command could fail parsing.
+    // `qassatex -Z help` prints its usage before a missing command could fail parsing.
     if let Ok(peek) = PeekUnstableOptions::try_parse_from(&args) {
         unstable_opts::UnstableOptions::from_unstable_args(peek.unstable.into_iter());
     }
 
     let cli = Cli::parse_from(&args);
 
-    texyon::test_util::maybe_activate_test_mode();
+    qassatex::test_util::maybe_activate_test_mode();
 
     let config = match PersistentConfig::open(false) {
         Ok(c) => c,

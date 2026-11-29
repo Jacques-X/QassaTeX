@@ -41,7 +41,7 @@ impl Archive {
 
 fn download(url: &str) -> Result<Vec<u8>> {
     let client = reqwest::blocking::Client::builder()
-        .user_agent("texyon-xtask")
+        .user_agent("qassatex-xtask")
         .build()?;
     let mut last = None;
     for _ in 0..ATTEMPTS {

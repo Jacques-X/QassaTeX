@@ -6,7 +6,7 @@
 lints.workspace = true
 
 [package]
-name = "texyon_engine_xdvipdfmx"
+name = "qassatex_engine_xdvipdfmx"
 version = "0.0.0-dev.0" 
 description = """
 The `xdvipdfmx` program as a reusable crate.
@@ -17,13 +17,13 @@ repository = "https://github.com/texyon-org/texyon"
 readme = "README.md"
 license = "MIT AND GPL-2.0-or-later"
 edition = "2024"
-links = "texyon_engine_xdvipdfmx"
+links = "qassatex_engine_xdvipdfmx"
 
 [dependencies]
 libc = "^0.2"
-texyon_bridge_core = { path = "../bridge_core", version = "0.0.0-dev.0" }
-texyon_errors = { path = "../errors", version = "0.0.0-dev.0" }
-texyon_pdf_io = { path = "../pdf_io", version = "0.0.0-dev.0" }
+qassatex_bridge_core = { path = "../bridge_core", version = "0.0.0-dev.0" }
+qassatex_errors = { path = "../errors", version = "0.0.0-dev.0" }
+qassatex_pdf_io = { path = "../pdf_io", version = "0.0.0-dev.0" }
 
 [build-dependencies]
 cc = "^1.0.66"

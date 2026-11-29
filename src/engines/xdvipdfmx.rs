@@ -4,4 +4,4 @@
 
 //! Engine for invoking `xdvipdfmx`.
 
-pub use texyon_engine_xdvipdfmx::XdvipdfmxEngine;
+pub use qassatex_engine_xdvipdfmx::XdvipdfmxEngine;

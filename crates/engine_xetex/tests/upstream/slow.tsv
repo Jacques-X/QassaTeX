@@ -11,7 +11,7 @@ tldocs/latex/wheelchart/wheelchart	upstream xetex runs past 40 minutes a pass
 tldocs/latex/lisp-on-tex/examples/fpnummodule-mandelbrot	upstream xetex runs past 40 minutes a pass
 tldocs/latex/liftarm/liftarm	upstream xetex runs past 40 minutes a pass
 tldocs/latex/broydensolve/broydensolve-doc	upstream xetex runs past 40 minutes a pass
-tldocs/latex/bidi/test-brochure	both engines loop until the timeout, upstream writing a 3 GB log in 10 minutes and TeXyoN holding as much in memory
+tldocs/latex/bidi/test-brochure	both engines loop until the timeout, upstream writing a 3 GB log in 10 minutes and QassaTeX holding as much in memory
 arxiv/2610.25503	both engines loop on "Illegal unit of measure" in a table until the timeout
 tldocs/latex/xebaposter/xebaposter-doc	both engines loop on the same error until main memory is full
 tldocs/latex/europasscv/europasscv	both engines repeat the same font shape warning until upstream's string pool is full

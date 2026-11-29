@@ -4,8 +4,8 @@
 //! Text the document wrote to the transcript is classified here, since only a
 //! LaTeX-style label (`Package hyperref Warning:`) marks it as a warning.
 
-pub use texyon_engine_xetex::{Diagnostic as EngineDiagnostic, DiagnosticKind};
-pub use texyon_preview_protocol::session::{Diagnostic, Severity};
+pub use qassatex_engine_xetex::{Diagnostic as EngineDiagnostic, DiagnosticKind};
+pub use qassatex_preview_protocol::session::{Diagnostic, Severity};
 
 /// The editor's diagnostics for what the engine reported, in order.
 pub fn from_engine(reported: &[EngineDiagnostic]) -> Vec<Diagnostic> {

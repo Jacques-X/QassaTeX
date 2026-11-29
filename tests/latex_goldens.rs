@@ -12,13 +12,13 @@
 //! build first:
 //!
 //! ```text
-//! cargo run -p texyon -- tests/latex_docs/align_table.tex
+//! cargo run -p qassatex -- tests/latex_docs/align_table.tex
 //! ```
 //!
 //! # Blessing (updating goldens)
 //!
 //! ```text
-//! TEXYON_BLESS=1 cargo test -p texyon --test latex_goldens
+//! QASSATEX_BLESS=1 cargo test -p qassatex --test latex_goldens
 //! ```
 
 use sha2::{Digest, Sha256};
@@ -46,18 +46,20 @@ fn hashes_dir() -> PathBuf {
 }
 
 fn bless_mode() -> bool {
-    env::var("TEXYON_BLESS").map(|v| v == "1").unwrap_or(false)
+    env::var("QASSATEX_BLESS")
+        .map(|v| v == "1")
+        .unwrap_or(false)
 }
 
 /// Compile a LaTeX document and return the SHA-256 hex of its XDV, or
 /// `None` if the bundle is not cached (test should be skipped).
 fn compile_and_hash(tex_path: &Path) -> Option<String> {
     let tempdir = tempfile::Builder::new()
-        .prefix("texyon_latex_golden")
+        .prefix("qassatex_latex_golden")
         .tempdir()
         .expect("creating tempdir");
 
-    let bin = util::texyon_bin();
+    let bin = util::qassatex_bin();
     if !bin.exists() {
         // Binary not built yet — skip.
         return None;
@@ -128,12 +130,14 @@ fn run_case(stem: &str) {
                 if actual_hash != expected {
                     panic!(
                         "{stem}: XDV hash mismatch!\n  expected: {expected}\n  actual:   {actual_hash}\n  \
-                         Run with TEXYON_BLESS=1 to update the golden."
+                         Run with QASSATEX_BLESS=1 to update the golden."
                     );
                 }
             }
             Err(_) => {
-                eprintln!("SKIP {stem}: no golden hash yet. Run with TEXYON_BLESS=1 to generate.");
+                eprintln!(
+                    "SKIP {stem}: no golden hash yet. Run with QASSATEX_BLESS=1 to generate."
+                );
             }
         }
     }

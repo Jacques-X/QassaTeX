@@ -12,8 +12,8 @@ use crate::{
     pool::{StrNumber, StringPool},
     scan::{Scan, ScanRes},
 };
+use qassatex_io_base::OutputHandle;
 use std::{ffi::CStr, io::Write, slice};
-use texyon_io_base::OutputHandle;
 
 pub trait AsBytes {
     fn as_bytes(&self) -> &[u8];

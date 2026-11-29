@@ -3,11 +3,11 @@
 
 //! A basic status-reporting backend that prints messages via stdio.
 
+use qassatex_errors::Error;
 use std::{
     fmt::Arguments,
     io::{self, Write},
 };
-use texyon_errors::Error;
 
 use super::{ChatterLevel, MessageKind, StatusBackend};
 

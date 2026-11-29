@@ -73,7 +73,7 @@ def command(r, op):
     if op <= 238:
         return f"fnt {r.unsigned(op - 234)}"
     if op <= 242:
-        # kpathsea's paths print as ./name, TeXyoN's as name.
+        # kpathsea's paths print as ./name, QassaTeX's as name.
         return f"xxx {r.take(r.unsigned(op - 238)).replace(b'(./', b'(')!r}"
     if op <= 246:
         font = r.unsigned(op - 242)

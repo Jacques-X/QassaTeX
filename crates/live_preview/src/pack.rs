@@ -11,13 +11,13 @@ use std::{
     thread::{self, JoinHandle},
 };
 
-use texyon_bundles::Bundle;
-use texyon_errors::{Result, anyhow::anyhow};
-use texyon_io_base::{
+use qassatex_bundles::Bundle;
+use qassatex_errors::{Result, anyhow::anyhow};
+use qassatex_io_base::{
     InputHandle, InputOrigin, IoProvider, OpenResult, digest::DigestData, format_cache::FormatCache,
 };
-use texyon_preview_protocol::pack::{MANIFEST, PackManifest};
-use texyon_status_base::{NoopStatusBackend, StatusBackend};
+use qassatex_preview_protocol::pack::{MANIFEST, PackManifest};
+use qassatex_status_base::{NoopStatusBackend, StatusBackend};
 
 /// Why a support pack could not be used.
 #[derive(Debug)]
@@ -36,7 +36,7 @@ pub enum PackError {
     /// The manifest's bundle digest does not parse.
     Digest(String),
     /// The format dump could not be written to the format cache.
-    SeedFormat(texyon_errors::Error),
+    SeedFormat(qassatex_errors::Error),
 }
 
 impl fmt::Display for PackError {
@@ -151,14 +151,14 @@ pub struct PackedBundle {
 }
 
 /// A name no bundle holds, so looking it up loads the index and fetches nothing.
-const INDEX_PROBE: &str = "texyon-index-probe.invalid";
+const INDEX_PROBE: &str = "qassatex-index-probe.invalid";
 
 impl PackedBundle {
     /// Serve `pack` in front of the bundle `open` returns.
     pub fn new(pack: SupportPack, open: BundleOpener) -> Self {
         let warm = Arc::clone(&open);
         let warming = thread::Builder::new()
-            .name("texyon-bundle-index".into())
+            .name("qassatex-bundle-index".into())
             .spawn(move || {
                 // Failures resurface on the real open, where they can be reported.
                 if let Ok(mut bundle) = warm() {

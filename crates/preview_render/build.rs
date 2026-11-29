@@ -10,22 +10,22 @@ fn main() {
     if std::env::var_os("CARGO_FEATURE_BACKEND_MUPDF").is_none() {
         return;
     }
-    if texyon_dep_support::target_is_wasm() {
+    if qassatex_dep_support::target_is_wasm() {
         link_prebuilt(
-            &texyon_dep_support::wasm_vendor_dir("mupdf"),
+            &qassatex_dep_support::wasm_vendor_dir("mupdf"),
             "cargo xtask deps --mupdf",
         );
         return;
     }
 
-    println!("cargo:rerun-if-env-changed=TEXYON_MUPDF_DIR");
+    println!("cargo:rerun-if-env-changed=QASSATEX_MUPDF_DIR");
     let os = std::env::var("CARGO_CFG_TARGET_OS");
     let env = std::env::var("CARGO_CFG_TARGET_ENV");
     match (os.as_deref(), env.as_deref()) {
         (Ok("windows"), Ok("msvc")) => build_windows_msvc(),
-        (Ok("linux" | "macos"), _) if std::env::var_os("TEXYON_MUPDF_DIR").is_some() => {
+        (Ok("linux" | "macos"), _) if std::env::var_os("QASSATEX_MUPDF_DIR").is_some() => {
             link_prebuilt(
-                &PathBuf::from(std::env::var_os("TEXYON_MUPDF_DIR").unwrap()),
+                &PathBuf::from(std::env::var_os("QASSATEX_MUPDF_DIR").unwrap()),
                 "cargo xtask mupdf",
             );
             println!("cargo:rustc-link-lib=dylib=z");
@@ -34,7 +34,7 @@ fn main() {
         // Workspace builds unify the feature in from the wasm crate without linking it.
         _ => println!(
             "cargo:warning=backend-mupdf is not linked: run cargo xtask mupdf \
-             and set TEXYON_MUPDF_DIR to deps/mupdf"
+             and set QASSATEX_MUPDF_DIR to deps/mupdf"
         ),
     }
 }
@@ -47,7 +47,7 @@ fn link_prebuilt(mupdf: &Path, script: &str) {
     println!("cargo:rerun-if-changed=src/backend_mupdf/shim.c");
 
     let build = mupdf.join("build/release");
-    let renames = mupdf.join("texyon-pdf-rename.h");
+    let renames = mupdf.join("qassatex-pdf-rename.h");
 
     for path in [
         &build.join("libmupdf.a"),
@@ -82,9 +82,9 @@ fn link_prebuilt(mupdf: &Path, script: &str) {
 
 fn build_linux() {
     println!("cargo:rerun-if-changed=src/backend_mupdf/shim.c");
-    println!("cargo:rerun-if-env-changed=TEXYON_MUPDF_INCLUDE");
-    println!("cargo:rerun-if-env-changed=TEXYON_MUPDF_LIB");
-    let include = std::env::var_os("TEXYON_MUPDF_INCLUDE")
+    println!("cargo:rerun-if-env-changed=QASSATEX_MUPDF_INCLUDE");
+    println!("cargo:rerun-if-env-changed=QASSATEX_MUPDF_LIB");
+    let include = std::env::var_os("QASSATEX_MUPDF_INCLUDE")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/usr/include"));
     cc::Build::new()
@@ -92,7 +92,7 @@ fn build_linux() {
         .include(include)
         .compile("preview_render_mupdf_shim");
 
-    let archive = std::env::var_os("TEXYON_MUPDF_LIB")
+    let archive = std::env::var_os("QASSATEX_MUPDF_LIB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/usr/lib/libmupdf.a"));
     assert!(
@@ -118,8 +118,8 @@ fn build_linux() {
 
 fn build_windows_msvc() {
     println!("cargo:rerun-if-changed=src/backend_mupdf/shim.c");
-    println!("cargo:rerun-if-env-changed=TEXYON_MUPDF_NM");
-    println!("cargo:rerun-if-env-changed=TEXYON_MUPDF_OBJCOPY");
+    println!("cargo:rerun-if-env-changed=QASSATEX_MUPDF_NM");
+    println!("cargo:rerun-if-env-changed=QASSATEX_MUPDF_OBJCOPY");
 
     let library = vcpkg::Config::new()
         .cargo_metadata(false)
@@ -145,8 +145,8 @@ fn build_windows_msvc() {
         archive,
         &localized,
         &out,
-        llvm_tool("TEXYON_MUPDF_NM", "llvm-nm"),
-        llvm_tool("TEXYON_MUPDF_OBJCOPY", "llvm-objcopy"),
+        llvm_tool("QASSATEX_MUPDF_NM", "llvm-nm"),
+        llvm_tool("QASSATEX_MUPDF_OBJCOPY", "llvm-objcopy"),
     );
 
     println!("cargo:rustc-link-search=native={}", out.display());
@@ -211,7 +211,7 @@ fn localize_pdf_symbols(
     assert!(!symbols.is_empty(), "MuPDF archive has no pdf_* symbols");
     let map = symbols
         .into_iter()
-        .map(|symbol| format!("{symbol} texyon_preview_{symbol}\n"))
+        .map(|symbol| format!("{symbol} qassatex_preview_{symbol}\n"))
         .collect::<String>();
     let map_path = out.join("mupdf-symbols.txt");
     std::fs::write(&map_path, map).unwrap();

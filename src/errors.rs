@@ -10,6 +10,7 @@
 #![allow(missing_docs)]
 
 use error_chain::error_chain;
+use qassatex_errors::Error as NewError;
 use std::{
     ffi,
     fmt::{self, Debug, Display},
@@ -20,7 +21,6 @@ use std::{
     str,
     sync::{Arc, Mutex, Weak},
 };
-use texyon_errors::Error as NewError;
 use zip::result::ZipError;
 
 pub type ReadError = toml::de::Error;
@@ -43,7 +43,7 @@ error_chain! {
         QuickXml(quick_xml::Error);
         Time(std::time::SystemTimeError);
         Utf8(str::Utf8Error);
-        Xdv(texyon_xdv::XdvError);
+        Xdv(qassatex_xdv::XdvError);
         Zip(ZipError);
     }
 

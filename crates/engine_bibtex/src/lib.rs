@@ -39,12 +39,12 @@ use crate::{
     pool::{StrNumber, StringPool},
     scan::eat_bst_white_space,
 };
+use qassatex_bridge_core::{CoreBridgeLauncher, CoreBridgeState, FileFormat, OutputId};
+use qassatex_errors::prelude::*;
 use std::{
     ffi::{CStr, CString},
     io::Write,
 };
-use texyon_bridge_core::{CoreBridgeLauncher, CoreBridgeState, FileFormat, OutputId};
-use texyon_errors::prelude::*;
 
 pub(crate) mod auxi;
 pub(crate) mod bibs;

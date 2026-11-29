@@ -3,13 +3,13 @@
 use crate::font::Font;
 use crate::utils::{d_to_fix, fix_to_d};
 use crate::{Fixed, PlatformFontRef};
+use qassatex_bridge_core::CoreBridgeState;
+use qassatex_bridge_freetype2 as ft;
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::convert::TryFrom;
 use std::ffi::{CStr, CString};
-use texyon_bridge_core::CoreBridgeState;
-use texyon_bridge_freetype2 as ft;
 
 #[cfg(not(target_os = "macos"))]
 mod fc;

@@ -295,7 +295,7 @@ async function loadPack(url: string): Promise<string> {
   try {
     files = untar(await inflate(archive));
   } catch (error) {
-    throw new Error(`${url} is not a TeXyoN support pack (${errorMessage(error)})`);
+    throw new Error(`${url} is not a QassaTeX support pack (${errorMessage(error)})`);
   }
 
   const manifestBytes = files.get("manifest.json");
@@ -321,7 +321,7 @@ async function takeRasters(raw: RawRaster[], scale: number): Promise<PageRaster[
     const bitmap = createImageBitmap(
       new ImageData(pixels, header.getUint32(0, true), header.getUint32(4, true)),
     );
-    exports.texyon_wasm_free(ptr, len);
+    exports.qassatex_wasm_free(ptr, len);
     return { index, bitmap };
   });
   return Promise.all(pending.map(async ({ index, bitmap }) => ({ index, scale, bitmap: await bitmap })));

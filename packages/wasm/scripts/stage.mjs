@@ -4,8 +4,8 @@ const repo = new URL("../../../", import.meta.url);
 const here = new URL("../", import.meta.url);
 
 const copies = [
-  ["target/wasm-assets/texyon_wasm.wasm", "dist/texyon_wasm.wasm"],
-  ["target/wasm-assets/texyon-pack.tar.gz", "dist/texyon-pack.tar.gz"],
+  ["target/wasm-assets/qassatex_wasm.wasm", "dist/qassatex_wasm.wasm"],
+  ["target/wasm-assets/qassatex-pack.tar.gz", "dist/qassatex-pack.tar.gz"],
   ["LICENSE", "LICENSE"],
   ["THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.md"],
   ["licenses/AGPL-3.0.txt", "licenses/AGPL-3.0.txt"],

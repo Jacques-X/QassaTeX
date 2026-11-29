@@ -12,10 +12,10 @@ export interface CacheStorageLike {
   delete(name: string): Promise<boolean>;
 }
 
-const CACHE_PREFIX = "texyon-assets-";
+const CACHE_PREFIX = "qassatex-assets-";
 const CACHE_NAME = `${CACHE_PREFIX}v1`;
 /** The Cache API keys by URL. This origin is never contacted. */
-const KEY_ORIGIN = "https://texyon.invalid/";
+const KEY_ORIGIN = "https://qassatex.invalid/";
 
 /**
  * The engine's assets across page loads. Every failure degrades to a cold

@@ -7,8 +7,8 @@
 //! frameworks, but we do have some extra hooks to help support a nice user
 //! experience for the Tectonic CLI tool.
 
+use qassatex_errors::Error;
 use std::{cmp::Ordering, fmt::Arguments, result::Result as StdResult, str::FromStr};
-use texyon_errors::Error;
 
 pub mod plain;
 

@@ -6,7 +6,7 @@ use std::mem;
 use std::path::Path;
 use std::sync::Arc;
 
-use texyon_bridge_core::EOF;
+use qassatex_bridge_core::EOF;
 
 use super::source::{ResolvedSource, SourceIdentity, SourcePath, SourceSnapshot};
 use crate::ffi::bridge::FileFormat;

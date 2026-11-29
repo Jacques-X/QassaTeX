@@ -21,7 +21,7 @@
 #ifndef _CFF_DICT_H_
 #define _CFF_DICT_H_
 
-#include "texyon_bridge_core.h"
+#include "qassatex_bridge_core.h"
 
 #include "dpx-cff_types.h"
 #include "dpx-cff.h"

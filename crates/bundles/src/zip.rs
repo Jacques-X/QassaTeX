@@ -4,15 +4,15 @@
 //! ZIP files as Tectonic bundles.
 
 use crate::Bundle;
+use qassatex_errors::prelude::*;
+use qassatex_io_base::{InputHandle, InputOrigin, IoProvider, OpenResult, digest};
+use qassatex_status_base::{NoopStatusBackend, StatusBackend};
 use std::{
     fs::File,
     io::{Cursor, Read, Seek},
     path::Path,
     str::FromStr,
 };
-use texyon_errors::prelude::*;
-use texyon_io_base::{InputHandle, InputOrigin, IoProvider, OpenResult, digest};
-use texyon_status_base::{NoopStatusBackend, StatusBackend};
 use zip::{ZipArchive, result::ZipError};
 
 /// A bundle backed by a ZIP file.
@@ -80,7 +80,7 @@ impl<R: Read + Seek> Bundle for ZipBundle<R> {
         self.zip.file_names().map(|x| x.to_owned()).collect()
     }
 
-    fn get_digest(&mut self) -> Result<texyon_io_base::digest::DigestData> {
+    fn get_digest(&mut self) -> Result<qassatex_io_base::digest::DigestData> {
         let digest_text = match self.input_open_name(digest::DIGEST_NAME, &mut NoopStatusBackend {})
         {
             OpenResult::Ok(h) => {

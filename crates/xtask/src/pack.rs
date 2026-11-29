@@ -11,7 +11,7 @@ use std::{
 
 use anyhow::{Context, Result, bail};
 use flate2::{Compression, GzBuilder};
-use texyon_preview_protocol::pack::{MANIFEST, PackManifest};
+use qassatex_preview_protocol::pack::{MANIFEST, PackManifest};
 
 use crate::{cargo, project::Project, root};
 
@@ -19,7 +19,7 @@ use crate::{cargo, project::Project, root};
 /// older LaTeX kernel into the format, and later fetches then fail.
 pub const BUNDLE_URL: &str = "https://bundles.texyon.org/texlive2026.ttb";
 /// The pack as one file, for the browser.
-pub const ARCHIVE: &str = "texyon-pack.tar.gz";
+pub const ARCHIVE: &str = "qassatex-pack.tar.gz";
 /// Static hosts such as Cloudflare Pages refuse larger files.
 const MAX_ARCHIVE_BYTES: u64 = 25 * 1024 * 1024;
 /// Every pack has these. A missing one means a seed compile failed, likely on the network.
@@ -68,11 +68,11 @@ pub enum Archive {
     Skip,
 }
 
-/// Compile `seeds` with the native binary `texyon` and pack every support file they read into `out`.
+/// Compile `seeds` with the native binary `qassatex` and pack every support file they read into `out`.
 ///
-/// An instrumented `texyon` writes its counts into `profile`.
+/// An instrumented `qassatex` writes its counts into `profile`.
 pub fn build(
-    texyon: &Path,
+    qassatex: &Path,
     profile: Option<&Path>,
     seeds: &[Seed],
     out: &Path,
@@ -88,7 +88,7 @@ pub fn build(
 
     for seed in seeds {
         println!("seeding from {}", seed.dir.join(&seed.primary).display());
-        let mut compile = Command::new(texyon);
+        let mut compile = Command::new(qassatex);
         compile
             .args([
                 "compile",
@@ -101,14 +101,14 @@ pub fn build(
             .arg("-o")
             .arg(&output)
             .current_dir(&seed.dir)
-            .env("TEXYON_CACHE_DIR", &cache);
+            .env("QASSATEX_CACHE_DIR", &cache);
         if let Some(dir) = profile {
             compile.env("LLVM_PROFILE_FILE", dir.join("%m_%p.profraw"));
         }
         // TeX errors are fine here, what matters is which files a seed read.
         let _ = compile
             .output()
-            .with_context(|| format!("could not run {}", texyon.display()))?;
+            .with_context(|| format!("could not run {}", qassatex.display()))?;
     }
 
     let format = only_entry(&cache.join("formats"), "a format dump")?;
