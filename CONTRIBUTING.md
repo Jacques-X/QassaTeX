@@ -19,8 +19,7 @@ cargo clippy -p <crate> --all-targets --no-deps -- -D warnings
 cargo test -p <crate>
 ```
 
-for the crates you changed. For the VS Code extension, run `npm test` in
-`packages/vscode`.
+for the crates you changed.
 
 Changes to engine behaviour also need the upstream harness
 (`crates/engine_xetex/tests/upstream/run.py`). It takes a while. If you can't

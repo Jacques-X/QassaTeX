@@ -2,7 +2,7 @@
 
 ## Project goal
 
-QassaTeX is a LaTeX engine built for live preview: XeTeX ported to Rust from Tectonic, kept resident between edits so a keystroke re-typesets only what it has to and redraws only the pages that changed. It is a fork of TeXyoN (github.com/texyon-org/texyon), made to be the preview engine of Folja, a native macOS LaTeX editor, which runs the native binary as a separate program. TeXyoN's own frontends are kept working: the web editor (texyon-org/editor, through the wasm build) and the VS Code extension in `packages/vscode` (through the native binary).
+QassaTeX is a LaTeX engine built for live preview: XeTeX ported to Rust from Tectonic, kept resident between edits so a keystroke re-typesets only what it has to and redraws only the pages that changed. It is a fork of TeXyoN (github.com/texyon-org/texyon), made to be the preview engine of Folja, a native macOS LaTeX editor, which runs the native binary as a separate program. TeXyoN's web build and VS Code extension were removed.
 
 Planned work is in `PLAN.md`.
 
@@ -11,6 +11,7 @@ Planned work is in `PLAN.md`.
 - `upstream` is TeXyoN. `master` tracks it unchanged and is never committed to. Work goes on `folja`. Keep changes small so upstream changes can still be brought in.
 - To update: `git fetch upstream`, `git checkout master && git merge --ff-only upstream/master`, `git checkout folja && git rebase master`, `git submodule update --init`.
 - Upstream still says TeXyoN, so a rebase conflicts wherever upstream changed a line with the old name. Take upstream's change, rename it (TeXyoN and TeXyon to QassaTeX, Texyon to Qassatex, TEXYON to QASSATEX, texyon to qassatex), then run `cargo fmt --all`, since renamed imports sort differently.
+- Upstream changes to the removed web build and VS Code extension (`crates/wasm`, `packages/`, the wasm and vscode workflows) are dropped when rebasing.
 - Links to TeXyoN's own sites (github.com/texyon-org, bundles.texyon.org, the upstream crates on docs.rs and crates.io) and the copyright lines keep the old name.
 
 `README.md` is the front door and should describe the project this way: what it does, current status, how to build and run it.
@@ -19,11 +20,10 @@ Planned work is in `PLAN.md`.
 
 - The engines (`engine_xetex`, `xetex_layout`, `engine_xdvipdfmx`, `pdf_io`, the `bridge_*` crates) typeset and nothing else. Upstream `xetex.web` is the source of truth for engine behaviour. The C oracle and passing goldens are only proxies, so when they disagree with WEB, fix toward WEB. `crates/engine_xetex/ARCHITECTURE.md` maps the engine.
 - `live_preview` owns the preview: source staging, the resident engine driver, the pipeline, publication, diagnostics, pixels and SVG, PDF export and source navigation. `PreviewSession` is the one interface to it. Its core is portable, and only the `native` feature may assume an operating system.
-- Hosts are thin: `crates/wasm` for the browser Worker, the `preview` command for native. A host supplies I/O, tuning and transport, and contains no preview logic. A feature one frontend needs goes into `live_preview`, so every frontend gets it.
+- Hosts are thin: the `preview` command is the native host. A host supplies I/O, tuning and transport, and contains no preview logic. A feature one frontend needs goes into `live_preview`, so every frontend gets it.
 - `preview_protocol` holds the message types, defined once for every host.
 - `preview_render` holds the renderer. The MuPDF backend is AGPL and stays behind an opt-in feature. Licensing and credits live in `THIRD_PARTY_NOTICES.md`, keep it current when adding vendored code.
-- The VS Code extension uses the native binary. Wasm is only a fallback for platforms without one, such as VS Code in the browser.
-- Build, test, benchmark and profiling tasks live in `crates/xtask` (`cargo xtask --help`), in Rust. No shell scripts or loose JS tools. JS only where a JS runtime is the point, as TypeScript in the package it serves.
+- Build, test, benchmark and profiling tasks live in `crates/xtask` (`cargo xtask --help`), in Rust. No shell scripts or loose JS tools.
 
 ## Code style
 
@@ -35,15 +35,13 @@ Planned work is in `PLAN.md`.
 - Comments only for a constraint or rationale the code cannot show, usually one line. No narration, no em dashes, no semicolons in comments. `missing_docs` is denied, so public items get a short doc line, nothing more.
 - No debug knobs or leftovers in shipped code: no env-var switches, no ad hoc dumps or timing prints, no dead experiment paths.
 - Tests must be able to fail: assert exact outputs, and check a new test catches the bug it is for.
-- User-facing text (CLI output, errors, extension UI) is short and clear. Spell the name QassaTeX in prose and UI, and `qassatex` for identifiers. No em dashes.
+- User-facing text (CLI output, errors) is short and clear. Spell the name QassaTeX in prose and UI, and `qassatex` for identifiers. No em dashes.
 
 ## Checks
 
 - `cargo fmt --all` (stable rustfmt), `cargo clippy -p <crate> --all-targets --no-deps -- -D warnings`, `cargo test -p <crate>` for what changed.
 - Engine behaviour changes: the upstream harness (`crates/engine_xetex/tests/upstream/run.py`). It takes minutes and loads the machine, so ask before running it.
-- Wasm changes: `cargo xtask test wasm`, then the real test is the editor. Build the engine assets from the editor repo and type in `/sample`.
-- Preview changes: `cargo xtask test native` and `cargo xtask differential native`.
-- `packages/vscode`: `npm test`.
+- Preview changes: `cargo xtask test` and `cargo xtask differential`.
 - Agent worktrees use their own target directory, never the main checkout's.
 
 ## Commits

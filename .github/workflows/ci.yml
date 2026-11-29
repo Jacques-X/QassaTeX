@@ -1,5 +1,4 @@
-# The routine checks: formatting and a native Linux build-and-test. The VS Code
-# extension is built and released by vscode.yml.
+# The routine checks: formatting and a native Linux build-and-test.
 
 name: "CI"
 

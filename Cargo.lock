@@ -474,17 +474,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dlmalloc"
-version = "0.2.14"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad5208a115eaba24916f7456929832e310a81518c641f93fee4f89aa93aa3675"
-dependencies = [
- "cfg-if",
- "libc",
- "windows-sys 0.59.0",
-]
-
-[[package]]
 name = "encoding_rs"
 version = "0.8.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1175,16 +1164,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a"
 
 [[package]]
-name = "minicov"
-version = "0.3.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4869b6a491569605d66d3952bcdf03df789e5b536e5f0cf7758a7f08a55ae24d"
-dependencies = [
- "cc",
- "walkdir",
-]
-
-[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1743,26 +1722,6 @@ name = "qassatex_status_base"
 version = "0.0.0-dev.0"
 dependencies = [
  "qassatex_errors",
-]
-
-[[package]]
-name = "qassatex_wasm"
-version = "0.0.0-dev.0"
-dependencies = [
- "dlmalloc",
- "libc",
- "minicov",
- "qassatex_bridge_core",
- "qassatex_engine_xetex",
- "qassatex_errors",
- "qassatex_io_base",
- "qassatex_live_preview",
- "qassatex_preview_protocol",
- "qassatex_preview_render",
- "qassatex_status_base",
- "qassatex_xdv",
- "serde",
- "serde_json",
 ]
 
 [[package]]

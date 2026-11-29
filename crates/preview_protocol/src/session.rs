@@ -2,8 +2,7 @@
 //! host.
 //!
 //! Bulk payloads (SVG, pixels, PDF) are a host-chosen type `B`, flattened
-//! into the message that carries them: the wasm host leaves them in linear
-//! memory and sends their address, the native host sends the bytes inline.
+//! into the message that carries them: the native host sends the bytes inline.
 //! Lengths and positions are in PostScript big points.
 
 use std::collections::BTreeMap;

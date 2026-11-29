@@ -1,120 +1,55 @@
 //! A live-preview session in a child process, spoken to in protocol frames
-//! over its stdio. The native binary and the wasm module serve the same frames.
+//! over its stdio.
 
 use std::{
-    fs,
     io::{BufReader, BufWriter},
     path::{Path, PathBuf},
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
-    sync::{
-        OnceLock,
-        atomic::{AtomicU32, Ordering},
-    },
 };
 
 use anyhow::{Context, Result, bail};
 use qassatex_preview_protocol::{
     frame,
-    pack::{MANIFEST, PackManifest},
     session::{
         CompileReport, HostRequest, InlineBytes, Request, Response, SESSION_PROTOCOL_VERSION,
         SessionRequest,
     },
 };
 
-use crate::{cargo, process, project::Project, root};
+use crate::project::Project;
 
 /// What `\today` says in every session, so runs typeset alike.
 const BUILD_DATE: u64 = 1_700_000_000;
 
-/// What serves the session.
-pub enum Host {
-    /// `qassatex preview`.
-    Native {
-        /// The binary.
-        binary: PathBuf,
-        /// The support pack it reads before the bundle.
-        pack: PathBuf,
-    },
-    /// The wasm module under Node, through packages/wasm's stdio host.
-    Wasm {
-        /// The module.
-        module: PathBuf,
-        /// The support pack, which is all the module can read.
-        pack: PathBuf,
-    },
+/// What serves the session: `qassatex preview`.
+pub struct Host {
+    /// The binary.
+    pub binary: PathBuf,
+    /// The support pack it reads before the bundle.
+    pub pack: PathBuf,
 }
 
 impl Host {
     /// The format name an open request gives this host.
     pub fn format(&self) -> Result<String> {
-        match self {
-            Self::Native { .. } => Ok("latex".into()),
-            Self::Wasm { pack, .. } => {
-                let manifest = fs::read_to_string(pack.join(MANIFEST))
-                    .with_context(|| format!("no support pack in {}", pack.display()))?;
-                Ok(serde_json::from_str::<PackManifest>(&manifest)?.format)
-            }
-        }
+        Ok("latex".into())
     }
 
     fn command(&self, profile: Option<&Path>) -> Result<Command> {
-        Ok(match self {
-            Self::Native { binary, pack } => {
-                let mut command = Command::new(binary);
-                command
-                    .args([
-                        "preview",
-                        "--protocol",
-                        &SESSION_PROTOCOL_VERSION.to_string(),
-                    ])
-                    .arg("--pack")
-                    .arg(pack);
-                if let Some(dir) = profile {
-                    command.env("LLVM_PROFILE_FILE", dir.join("%m_%p.profraw"));
-                }
-                command
-            }
-            Self::Wasm { module, pack } => {
-                let mut command = Command::new("node");
-                command.arg(stdio_host()?).arg(module).arg(pack);
-                if let Some(dir) = profile {
-                    command.arg("--profile").arg(dir.join(next_profile_name()));
-                }
-                command
-            }
-        })
+        let mut command = Command::new(&self.binary);
+        command
+            .args([
+                "preview",
+                "--protocol",
+                &SESSION_PROTOCOL_VERSION.to_string(),
+            ])
+            .arg("--pack")
+            .arg(&self.pack);
+        if let Some(dir) = profile {
+            command.env("LLVM_PROFILE_FILE", dir.join("%m_%p.profraw"));
+        }
+        Ok(command)
     }
-}
-
-/// packages/wasm's stdio host, bundled with its imports into one script Node runs.
-fn stdio_host() -> Result<PathBuf> {
-    static BUNDLED: OnceLock<PathBuf> = OnceLock::new();
-    if let Some(script) = BUNDLED.get() {
-        return Ok(script.clone());
-    }
-    let package = root().join("packages/wasm");
-    let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
-    if !package.join("node_modules").is_dir() {
-        process::run(Command::new(npm).arg("ci").current_dir(&package))?;
-    }
-    let script = cargo::target_dir().join("stdio-host.mjs");
-    process::run(
-        Command::new(npm)
-            .args(["run", "--silent", "build:stdio", "--"])
-            .arg(format!("--outfile={}", script.display()))
-            .current_dir(&package),
-    )?;
-    Ok(BUNDLED.get_or_init(|| script).clone())
-}
-
-fn next_profile_name() -> String {
-    static SESSIONS: AtomicU32 = AtomicU32::new(0);
-    format!(
-        "wasm-{}-{}.profraw",
-        std::process::id(),
-        SESSIONS.fetch_add(1, Ordering::Relaxed)
-    )
 }
 
 /// One running session.

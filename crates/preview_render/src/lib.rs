@@ -26,8 +26,7 @@ mod units;
     any(
         target_os = "linux",
         target_os = "macos",
-        all(target_os = "windows", target_env = "msvc"),
-        target_family = "wasm"
+        all(target_os = "windows", target_env = "msvc")
     )
 ))]
 mod backend_mupdf;
@@ -51,8 +50,7 @@ pub use resource::{Resource, ResourceIdentity, ResourceKind, ResourceProvider, R
     any(
         target_os = "linux",
         target_os = "macos",
-        all(target_os = "windows", target_env = "msvc"),
-        target_family = "wasm"
+        all(target_os = "windows", target_env = "msvc")
     )
 ))]
 pub use backend_mupdf::MupdfBackend;

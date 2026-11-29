@@ -14,10 +14,10 @@ link some of that code, so they carry its terms:
 | Build | Links | Distributed under |
 | --- | --- | --- |
 | `qassatex` without MuPDF | dvipdfmx | GPL-2.0-or-later |
-| `qassatex` with `preview-mupdf`, the VS Code extension's binary, the wasm engine | dvipdfmx, MuPDF | AGPL-3.0-or-later |
+| `qassatex` with `preview-mupdf` | dvipdfmx, MuPDF | AGPL-3.0-or-later |
 
 The complete source is this repository and, for the MuPDF builds, MuPDF
-itself: release 1.24.9 on Linux, macOS and wasm (its source archive is attached
+itself: release 1.24.9 on Linux and macOS (its source archive is attached
 to this repository's `vendor-deps` release), and 1.25.4 on Windows, from
 Artifex's GitHub tag with the patches in `build/vcpkg/vcpkg-ports/libmupdf`.
 
@@ -92,15 +92,14 @@ available under the Common Public License.
 
 ## MuPDF
 
-The preview renderer can link MuPDF (the `preview-mupdf` feature, and always in
-the wasm engine). MuPDF builds in jbig2dec and extract (AGPL-3.0-or-later),
+The preview renderer can link MuPDF (the `preview-mupdf` feature). MuPDF builds in jbig2dec and extract (AGPL-3.0-or-later),
 lcms2 (MIT), OpenJPEG (BSD-2-Clause), libjpeg (IJG license) and Gumbo
 (Apache-2.0). Their notices ship with the MuPDF source in `thirdparty/`.
 
 Copyright (C) Artifex Software, Inc. GNU Affero General Public
 License, version 3 or later (`licenses/AGPL-3.0.txt`).
 
-## Libraries linked by the native and wasm builds
+## Libraries linked by the native builds
 
 Depending on the platform these are linked from the system or built into the
 binary:

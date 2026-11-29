@@ -273,7 +273,7 @@ pub fn target_is_wasm() -> bool {
 
 /// Locate the vendored sources of a third-party C library.
 ///
-/// Sources are placed in `deps/wasm/` by `cargo xtask deps`.
+/// Sources are placed in `deps/wasm/`.
 /// `$QASSATEX_WASM_VENDOR` overrides that, so an out-of-tree build can point somewhere else.
 pub fn wasm_vendor_dir(name: &str) -> PathBuf {
     println!("cargo:rerun-if-env-changed=QASSATEX_WASM_VENDOR");
@@ -297,8 +297,8 @@ pub fn wasm_vendor_dir(name: &str) -> PathBuf {
     if !dir.is_dir() {
         panic!(
             "no vendored sources for {name} at {}\n\
-             The wasm build compiles this library from source; run \
-             cargo xtask deps to download it.",
+             The wasm build compiles this library from source, \
+             and nothing here fetches it any more.",
             dir.display()
         );
     }

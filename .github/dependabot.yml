@@ -8,14 +8,6 @@ updates:
       cargo:
         update-types: [minor, patch]
     open-pull-requests-limit: 5
-  - package-ecosystem: npm
-    directories: ["/packages/vscode", "/packages/wasm"]
-    schedule:
-      interval: monthly
-    groups:
-      npm:
-        update-types: [minor, patch]
-    open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

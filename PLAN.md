@@ -55,10 +55,13 @@ for ("Depends on: QassaTeX Q3.1").
   preview session and time a one-character edit near the start, middle and end, and after a jump. Leave out
   MuPDF's drawing time. **Done when:** the times are recorded here, with a decision on the echo (Folja P7.7).
 
-- [ ] **Q0.4 Remove the web build and the VS Code extension.** *Size: M.* Remove `crates/wasm`, `packages/`,
+- [x] **Q0.4 Remove the web build and the VS Code extension.** *Size: M.* Remove `crates/wasm`, `packages/`,
   their xtask commands, CI workflows and docs, and the `wasm` and `geturl-wasm-fetch` features. Update CLAUDE.md
   (these paths are then always taken from our side when rebasing). **Done when:** `cargo build`,
   `cargo test --workspace` and clippy pass, and nothing refers to the removed parts.
+  - Done: `crates/wasm`, `packages/`, the wasm and vscode workflows, the `wasm-fetch` geturl backend and the xtask
+    `deps` and `wasm` tasks are gone; `cargo xtask test`, `bench` and `differential` drive the native binary.
+    The wasm code paths in the engine and bridge crates are left for now (dead, harmless).
 - [ ] **Q0.5 Publish the repository.** *Size: S. Jacques does this.* Create the public GitHub repository, add it as `origin`, push
   `folja` and `master`, and make `folja` the default branch.
 

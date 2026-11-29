@@ -10,13 +10,6 @@ fn main() {
     if std::env::var_os("CARGO_FEATURE_BACKEND_MUPDF").is_none() {
         return;
     }
-    if qassatex_dep_support::target_is_wasm() {
-        link_prebuilt(
-            &qassatex_dep_support::wasm_vendor_dir("mupdf"),
-            "cargo xtask deps --mupdf",
-        );
-        return;
-    }
 
     println!("cargo:rerun-if-env-changed=QASSATEX_MUPDF_DIR");
     let os = std::env::var("CARGO_CFG_TARGET_OS");
@@ -31,7 +24,6 @@ fn main() {
             println!("cargo:rustc-link-lib=dylib=z");
         }
         (Ok("linux"), _) => build_linux(),
-        // Workspace builds unify the feature in from the wasm crate without linking it.
         _ => println!(
             "cargo:warning=backend-mupdf is not linked: run cargo xtask mupdf \
              and set QASSATEX_MUPDF_DIR to deps/mupdf"
@@ -39,10 +31,9 @@ fn main() {
     }
 }
 
-/// Link a MuPDF built by `cargo xtask deps --mupdf` or `cargo xtask mupdf`.
+/// Link a MuPDF built by `cargo xtask mupdf`.
 ///
-/// Both already move `pdf_*` aside in the preprocessor (`llvm-objcopy` cannot rename wasm
-/// symbols and macOS has no objcopy).
+/// It already moves `pdf_*` aside in the preprocessor, since macOS has no objcopy.
 fn link_prebuilt(mupdf: &Path, script: &str) {
     println!("cargo:rerun-if-changed=src/backend_mupdf/shim.c");
 

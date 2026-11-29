@@ -27,7 +27,3 @@ qassatex_status_base = { path = "../status_base", version = "0.0.0-dev.0" }
 default = ["reqwest"]
 native-tls-vendored = ["reqwest/native-tls-vendored"]
 
-# A backend that hands every request to the JavaScript host. Selected over
-# reqwest and curl when enabled, since a wasm build cannot have those anyway.
-wasm-fetch = []
-

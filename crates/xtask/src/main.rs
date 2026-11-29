@@ -15,12 +15,11 @@ mod project;
 mod scenario;
 mod session;
 mod test;
-mod wasm;
 
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-use clap::{Args, Parser, Subcommand, ValueEnum};
+use clap::{Args, Parser, Subcommand};
 
 use crate::session::Host;
 
@@ -33,32 +32,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Task {
-    /// Fetch wasi-sdk and the C sources the wasm build compiles into deps/.
-    Deps {
-        /// Also build MuPDF for the wasm module's renderer.
-        #[arg(long)]
-        mupdf: bool,
-        /// A MuPDF source archive to use instead of downloading it.
-        #[arg(long, value_name = "TARBALL")]
-        mupdf_source: Option<PathBuf>,
-    },
     /// Build MuPDF for the native preview into deps/mupdf.
     Mupdf {
         /// A MuPDF source archive to use instead of downloading it.
         #[arg(long, value_name = "TARBALL")]
         source: Option<PathBuf>,
-    },
-    /// Build the wasm module.
-    Wasm {
-        /// An unoptimized build.
-        #[arg(long, conflicts_with = "pgo")]
-        debug: bool,
-        /// Optimize with a profile of the training sessions.
-        #[arg(long)]
-        pgo: bool,
-        /// Where the module goes, target/wasm-assets by default.
-        #[arg(long)]
-        out: Option<PathBuf>,
     },
     /// Build the native `qassatex` binary.
     Native {
@@ -74,14 +52,14 @@ enum Task {
     },
     /// Build the support pack from the standard seed documents.
     Pack {
-        /// Where the pack goes, target/wasm-assets by default.
+        /// Where the pack goes, target/pack by default.
         #[arg(long)]
         out: Option<PathBuf>,
         /// More documents to seed from: project directories around a main.tex, or .tex files.
         #[arg(long = "seed", value_name = "DIR")]
         seeds: Vec<PathBuf>,
     },
-    /// Test a built host end to end through a live-preview session.
+    /// Test the native host end to end through a live-preview session.
     Test(HostArgs),
     /// Time the editing session on documents.
     Bench {
@@ -102,12 +80,10 @@ enum Task {
     },
 }
 
-/// Which host serves the sessions, and where its files are.
+/// Where the native host's files are.
 #[derive(Args)]
 struct HostArgs {
-    /// The host.
-    kind: HostKind,
-    /// The support pack, with the wasm module beside it. target/wasm-assets by default.
+    /// The support pack. target/pack by default.
     #[arg(long)]
     assets: Option<PathBuf>,
     /// A native binary to use instead of building one with preview-mupdf.
@@ -115,52 +91,26 @@ struct HostArgs {
     binary: Option<PathBuf>,
 }
 
-#[derive(Clone, Copy, ValueEnum)]
-enum HostKind {
-    /// `qassatex preview`.
-    Native,
-    /// The wasm module under Node.
-    Wasm,
-}
-
 impl HostArgs {
     fn host(self) -> Result<Host> {
-        let pack = assets(self.assets);
-        Ok(match self.kind {
-            HostKind::Native => Host::Native {
-                binary: match self.binary {
-                    Some(binary) => binary,
-                    None => native::build(
-                        &cargo::host()?,
-                        &["preview-mupdf".into()],
-                        &native::Variant::Release,
-                    )?,
-                },
-                pack,
-            },
-            HostKind::Wasm => Host::Wasm {
-                module: pack.join(wasm::MODULE),
-                pack,
-            },
+        let binary = match self.binary {
+            Some(binary) => binary,
+            None => native::build(
+                &cargo::host()?,
+                &["preview-mupdf".into()],
+                &native::Variant::Release,
+            )?,
+        };
+        Ok(Host {
+            binary,
+            pack: assets(self.assets),
         })
     }
 }
 
 fn main() -> Result<()> {
     match Cli::parse().command {
-        Task::Deps {
-            mupdf,
-            mupdf_source,
-        } => deps::fetch_wasm(mupdf, mupdf_source.as_deref()),
         Task::Mupdf { source } => mupdf::build_native(source.as_deref()).map(drop),
-        Task::Wasm { debug, pgo, out } => {
-            let module = match (debug, pgo) {
-                (true, _) => wasm::build(&wasm::Variant::Debug)?,
-                (false, true) => pgo::wasm()?,
-                (false, false) => wasm::build(&wasm::Variant::Release)?,
-            };
-            wasm::install(&module, &assets(out)).map(drop)
-        }
         Task::Native {
             target,
             features,
@@ -203,9 +153,9 @@ fn or_defaults(documents: Vec<PathBuf>) -> Vec<PathBuf> {
     }
 }
 
-/// Where the module and the pack go: `out`, or the workspace's `target/wasm-assets`.
+/// Where the pack goes: `out`, or the workspace's `target/pack`.
 fn assets(out: Option<PathBuf>) -> PathBuf {
-    out.unwrap_or_else(|| cargo::target_dir().join("wasm-assets"))
+    out.unwrap_or_else(|| cargo::target_dir().join("pack"))
 }
 
 /// The repository checkout.

@@ -1,6 +1,5 @@
-//! Profile-guided optimization, the same way for both targets: an instrumented
-//! build replays the training sessions, and the release build is optimized
-//! with what it counted.
+//! Profile-guided optimization: an instrumented build replays the training
+//! sessions, and the release build is optimized with what it counted.
 
 use std::{
     fs,
@@ -8,35 +7,14 @@ use std::{
     process::Command,
 };
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 
 use crate::{
     cargo, corpus, native,
     pack::{self, Archive},
     process, scenario,
     session::Host,
-    wasm,
 };
-
-/// The LLVM major whose raw profile format the minicov in crates/wasm/Cargo.toml writes.
-const MINICOV_LLVM: u32 = 22;
-
-/// Build the wasm module optimized with a profile of the training sessions.
-pub fn wasm() -> Result<PathBuf> {
-    let llvm = rustc_llvm_major()?;
-    if llvm != MINICOV_LLVM {
-        bail!(
-            "rustc uses LLVM {llvm} but minicov writes LLVM {MINICOV_LLVM} profiles: \
-             bump minicov in crates/wasm/Cargo.toml and MINICOV_LLVM here"
-        );
-    }
-    let raw = raw_dir("wasm")?;
-    let qassatex = native::build(&cargo::host()?, &[], &native::Variant::Release)?;
-    let pack = training_pack(&qassatex, None)?;
-    let module = wasm::build(&wasm::Variant::Instrumented)?;
-    let profile = train(&Host::Wasm { module, pack }, &raw)?;
-    wasm::build(&wasm::Variant::Optimized(profile))
-}
 
 /// Build the native binary for `target` optimized with a profile of the training sessions.
 pub fn native(target: &str, features: &[String]) -> Result<PathBuf> {
@@ -50,7 +28,7 @@ pub fn native(target: &str, features: &[String]) -> Result<PathBuf> {
     let binary = native::build(target, features, &native::Variant::Instrumented)?;
     // Its compiles of the training documents count too, as the command-line path.
     let pack = training_pack(&binary, Some(&raw))?;
-    let profile = train(&Host::Native { binary, pack }, &raw)?;
+    let profile = train(&Host { binary, pack }, &raw)?;
     native::build(target, features, &native::Variant::Optimized(profile))
 }
 
@@ -110,15 +88,4 @@ fn llvm_profdata() -> Result<PathBuf> {
         bail!("no llvm-profdata, run: rustup component add llvm-tools");
     }
     Ok(tool)
-}
-
-fn rustc_llvm_major() -> Result<u32> {
-    let version = process::stdout(Command::new("rustc").arg("-vV"))?;
-    version
-        .lines()
-        .find_map(|line| line.strip_prefix("LLVM version: "))
-        .and_then(|version| version.split('.').next())
-        .context("rustc -vV did not name its LLVM")?
-        .parse()
-        .context("rustc -vV named an LLVM version that is not a number")
 }

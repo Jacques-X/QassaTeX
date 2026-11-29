@@ -14,7 +14,7 @@ Early. The code is TeXyoN's, renamed, and has not yet been tried with Folja. The
 - send PDF pages and SyncTeX positions that Folja's PDFKit view can show, without the MuPDF renderer
 - find fonts in a collection's `style/fonts` folder
 
-The web editor and VS Code extension in `packages/` come from TeXyoN and are kept building, but they are not this fork's focus.
+TeXyoN's web build and VS Code extension were removed: QassaTeX is a native program for macOS, Windows and Linux.
 
 ## Building
 
@@ -23,7 +23,7 @@ Clone with submodules, since HarfBuzz is built from source. The engine links fon
 On macOS, install Rust from [rustup.rs](https://rustup.rs), then:
 
 ```sh
-brew install pkg-config freetype graphite2 icu4c libpng openssl
+brew install pkg-config fontconfig freetype graphite2 icu4c libpng openssl
 export PKG_CONFIG_PATH="$(brew --prefix icu4c)/lib/pkgconfig:$PKG_CONFIG_PATH"
 ```
 
@@ -32,6 +32,18 @@ On Debian or Ubuntu:
 ```sh
 sudo apt install build-essential pkg-config libfontconfig1-dev libfreetype-dev \
   libgraphite2-dev libicu-dev libpng-dev libssl-dev zlib1g-dev
+```
+
+On Windows, build with MSVC and the repository's vcpkg dependencies, from PowerShell:
+
+```powershell
+$env:VCPKG_OVERLAY_PORTS = "$PWD\build\vcpkg\vcpkg-ports"
+cargo vcpkg build
+rustup component add llvm-tools-preview
+$env:VCPKG_ROOT = "$PWD\target\vcpkg"
+$env:VCPKGRS_TRIPLET = "x64-windows-static-release"
+$env:QASSATEX_DEP_BACKEND = "vcpkg"
+$env:RUSTFLAGS = "-Ctarget-feature=+crt-static"
 ```
 
 Then build and compile a document:
@@ -54,7 +66,7 @@ cargo xtask native --features preview-mupdf
 
 ## Testing
 
-`cargo test --workspace` runs the unit and integration tests, including the TRIP test. `cargo xtask differential native` checks that incremental typesetting matches a fresh compile after every keystroke. Changes to engine behaviour are checked against TeX Live's XeTeX with the upstream harness (`crates/engine_xetex/tests/upstream/run.py`).
+`cargo test --workspace` runs the unit and integration tests, including the TRIP test. `cargo xtask differential` checks that incremental typesetting matches a fresh compile after every keystroke. Changes to engine behaviour are checked against TeX Live's XeTeX with the upstream harness (`crates/engine_xetex/tests/upstream/run.py`).
 
 ## Thanks
 

@@ -51,7 +51,6 @@ members = [
     "crates/preview_protocol",
     "crates/preview_render",
     "crates/status_base",
-    "crates/wasm",
     "crates/xdv",
     "crates/xetex_layout",
     "crates/xtask",
@@ -104,9 +103,6 @@ tar = "0.4.40"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
-# The CLI itself is likewise native-only. Making it require a feature that is on
-# by default keeps `cargo build` behaving exactly as before while letting a
-# --no-default-features wasm build skip the binary instead of failing on it.
 [[bin]]
 name = "qassatex"
 path = "src/bin/qassatex/main.rs"
@@ -115,17 +111,13 @@ required-features = ["cli"]
 [features]
 default = ["cli", "geturl-reqwest"]
 
-# The command-line program, which a WebAssembly build of the library skips.
+# The command-line program.
 cli = []
 
 external-harfbuzz = ["qassatex_engine_xetex/external-harfbuzz"]
 
 geturl-curl = ["qassatex_bundles/geturl-curl", "qassatex_geturl/curl"]
 geturl-reqwest = ["qassatex_bundles/geturl-reqwest", "qassatex_geturl/reqwest"]
-geturl-wasm-fetch = [
-    "qassatex_bundles/geturl-wasm-fetch",
-    "qassatex_geturl/wasm-fetch",
-]
 
 native-tls-vendored = [
     "qassatex_bundles/native-tls-vendored",

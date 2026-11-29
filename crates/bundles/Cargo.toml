@@ -31,7 +31,6 @@ url = "^2.0"
 default = ["geturl-reqwest"]
 geturl-curl = ["qassatex_geturl/curl"]
 geturl-reqwest = ["qassatex_geturl/reqwest"]
-geturl-wasm-fetch = ["qassatex_geturl/wasm-fetch"]
 native-tls-vendored = ["qassatex_geturl/native-tls-vendored"]
 
 

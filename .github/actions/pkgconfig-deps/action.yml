@@ -14,9 +14,8 @@ runs:
       run: |
         # libfuse2 here is to support the AppImage build associated with
         # the "primary" Linux artifact.
-        # The mupdf block is for preview_render's backend-mupdf: building the
-        # whole workspace unifies that feature in from the wasm crate, and the
-        # Linux backend links the system MuPDF and its codecs.
+        # The mupdf block is for preview_render's backend-mupdf, whose Linux
+        # backend links the system MuPDF and its codecs.
         pkgs="
           libgraphite2-dev
           libfontconfig1-dev
