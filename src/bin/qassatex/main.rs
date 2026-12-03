@@ -27,6 +27,7 @@ use self::commands::preview::PreviewCommand;
 
 mod commands;
 mod compile;
+mod summary;
 
 #[derive(Debug, Parser)]
 #[command(name = "qassatex", about = "A resident LaTeX engine for live preview")]
@@ -138,7 +139,7 @@ fn main() -> ExitCode {
 
     let mut customizations = CommandCustomizations::default();
     match &cli.command {
-        Commands::Compile(_) => {}
+        Commands::Compile(o) => o.customize(&mut customizations),
         Commands::Bundle(o) => o.customize(&mut customizations),
         #[cfg(all(
             feature = "preview-mupdf",

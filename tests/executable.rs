@@ -708,3 +708,379 @@ fn extra_search_paths() {
     );
     error_or_panic(&output);
 }
+
+/// A collection in a temporary folder with a space and a non-ASCII letter in its name, as
+/// Folja's are: sources under `src`, the build in `out`.
+struct Collection {
+    dir: TempDir,
+}
+
+impl Collection {
+    fn new() -> Collection {
+        let dir = tempfile::Builder::new()
+            .prefix("qassatex Proġetti ")
+            .tempdir()
+            .unwrap();
+        fs::create_dir(dir.path().join("out")).unwrap();
+        Collection { dir }
+    }
+
+    fn write(&self, rel: &str, text: &str) {
+        let path = self.dir.path().join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
+    }
+
+    fn path(&self, rel: &str) -> PathBuf {
+        self.dir.path().join(rel)
+    }
+
+    fn read(&self, rel: &str) -> String {
+        fs::read_to_string(self.path(rel)).unwrap_or_else(|e| panic!("cannot read {rel}: {e}"))
+    }
+
+    fn names_in(&self, rel: &str) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(self.path(rel))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// Compiles `main` the way Folja does, plus `extra` arguments.
+    fn compile(&self, main: &str, extra: &[&str]) -> Output {
+        self.compile_into("out", main, extra)
+    }
+
+    fn compile_into(&self, outdir: &str, main: &str, extra: &[&str]) -> Output {
+        let fmt_arg = get_plain_format_arg();
+        let mut args = vec![
+            fmt_arg.as_str(),
+            "--outdir",
+            outdir,
+            "--keep-intermediates",
+            "--keep-logs",
+            "--synctex",
+            "--json",
+        ];
+        args.extend_from_slice(extra);
+        args.push(main);
+        run_tectonic(self.dir.path(), &args)
+    }
+}
+
+fn exit_code(output: &Output) -> i32 {
+    output.status.code().expect("qassatex was killed")
+}
+
+/// The JSON summary, which must be the only thing on standard output.
+fn summary_of(output: &Output) -> serde_json::Value {
+    let stdout = str::from_utf8(&output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1, "stdout was: {stdout:?}");
+    serde_json::from_str(stdout).unwrap()
+}
+
+fn same_file(a: &serde_json::Value, b: &Path) -> bool {
+    let a = a.as_str().expect("the summary has no such path");
+    fs::canonicalize(a).unwrap() == fs::canonicalize(b).unwrap()
+}
+
+const CLEAN_DOC: &str = r"\newwrite\w
+\immediate\openout\w=\jobname.aux
+\immediate\write\w{\string\relax}
+\immediate\closeout\w
+Hello.
+\bye
+";
+
+#[test]
+fn compile_writes_everything_to_outdir_and_nothing_to_the_source() {
+    let c = Collection::new();
+    c.write("src/doc.tex", CLEAN_DOC);
+
+    let output = c.compile("src/doc.tex", &[]);
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+
+    assert_eq!(c.names_in("src"), ["doc.tex"]);
+    assert_eq!(
+        c.names_in("out"),
+        ["doc.aux", "doc.log", "doc.pdf", "doc.synctex.gz"]
+    );
+
+    let summary = summary_of(&output);
+    assert_eq!(summary["status"], "ok");
+    assert_eq!(summary["exit_code"], 0);
+    assert_eq!(summary["tex_passes"], 1);
+    assert_eq!(summary["errors"], serde_json::json!([]));
+    assert!(same_file(&summary["pdf"], &c.path("out/doc.pdf")));
+    assert!(same_file(
+        &summary["synctex"],
+        &c.path("out/doc.synctex.gz")
+    ));
+    assert!(same_file(&summary["aux"], &c.path("out/doc.aux")));
+    assert!(same_file(&summary["log"], &c.path("out/doc.log")));
+
+    let mut synctex = String::new();
+    flate2::read::GzDecoder::new(File::open(c.path("out/doc.synctex.gz")).unwrap())
+        .read_to_string(&mut synctex)
+        .unwrap();
+    assert!(synctex.starts_with("SyncTeX Version:"), "{synctex:.80}");
+    assert!(synctex.contains("doc.tex"), "{synctex}");
+    assert!(c.read("out/doc.log").contains("(doc.tex"));
+}
+
+#[test]
+fn compile_without_keep_flags_writes_only_the_pdf_and_synctex() {
+    let c = Collection::new();
+    c.write("src/doc.tex", "Hello.\n\\bye\n");
+
+    let fmt_arg = get_plain_format_arg();
+    let output = run_tectonic(
+        c.dir.path(),
+        &[&fmt_arg, "--outdir", "out", "--synctex", "src/doc.tex"],
+    );
+    success_or_panic(&output);
+    assert_eq!(c.names_in("out"), ["doc.pdf", "doc.synctex.gz"]);
+}
+
+#[test]
+fn compile_finds_inputs_in_search_folders() {
+    let c = Collection::new();
+    c.write("src/style/macros.tex", "\\def\\macroa{aa}\n");
+    c.write("src/style/more.tex", "\\def\\macrob{bb}\n");
+    c.write("src/shared/up.tex", "\\def\\macroc{cc}\n");
+    c.write(
+        "src/chapters/ch.tex",
+        "\\input ../shared/up.tex\n\\input macros.tex\n\\input style/more.tex\n\
+         \\message{[\\macroa-\\macrob-\\macroc]}\nText.\n\\bye\n",
+    );
+
+    let output = c.compile(
+        "src/chapters/ch.tex",
+        &["-I", "src/style", "--search-path", "src"],
+    );
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert!(c.read("out/ch.log").contains("[aa-bb-cc]"));
+    assert_eq!(c.names_in("src/chapters"), ["ch.tex"]);
+
+    // Without the folders the same document fails.
+    let output = c.compile_into("out", "src/chapters/ch.tex", &[]);
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+    let summary = summary_of(&output);
+    assert_eq!(summary["status"], "tex-errors");
+    assert_eq!(summary["pdf"], serde_json::Value::Null);
+}
+
+#[test]
+fn compile_loads_fonts_from_a_search_folder() {
+    let c = Collection::new();
+    fs::create_dir_all(c.path("src/style/fonts")).unwrap();
+    fs::copy(
+        util::test_path(&["assets", "Inconsolatazi4-Regular.otf"]),
+        c.path("src/style/fonts/Inconsolatazi4-Regular.otf"),
+    )
+    .unwrap();
+    c.write(
+        "src/chapters/ch.tex",
+        "\\font\\f=\"[style/fonts/Inconsolatazi4-Regular.otf]\" at 12pt\n\\f Mono\n\\bye\n",
+    );
+
+    let output = c.compile("src/chapters/ch.tex", &["-I", "src"]);
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+
+    let output = c.compile("src/chapters/ch.tex", &[]);
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+    assert!(c.read("out/ch.log").contains("not loadable"));
+}
+
+#[test]
+fn compile_reads_the_aux_file_of_another_document_from_outdir() {
+    let c = Collection::new();
+    c.write(
+        "src/one.tex",
+        "\\newwrite\\w\n\\immediate\\openout\\w=\\jobname.aux\n\
+         \\immediate\\write\\w{\\string\\gdef\\string\\answer{42}}\n\\immediate\\closeout\\w\nOne.\n\\bye\n",
+    );
+    c.write(
+        "src/two/two.tex",
+        "\\input one.aux\n\\message{[ANSWER=\\answer]}\nTwo.\n\\bye\n",
+    );
+
+    let output = c.compile("src/one.tex", &[]);
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert_eq!(c.names_in("src"), ["one.tex", "two"]);
+
+    let output = c.compile("src/two/two.tex", &[]);
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+    assert!(c.read("out/two.log").contains("[ANSWER=42]"));
+    assert_eq!(c.names_in("src/two"), ["two.tex"]);
+
+    // Another output folder does not have it.
+    fs::create_dir(c.path("elsewhere")).unwrap();
+    let output = c.compile_into("elsewhere", "src/two/two.tex", &[]);
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+}
+
+#[test]
+fn compile_starts_from_the_aux_file_of_the_previous_run() {
+    let c = Collection::new();
+    // The value stored in the .aux file is only known to the second pass of a first run.
+    c.write(
+        "src/doc.tex",
+        "\\def\\val{unknown}\n\\newread\\r\n\\openin\\r=\\jobname.aux\n\
+         \\ifeof\\r\\else\\closein\\r\\input \\jobname.aux \\fi\n\
+         \\message{[VAL=\\val]}\n\
+         \\newwrite\\w\n\\immediate\\openout\\w=\\jobname.aux\n\
+         \\immediate\\write\\w{\\string\\gdef\\string\\val{known}}\n\\immediate\\closeout\\w\n\
+         Text.\n\\bye\n",
+    );
+
+    let first = summary_of(&c.compile("src/doc.tex", &[]));
+    assert_eq!(first["tex_passes"], 2);
+    assert!(c.read("out/doc.log").contains("[VAL=known]"));
+
+    let second = summary_of(&c.compile("src/doc.tex", &[]));
+    assert_eq!(second["tex_passes"], 1);
+    assert_eq!(second["status"], "ok");
+}
+
+/// Errors on lines 2, 4 and 6, the one on line 4 with a message of more than 200 columns.
+fn two_errors_doc() -> String {
+    format!(
+        "First.\n\\undefinedone\n\n\\errmessage{{A message that a narrow log wraps: {}}}\n\n\\undefinedtwo\n\\bye\n",
+        "a".repeat(250)
+    )
+}
+
+#[test]
+fn compile_exit_status_for_tex_errors_and_the_pdf_is_kept() {
+    let c = Collection::new();
+    c.write("src/doc.tex", &two_errors_doc());
+
+    let output = c.compile("src/doc.tex", &[]);
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+    assert_eq!(c.names_in("out"), ["doc.log", "doc.pdf", "doc.synctex.gz"]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("the output files were still written"),
+        "{stderr}"
+    );
+
+    let summary = summary_of(&output);
+    assert_eq!(summary["status"], "tex-errors");
+    assert_eq!(summary["exit_code"], 3);
+    let errors = summary["errors"].as_array().unwrap();
+    assert_eq!(errors.len(), 3, "{errors:?}");
+    assert_eq!(errors[0]["file"], "doc.tex");
+    assert_eq!(errors[0]["line"], 2);
+    assert_eq!(errors[0]["message"], "Undefined control sequence.");
+    assert_eq!(errors[1]["line"], 4);
+    assert_eq!(errors[2]["line"], 6);
+}
+
+#[test]
+fn compile_halt_on_error_stops_at_the_first_error_and_writes_no_pdf() {
+    let c = Collection::new();
+    c.write("src/doc.tex", &two_errors_doc());
+
+    let output = c.compile("src/doc.tex", &["--halt-on-error"]);
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+    assert_eq!(c.names_in("out"), ["doc.log"]);
+    let summary = summary_of(&output);
+    assert_eq!(summary["pdf"], serde_json::Value::Null);
+    assert_eq!(summary["errors"].as_array().unwrap().len(), 1);
+    assert_eq!(summary["errors"][0]["line"], 2);
+}
+
+#[test]
+fn compile_exit_status_for_qassatex_failures() {
+    let c = Collection::new();
+    c.write("src/doc.tex", CLEAN_DOC);
+
+    // A main file that is not there.
+    let output = c.compile("src/missing.tex", &[]);
+    assert_eq!(exit_code(&output), 1, "{output:?}");
+    let summary = summary_of(&output);
+    assert_eq!(summary["status"], "failed");
+    assert_eq!(summary["exit_code"], 1);
+    assert!(summary["error"].as_str().unwrap().contains("missing.tex"));
+
+    // An output folder that is not there.
+    let output = c.compile_into("nowhere", "src/doc.tex", &[]);
+    assert_eq!(exit_code(&output), 1, "{output:?}");
+
+    // A search folder that is not there.
+    let output = c.compile("src/doc.tex", &["-I", "nowhere"]);
+    assert_eq!(exit_code(&output), 1, "{output:?}");
+
+    // The same arguments with everything in place work.
+    let output = c.compile("src/doc.tex", &["-I", "src"]);
+    assert_eq!(exit_code(&output), 0, "{output:?}");
+}
+
+#[test]
+fn compile_exit_status_for_bad_arguments() {
+    let output = run_tectonic(Path::new("."), &["--no-such-flag", "doc.tex"]);
+    assert_eq!(exit_code(&output), 2, "{output:?}");
+
+    let output = run_tectonic(Path::new("."), &["--print-width=10", "doc.tex"]);
+    assert_eq!(exit_code(&output), 2, "{output:?}");
+}
+
+#[test]
+fn compile_log_has_file_line_errors_and_does_not_wrap_long_lines() {
+    let c = Collection::new();
+    c.write("src/doc.tex", &two_errors_doc());
+
+    let output = c.compile("src/doc.tex", &[]);
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+    let log = c.read("out/doc.log");
+    assert!(
+        log.lines()
+            .any(|l| l == "doc.tex:2: Undefined control sequence."),
+        "{log}"
+    );
+    assert!(!log.lines().any(|l| l.starts_with("! ")), "{log}");
+    let long = log
+        .lines()
+        .find(|l| l.starts_with("doc.tex:4: A message that"))
+        .unwrap_or_else(|| panic!("{log}"));
+    assert!(long.ends_with("aaa."), "{long}");
+    assert!(long.len() > 200, "{long}");
+
+    // A narrow width wraps the same line.
+    let output = c.compile("src/doc.tex", &["--print-width", "79"]);
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+    let log = c.read("out/doc.log");
+    assert!(log.lines().all(|l| l.len() <= 79), "{log}");
+    let wrapped = log
+        .lines()
+        .find(|l| l.starts_with("doc.tex:4: A message that"))
+        .unwrap_or_else(|| panic!("{log}"));
+    assert_eq!(wrapped.len(), 79, "{log}");
+}
+
+#[test]
+fn compile_never_asks_and_keeps_shell_escape_off() {
+    let c = Collection::new();
+    c.write(
+        "src/doc.tex",
+        "\\immediate\\write18{echo escaped > escaped.txt}\n\\undefinedcs\n\\read16 to \\x\nText.\n\\bye\n",
+    );
+
+    let output = run_tectonic_with_stdin(
+        c.dir.path(),
+        &[
+            &get_plain_format_arg(),
+            "--outdir",
+            "out",
+            "--keep-logs",
+            "src/doc.tex",
+        ],
+        "",
+    );
+    assert_eq!(exit_code(&output), 3, "{output:?}");
+    assert!(!c.path("escaped.txt").exists());
+    assert!(!c.path("out/escaped.txt").exists());
+}
