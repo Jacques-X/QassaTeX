@@ -208,17 +208,20 @@ fn run_with_biber_exe(executable: Option<&str>, args: &str, stdin: &str, files: 
     let tempdir = setup_and_copy_files(files);
     let mut command = prep_tectonic(tempdir.path(), &[&fmt_arg, "-"]);
 
-    let test_cmd = if let Some(exe) = executable {
-        format!("{exe} {args}")
+    // The driver splits this on the unit separator, so paths may hold spaces.
+    let mut parts: Vec<String> = if let Some(exe) = executable {
+        vec![exe.to_owned()]
     } else if cfg!(windows) {
-        format!(
-            "cmd /c {} {}",
-            util::test_path(&["fake-biber.bat"]).display(),
-            args
-        )
+        vec![
+            "cmd".to_owned(),
+            "/c".to_owned(),
+            util::test_path(&["fake-biber.bat"]).display().to_string(),
+        ]
     } else {
-        format!("{} {}", util::test_path(&["fake-biber.sh"]).display(), args)
+        vec![util::test_path(&["fake-biber.sh"]).display().to_string()]
     };
+    parts.extend(args.split_whitespace().map(str::to_owned));
+    let test_cmd = parts.join("\u{1f}");
 
     command.env("QASSATEX_TEST_FAKE_BIBER", &test_cmd);
 
@@ -323,6 +326,27 @@ a
 fn biber_success() {
     let tex = format!("{BIBER_TRIGGER_TEX}{BIBER_VALIDATE_TEX}");
     let output = run_with_biber("success", &tex);
+    success_or_panic(&output);
+}
+
+/// The fake biber lives in a folder whose name has spaces, like a checkout in "My Projects".
+#[cfg(unix)]
+#[test]
+fn biber_success_with_spaces_in_path() {
+    let dir = tempfile::Builder::new()
+        .prefix("fake biber ")
+        .tempdir()
+        .unwrap();
+    let exe = dir.path().join("fake biber.sh");
+    fs::copy(util::test_path(&["fake-biber.sh"]), &exe).unwrap();
+
+    let tex = format!("{BIBER_TRIGGER_TEX}{BIBER_VALIDATE_TEX}");
+    let output = run_with_biber_exe(
+        Some(exe.to_str().unwrap()),
+        "success",
+        &tex,
+        &["subdirectory/empty.bib"],
+    );
     success_or_panic(&output);
 }
 

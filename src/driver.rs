@@ -2010,8 +2010,9 @@ impl ProcessingSession {
         );
 
         let mut argv = match s {
+            // The unit separator keeps program paths and arguments that contain spaces whole.
             (true, Ok(text)) if !text.trim().is_empty() => {
-                text.split_whitespace().map(|x| x.to_owned()).collect()
+                text.split('\u{1f}').map(|x| x.to_owned()).collect()
             }
             // when `QASSATEX_TEST_FAKE_BIBER` is empty, proceed to discover
             // the biber binary as follows.
