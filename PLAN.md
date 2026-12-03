@@ -96,11 +96,19 @@ The live session today typesets from the nearest checkpoint, returns changed pag
 search, and writes a PDF. It never runs BibTeX, and reads files only inside its document root. Its pages come
 out as SVG or pixels through MuPDF, which Folja will not use.
 
-- [ ] **Q3.1 Drawing instructions.** *Size: L.* A session mode without MuPDF that returns each changed page as
+- [x] **Q3.1 Drawing instructions.** *Size: L.* A session mode without MuPDF that returns each changed page as
   glyph runs (font file, glyph ids, positions, size, colour), rules, pictures (file and frame), links, and the
   source file and line of every box, built on `crates/xdv` and the page walker in `preview_render`. The format
   is plain data in `preview_protocol`, nothing macOS-only. **Done when:** a test draws a fixture page from the
   instructions and it matches the dvipdfmx PDF of the same page.
+  - Done (3 Dec): `PageOutput::Drawing`, `PageDrawing` in `preview_protocol::drawing`, `DrawingFonts` and
+    `Analysis::drawings` in `preview_render`, `SyncIndex::page_boxes` and `page_digest`, a `fontData` request for
+    bundle fonts, and `preview` without MuPDF. Still to run on the Mac: `cargo xtask test` (its drawing-session
+    check) and a MuPDF build, which uncompiled code here touches.
+  - Follow-ups: Type 1 fonts (Latin Modern and Computer Modern from TFM) arrive as Type 1 programs, which CoreText
+    cannot load, so Folja needs outlines from QassaTeX or OpenType versions of them; image frames for PDF pictures;
+    fewer source boxes per page (line boxes only); source maps sent apart from drawings, so a page whose lines
+    moved is not sent whole.
 - [ ] **Q3.2 Files outside the root.** *Size: S. Depends on: Q3.1.* A session can be given read-only folders
   besides its root, so Folja can hand it the `.bbl` and `.aux` files of the last compile (this document's and
   the other chapters' for `xr-hyper`) from its cache. A full pass reports when the `.aux` changed, as today.

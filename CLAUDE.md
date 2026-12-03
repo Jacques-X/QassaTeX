@@ -22,8 +22,8 @@ Planned work is in `PLAN.md`.
 - `live_preview` owns the preview: source staging, the resident engine driver, the pipeline, publication, diagnostics, pixels and SVG, PDF export and source navigation. `PreviewSession` is the one interface to it. Its core is portable, and only the `native` feature may assume an operating system.
 - Hosts are thin: the `preview` command is the native host. A host supplies I/O, tuning and transport, and contains no preview logic. A feature one frontend needs goes into `live_preview`, so every frontend gets it.
 - `qassatex compile` is the batch host Folja calls. Its exit status is part of the interface: 0 clean, 1 QassaTeX failure (an `Err`), 2 usage (clap), 3 TeX errors in the document (`ProcessingSession::document_has_errors`). Keep the log in file-line-error form with `--print-width` 10000 by default, and keep standard output for `--json` only (chatter goes to stderr then). The output folder is searched for inputs after the main file's folder, which is how other documents' `.aux` files are found.
-- `preview_protocol` holds the message types, defined once for every host.
-- `preview_render` holds the renderer. The MuPDF backend is AGPL and stays behind an opt-in feature. Licensing and credits live in `THIRD_PARTY_NOTICES.md`, keep it current when adding vendored code.
+- `preview_protocol` holds the message types, defined once for every host. `drawing` holds the instructions a host draws itself, and the session's `PageOutput` picks SVG, pixels or drawings.
+- `preview_render` holds the renderer. The MuPDF backend is AGPL and stays behind an opt-in feature. Drawing instructions come from the same page plans as SVG and pixels (`drawing.rs`), never from a second XDV walk, and the `preview` command and drawing mode must keep building without MuPDF. Licensing and credits live in `THIRD_PARTY_NOTICES.md`, keep it current when adding vendored code.
 - Build, test, benchmark and profiling tasks live in `crates/xtask` (`cargo xtask --help`), in Rust. No shell scripts or loose JS tools.
 
 ## Code style
@@ -42,7 +42,7 @@ Planned work is in `PLAN.md`.
 
 - `cargo fmt --all` (stable rustfmt), `cargo clippy -p <crate> --all-targets --no-deps -- -D warnings`, `cargo test -p <crate>` for what changed.
 - Engine behaviour changes: the upstream harness (`crates/engine_xetex/tests/upstream/run.py`). It takes minutes and loads the machine, so ask before running it.
-- Preview changes: `cargo xtask test` and `cargo xtask differential`.
+- Preview changes: `cargo xtask test` and `cargo xtask differential`. A change to what the walker records or to `PagePlan` needs the drawing tests in `crates/preview_render/src/drawing/tests.rs`.
 - Agent worktrees use their own target directory, never the main checkout's.
 
 ## Commits
