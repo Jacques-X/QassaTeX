@@ -8,6 +8,7 @@ use std::{
 };
 
 use anyhow::{Context, Result, bail};
+use clap::ValueEnum;
 use qassatex_preview_protocol::{
     frame,
     session::{
@@ -16,10 +17,46 @@ use qassatex_preview_protocol::{
     },
 };
 
-use crate::project::Project;
+use crate::{project::Project, scenario::SCALE};
 
 /// What `\today` says in every session, so runs typeset alike.
 const BUILD_DATE: u64 = 1_700_000_000;
+
+/// What a session sends for each changed page.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
+pub enum Output {
+    /// Pixels drawn by MuPDF, which needs a binary built with `preview-mupdf`.
+    #[default]
+    Raster,
+    /// Drawing instructions, which any binary sends.
+    Drawing,
+}
+
+impl Output {
+    /// The output an open request asks for.
+    pub fn page_output(self) -> PageOutput {
+        match self {
+            Self::Raster => PageOutput::Raster,
+            Self::Drawing => PageOutput::Drawing,
+        }
+    }
+
+    /// The cargo features of the binary that serves it.
+    pub fn features(self) -> Vec<String> {
+        match self {
+            Self::Raster => vec!["preview-mupdf".into()],
+            Self::Drawing => Vec::new(),
+        }
+    }
+
+    /// The pixels per bp a compile asks for, none when nothing is drawn to pixels.
+    pub fn scale(self) -> Option<f32> {
+        match self {
+            Self::Raster => Some(SCALE),
+            Self::Drawing => None,
+        }
+    }
+}
 
 /// What serves the session: `qassatex preview`.
 pub struct Host {

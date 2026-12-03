@@ -7,11 +7,11 @@ use std::{
 };
 
 use anyhow::{Result, bail};
-use qassatex_preview_protocol::session::{PageOutput, Response, SessionRequest};
+use qassatex_preview_protocol::session::{Response, SessionRequest};
 
 use crate::{
     project::Project,
-    session::{Host, Session, describe},
+    session::{Host, Output, Session, describe},
 };
 
 /// Keystrokes per document, spread over its prose.
@@ -40,14 +40,20 @@ pub struct Timings {
     pub export: Duration,
 }
 
-/// Replay the session on `project` in a fresh host. An instrumented host writes its profile into `profile`.
-pub fn run(host: &Host, mut project: Project, profile: Option<&Path>) -> Result<Timings> {
+/// Replay the session on `project` in a fresh host, sending pages as `output`.
+/// An instrumented host writes its profile into `profile`.
+pub fn run(
+    host: &Host,
+    mut project: Project,
+    profile: Option<&Path>,
+    output: Output,
+) -> Result<Timings> {
     let mut session = Session::start(host, profile)?;
-    session.open(host, &project, PageOutput::Raster)?;
+    session.open(host, &project, output.page_output())?;
     let mut timings = Timings::default();
 
     let started = Instant::now();
-    let report = session.compile(project.compile(Some((0, 1)), Some(SCALE)))?;
+    let report = session.compile(project.compile(Some((0, 1)), output.scale()))?;
     timings.cold = started.elapsed();
     if report.page_count == 0 {
         bail!("{} produced no pages:\n{}", project.primary, report.log);
@@ -63,7 +69,7 @@ pub fn run(host: &Host, mut project: Project, profile: Option<&Path>) -> Result<
         type_into(&mut project, &path, line);
         let page = session.page_of(&path, line)?;
         let started = Instant::now();
-        session.compile(project.compile(Some((page, page + 1)), Some(SCALE)))?;
+        session.compile(project.compile(Some((page, page + 1)), output.scale()))?;
         timings.keystrokes.push(started.elapsed());
         timings
             .keystroke_tails
@@ -98,12 +104,7 @@ pub fn keystroke_spots(project: &Project) -> Vec<(String, usize)> {
             text.lines()
                 .enumerate()
                 .skip(body)
-                .filter(|(_, line)| {
-                    line.len() > 40
-                        && line
-                            .trim_start()
-                            .starts_with(|c: char| c.is_ascii_alphabetic())
-                })
+                .filter(|(_, line)| is_prose(line))
                 .map(move |(number, _)| (path.to_owned(), number))
         })
         .collect();
@@ -113,7 +114,48 @@ pub fn keystroke_spots(project: &Project) -> Vec<(String, usize)> {
         .collect()
 }
 
-/// Type [`TYPED`] into the middle of a line.
+/// Whether a line reads as running text with a place to type in it.
+fn is_prose(line: &str) -> bool {
+    line.len() > 40
+        && line
+            .trim_start()
+            .starts_with(|c: char| c.is_ascii_alphabetic())
+        && !line.contains(['=', '&'])
+        && insertion_point(line).is_some()
+}
+
+/// The byte offset of the space nearest the middle of `line` that lies between words,
+/// outside braces, maths and a comment, so typing there cannot break a key, an address or an option.
+fn insertion_point(line: &str) -> Option<usize> {
+    let mut depth = 0_i32;
+    let mut in_math = false;
+    let mut escaped = false;
+    let mut seen_word = false;
+    let mut gaps = Vec::new();
+    for (index, (at, c)) in line.char_indices().enumerate() {
+        if escaped {
+            escaped = false;
+            seen_word = true;
+            continue;
+        }
+        match c {
+            '\\' => escaped = true,
+            '%' => break,
+            '{' => depth += 1,
+            '}' => depth -= 1,
+            '$' => in_math = !in_math,
+            ' ' if depth == 0 && !in_math && seen_word => gaps.push((index, at)),
+            _ => {}
+        }
+        seen_word |= !c.is_whitespace();
+    }
+    let middle = line.chars().count() / 2;
+    gaps.into_iter()
+        .min_by_key(|(index, _)| index.abs_diff(middle))
+        .map(|(_, at)| at)
+}
+
+/// Type [`TYPED`] into a line at its [`insertion_point`], or at its end if it has none.
 pub fn type_into(project: &mut Project, path: &str, line: usize) {
     let Some(text) = project
         .texts()
@@ -129,11 +171,8 @@ pub fn type_into(project: &mut Project, path: &str, line: usize) {
             if number != line {
                 return content.to_owned();
             }
-            let middle = content
-                .char_indices()
-                .nth(content.chars().count() / 2)
-                .map_or(content.len(), |(at, _)| at);
-            format!("{}{TYPED}{}", &content[..middle], &content[middle..])
+            let at = insertion_point(content).unwrap_or(content.len());
+            format!("{}{TYPED}{}", &content[..at], &content[at..])
         })
         .collect();
     project.set(path, edited.join("\n"));
@@ -143,7 +182,7 @@ pub fn type_into(project: &mut Project, path: &str, line: usize) {
 mod tests {
     use std::path::Path;
 
-    use super::{keystroke_spots, type_into};
+    use super::{insertion_point, is_prose, keystroke_spots, type_into};
     use crate::project::Project;
 
     #[test]
@@ -165,7 +204,45 @@ mod tests {
         let (_, text) = project.texts().next().unwrap();
         assert_eq!(
             text.lines().nth(5),
-            Some("The only line of body prose here,  zqcomfortably over forty characters.")
+            Some("The only line of body prose here, zq comfortably over forty characters.")
         );
+    }
+
+    #[test]
+    fn keystrokes_stay_out_of_keys_addresses_maths_and_comments() {
+        fn at(line: &str) -> Option<&str> {
+            insertion_point(line).map(|at| &line[..at])
+        }
+        assert_eq!(
+            at(r"as \citet{halsen2010 calibration} showed that noise"),
+            Some(r"as \citet{halsen2010 calibration}")
+        );
+        assert_eq!(
+            at("it is $a + b + c + d + e + f$ and then more words here"),
+            Some("it is $a + b + c + d + e + f$")
+        );
+        assert_eq!(
+            at(r"word % a comment with many more words in it"),
+            Some("word")
+        );
+        assert_eq!(at(r"\href{https://example.org/a b}{words}"), None);
+        assert_eq!(at("   indented"), None);
+        assert_eq!(at(r"100\% sure but not quite"), Some(r"100\% sure"));
+    }
+
+    #[test]
+    fn option_lines_and_table_rows_are_not_prose() {
+        assert!(is_prose(
+            "The calibration schedule is modest for any realistic deployment."
+        ));
+        assert!(!is_prose(
+            "  box/.style={draw=bnavy,fill=bmint!30,rounded corners=2pt,inner sep=4pt},"
+        ));
+        assert!(!is_prose(
+            "N-024 & Weir Gate & 2.8 & 7.34 & Turbidity readings of the weir \\\\"
+        ));
+        assert!(!is_prose(
+            "Supercalifragilistic-and-more-and-more-and-more-and-more"
+        ));
     }
 }

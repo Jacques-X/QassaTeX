@@ -13,7 +13,7 @@ use crate::{
     cargo, corpus, native,
     pack::{self, Archive},
     process, scenario,
-    session::Host,
+    session::{Host, Output},
 };
 
 /// Build the native binary for `target` optimized with a profile of the training sessions.
@@ -58,7 +58,7 @@ fn train(host: &Host, raw: &Path) -> Result<PathBuf> {
             "training on {}",
             project.root.join(&project.primary).display()
         );
-        scenario::run(host, project, Some(raw))?;
+        scenario::run(host, project, Some(raw), Output::Raster)?;
     }
     let profile = raw.with_file_name("merged.profdata");
     process::run(

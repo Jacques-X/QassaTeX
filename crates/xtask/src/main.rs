@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use clap::{Args, Parser, Subcommand};
 
-use crate::session::Host;
+use crate::session::{Host, Output};
 
 #[derive(Parser)]
 #[command(about = "Build, test and profile QassaTeX's release artifacts")]
@@ -68,6 +68,10 @@ enum Task {
         /// Runs per document, the fastest counts.
         #[arg(long, default_value_t = 3)]
         rounds: usize,
+        /// What the session sends for each changed page. Drawing needs no MuPDF and leaves
+        /// out the time to draw pixels.
+        #[arg(long, value_enum, default_value_t)]
+        output: Output,
         /// Project directories around a main.tex, or .tex files. The corpus fixtures by default.
         documents: Vec<PathBuf>,
     },
@@ -86,20 +90,17 @@ struct HostArgs {
     /// The support pack. target/pack by default.
     #[arg(long)]
     assets: Option<PathBuf>,
-    /// A native binary to use instead of building one with preview-mupdf.
+    /// A native binary to use instead of building one.
     #[arg(long)]
     binary: Option<PathBuf>,
 }
 
 impl HostArgs {
-    fn host(self) -> Result<Host> {
+    /// The host, built with `features` unless a binary was given.
+    fn host(self, features: &[String]) -> Result<Host> {
         let binary = match self.binary {
             Some(binary) => binary,
-            None => native::build(
-                &cargo::host()?,
-                &["preview-mupdf".into()],
-                &native::Variant::Release,
-            )?,
+            None => native::build(&cargo::host()?, features, &native::Variant::Release)?,
         };
         Ok(Host {
             binary,
@@ -133,15 +134,22 @@ fn main() -> Result<()> {
             let qassatex = native::build(&cargo::host()?, &[], &native::Variant::Release)?;
             pack::build(&qassatex, None, &all, &assets(out), pack::Archive::Write)
         }
-        Task::Test(args) => test::run(&args.host()?),
+        Task::Test(args) => test::run(&args.host(&Output::Raster.features())?),
         Task::Bench {
             host,
             rounds,
+            output,
             documents,
-        } => bench::run(&host.host()?, &or_defaults(documents), rounds),
-        Task::Differential { host, documents } => {
-            differential::run(&host.host()?, &or_defaults(documents))
-        }
+        } => bench::run(
+            &host.host(&output.features())?,
+            &or_defaults(documents),
+            rounds,
+            output,
+        ),
+        Task::Differential { host, documents } => differential::run(
+            &host.host(&Output::Raster.features())?,
+            &or_defaults(documents),
+        ),
     }
 }
 
@@ -164,4 +172,59 @@ fn root() -> &'static Path {
         .parent()
         .and_then(Path::parent)
         .unwrap_or_else(|| Path::new("."))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use clap::Parser;
+
+    use super::{Cli, Output, Task};
+
+    fn bench(arguments: &[&str]) -> (Option<PathBuf>, Output, Vec<PathBuf>) {
+        let command = Cli::try_parse_from(
+            ["xtask", "bench"]
+                .into_iter()
+                .chain(arguments.iter().copied()),
+        )
+        .map(|cli| cli.command);
+        match command {
+            Ok(Task::Bench {
+                host,
+                output,
+                documents,
+                ..
+            }) => (host.binary, output, documents),
+            _ => panic!("not a bench command"),
+        }
+    }
+
+    #[test]
+    fn bench_draws_pixels_unless_told_otherwise() {
+        assert_eq!(bench(&[]).1, Output::Raster);
+        let (binary, output, documents) = bench(&[
+            "--binary",
+            "target/qassatex",
+            "--output",
+            "drawing",
+            "a/chapter2.tex",
+            "b/report.tex",
+        ]);
+        assert_eq!(binary, Some("target/qassatex".into()));
+        assert_eq!(output, Output::Drawing);
+        assert_eq!(
+            documents,
+            ["a/chapter2.tex", "b/report.tex"].map(PathBuf::from)
+        );
+    }
+
+    #[test]
+    fn only_pixels_need_mupdf_and_a_scale() {
+        assert_eq!(Output::Raster.features(), ["preview-mupdf"]);
+        assert!(Output::Drawing.features().is_empty());
+        assert!(Output::Raster.scale().is_some());
+        assert_eq!(Output::Drawing.scale(), None);
+        assert!(Cli::try_parse_from(["xtask", "bench", "--output", "svg"]).is_err());
+    }
 }
