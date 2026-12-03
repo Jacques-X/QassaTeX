@@ -1,20 +1,26 @@
 # QassaTeX
 
-QassaTeX is a TeX engine for live preview: XeTeX written in Rust, kept running between edits so that a keystroke in a long document is typeset again in milliseconds rather than by a full compile.
+QassaTeX is a Rust implementation of XeTeX for live preview. It keeps a typesetting session running between edits and resumes from a checkpoint to update the affected pages.
 
-It is the preview engine for Folja, a native macOS LaTeX editor that aims to feel like a word processor while the `.tex` files stay the source. Folja runs QassaTeX as a separate program and talks to it over the protocol in `crates/preview_protocol`.
+It is being developed for Folja, a native macOS LaTeX editor that aims to feel like a word processor while keeping the `.tex` files as the source. Folja will run QassaTeX as a separate process and communicate over the protocol in [`crates/preview_protocol`](crates/preview_protocol).
 
 QassaTeX is a fork of [TeXyoN](https://github.com/texyon-org/texyon) by Yendric, which in turn grew out of [Tectonic](https://github.com/tectonic-typesetting/tectonic). The engine work is TeXyoN's. This fork adds what Folja needs, and keeps following TeXyoN for engine work.
 
 ## Status
 
-Early. The code is TeXyoN's, renamed, and has not yet been tried with Folja. The next step is a trial on real XeLaTeX collections: compile them with QassaTeX and with MacTeX, compare page counts and text, time a one-keystroke edit, and check custom fonts, TikZ and tcolorbox. The Folja integration is planned after that:
+QassaTeX can compile LaTeX to PDF today. The live-preview command uses the optional MuPDF renderer and supports changed-page updates and forward and backward SyncTeX search. Folja integration and keystroke-to-screen timing are still pending.
 
-- read the local MacTeX tree, so the preview matches what Folja publishes
-- send PDF pages and SyncTeX positions that Folja's PDFKit view can show, without the MuPDF renderer
-- find fonts in a collection's `style/fonts` folder
+In a local trial against MacTeX, all four documents in the synthetic branded collection matched on page count, extracted page text after whitespace normalization, and reported font names. The collection exercises Maltese text, Montserrat, TikZ and tcolorbox. QassaTeX compiled all three thesis chapters, but the MacTeX runs stopped because they could not find `example-image-a`. Thesis output parity is still unverified.
 
-TeXyoN's web build and VS Code extension were removed: QassaTeX is a native program for macOS, Windows and Linux.
+## Folja integration
+
+The [plan](PLAN.md) is to ship QassaTeX and a curated TeX Live bundle inside Folja.app. The bundled packages will work offline from first launch. Additional packages will be fetched from the full bundle for the same TeX Live year and cached for offline use.
+
+- **Live preview** will send drawing instructions for changed pages, including glyphs, rules, images, links and source positions. Folja will draw those pages without MuPDF.
+- **Compile and Publish** will produce a PDF with SyncTeX using dvipdfmx.
+- **Collection resources** will include project files and fonts under `style/fonts`.
+
+QassaTeX is a native program for macOS, Windows and Linux.
 
 ## Building
 

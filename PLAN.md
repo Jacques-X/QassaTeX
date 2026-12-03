@@ -13,7 +13,7 @@ for ("Depends on: QassaTeX Q3.1").
 1. Read CLAUDE.md first.
 2. Take the first unticked task whose dependencies are ticked. Do one task per session. If it turns out bigger
    than its size, finish a coherent part, add what is left as a new unticked task right under it, and stop.
-3. Never write to a real collection. The trial works on copies; tests use fixtures copied to a temporary folder.
+3. Never write to a real collection. The trial uses the synthetic corpus; tests use fixtures copied to a temporary folder.
 4. A task is done when its "Done when" checks pass (as tests where possible), the checks in CLAUDE.md pass for
    what changed, README.md and CLAUDE.md say what changed, the box here is ticked with one line of what was done,
    and the work is committed as a conventional commit (`feat(preview): ...`).
@@ -46,15 +46,17 @@ for ("Depends on: QassaTeX Q3.1").
 - [ ] **Q0.1 Build on the Mac.** *Size: S.* A `.command` script installs Rust and the Homebrew libraries if
   missing, builds `qassatex` in release, and runs `cargo test --workspace`. **Done when:** the log shows a
   build and the test results.
-- [ ] **Q0.2 Compile the real collections.** *Size: M. Depends on: Q0.1.* On copies of Writing and Dokumenti,
-  compile every document with `qassatex compile` and with MacTeX's XeLaTeX. Compare page counts and page text.
-  Check Montserrat from `style/fonts`, TikZ, tcolorbox, BibTeX with natbib, `xr-hyper` between chapters, and
-  `lstlisting`. **Done when:** a table lists every document with both page counts, text differences and errors.
-- [ ] **Q0.3 Time typing.** *Size: S. Depends on: Q0.1.* With a local MuPDF build (for the trial only, never
-  shipped), open `lit_dataset_format.tex` and the heaviest Dokumenti document (the 2026 performance report) in a
-  preview session and time a one-character edit near the start, middle and end, and after a jump. Leave out
-  MuPDF's drawing time. **Done when:** the times are recorded here, with a decision on the echo (Folja P7.7).
-
+- [ ] **Q0.2 Compile the test collections.** *Size: M. Depends on: Q0.1.* A synthetic corpus in
+  `crates/xtask/corpus/folja`, shaped like Jacques's collections but with invented text: `thesis` (chapters sharing
+  a preamble, natbib, `xr-hyper`, booktabs and longtable tables, listings) and `brand` (Montserrat from
+  `style/fonts`, Maltese text, character styles, a three-argument heading, tcolorbox callouts and cards, TikZ
+  covers and charts, local overrides of shared commands). Compile every document with `qassatex compile` and with
+  MacTeX's XeLaTeX, and compare page counts and page text. **Done when:** a table lists every document with both
+  page counts, text differences and errors. The real collections are tried only later, with Jacques, on copies.
+- [ ] **Q0.3 Time typing.** *Size: S. Depends on: Q0.2.* With a local MuPDF build (for the trial only, never
+  shipped), open `thesis/chapter2.tex` and `brand/report.tex` in a preview session and time a one-character edit
+  near the start, middle and end, and after a jump. Leave out MuPDF's drawing time. **Done when:** the times are
+  recorded here, with a decision on the echo (Folja P7.7).
 - [x] **Q0.4 Remove the web build and the VS Code extension.** *Size: M.* Remove `crates/wasm`, `packages/`,
   their xtask commands, CI workflows and docs, and the `wasm` and `geturl-wasm-fetch` features. Update CLAUDE.md
   (these paths are then always taken from our side when rebasing). **Done when:** `cargo build`,
@@ -67,14 +69,15 @@ for ("Depends on: QassaTeX Q3.1").
 
 ## Phase 1: TeX files without MacTeX
 
-- [ ] **Q1.1 Our own bundle.** *Size: M.* A curated academic bundle (the TeX Live packages and fonts both
-  collections need, plus the common academic and design packages), built with `qassatex bundle create` and
+- [ ] **Q1.1 Our own bundle.** *Size: M. Depends on: Q0.2.* A curated academic bundle (the TeX Live packages and
+  fonts the corpus and Jacques's collections need, plus the common academic and design packages), built with `qassatex bundle create` and
   shipped inside Folja.app. Record its size here. A package outside it is fetched once from the full bundle of
-  the same TeX Live year (TeXyoN's server, until we host one) and cached. **Done when:** both collections
-  compile from it offline, and a document using a package outside the set compiles after one download and then
+  the same TeX Live year (TeXyoN's server, until we host one) and cached. **Done when:** the corpus
+  compiles from it offline, and a document using a package outside the set compiles after one download and then
   offline.
 - [ ] **Q1.2 Collection fonts and files.** *Size: S.* Fonts in a collection's `style/fonts` and the collection's
-  search paths are found as Folja finds them today. **Done when:** Dokumenti compiles with Montserrat.
+  search paths are found as Folja finds them today. **Done when:** the corpus `brand` documents compile with
+  Montserrat.
 
 ## Phase 2: Compile and Publish
 
@@ -110,6 +113,6 @@ out as SVG or pixels through MuPDF, which Folja will not use.
 - [ ] **Q4.3 A new TeX Live year.** *Size: S. Depends on: Q1.1.* A written procedure and an xtask that rebuild the
   bundle for a new TeX Live year, compile the fixtures and the trial copies, and compare them with the previous
   year.
-- [ ] **Q4.4 Trial results as a check.** *Size: S. Depends on: Q0.2.* The page counts and text of the trial
-  become a check (`cargo xtask`) run before each Folja release, on copies of the collections.
+- [ ] **Q4.4 Trial results as a check.** *Size: S. Depends on: Q0.2.* The page counts and text of the
+  corpus, compared with MacTeX, become a check (`cargo xtask`) run before each Folja release.
 - [ ] **Q4.5 macOS, Windows and Linux stay green.** *Size: S.* Builds and tests run on all three on every push.
