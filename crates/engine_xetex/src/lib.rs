@@ -58,6 +58,33 @@ pub enum TexOutcome {
     Errors,
 }
 
+/// How many columns a log or terminal line may hold before TeX wraps it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PrintWidth(i32);
+
+impl PrintWidth {
+    /// The width TeX Live uses, and the engine's default.
+    pub const DEFAULT: PrintWidth = PrintWidth(79);
+
+    /// Narrower widths break the engine's own messages.
+    pub const MIN: i32 = 60;
+
+    /// A generous bound that keeps the engine's column counters far from overflow.
+    pub const MAX: i32 = 100_000;
+
+    /// Checks the width against [`Self::MIN`] and [`Self::MAX`].
+    pub fn new(columns: i32) -> Option<PrintWidth> {
+        (Self::MIN..=Self::MAX)
+            .contains(&columns)
+            .then_some(PrintWidth(columns))
+    }
+
+    /// The number of columns.
+    pub fn columns(self) -> i32 {
+        self.0
+    }
+}
+
 /// A batch XeTeX run. Only one engine runs at a time per process, batch or resident.
 #[derive(Debug)]
 pub struct TexEngine {
@@ -66,6 +93,8 @@ pub struct TexEngine {
     synctex_enabled: bool,
     semantic_pagination_enabled: bool,
     shell_escape_enabled: bool,
+    file_line_error: bool,
+    print_width: PrintWidth,
     deterministic_mode: bool,
     build_date: SystemTime,
 }
@@ -78,6 +107,8 @@ impl Default for TexEngine {
             synctex_enabled: false,
             semantic_pagination_enabled: false,
             shell_escape_enabled: false,
+            file_line_error: false,
+            print_width: PrintWidth::DEFAULT,
             deterministic_mode: false,
             build_date: SystemTime::UNIX_EPOCH,
         }
@@ -115,6 +146,18 @@ impl TexEngine {
         self
     }
 
+    /// Report errors as `file:line: message` instead of `! message`.
+    pub fn file_line_error(&mut self, enabled: bool) -> &mut Self {
+        self.file_line_error = enabled;
+        self
+    }
+
+    /// Wrap log and terminal lines at this width.
+    pub fn print_width(&mut self, width: PrintWidth) -> &mut Self {
+        self.print_width = width;
+        self
+    }
+
     /// Take the clock, timezone and random seed from the build date, with the elapsed timer at zero.
     pub fn deterministic_mode(&mut self, enabled: bool) -> &mut Self {
         self.deterministic_mode = enabled;
@@ -148,6 +191,8 @@ impl TexEngine {
             synctex_enabled: self.synctex_enabled.into(),
             semantic_pagination_enabled: self.semantic_pagination_enabled,
             shell_escape_enabled: self.shell_escape_enabled,
+            file_line_error_style_p: self.file_line_error.into(),
+            max_print_line: self.print_width.columns(),
             deterministic_mode: self.deterministic_mode,
             native_pgfmath: false,
             ..ConfigState::default()
@@ -183,3 +228,15 @@ mod linkage {
 
 #[test]
 fn linkage() {}
+
+#[test]
+fn print_width_accepts_only_workable_widths() {
+    assert_eq!(PrintWidth::new(PrintWidth::MIN - 1), None);
+    assert_eq!(PrintWidth::new(PrintWidth::MAX + 1), None);
+    assert_eq!(PrintWidth::new(-79), None);
+    assert_eq!(PrintWidth::new(79), Some(PrintWidth::DEFAULT));
+    assert_eq!(
+        PrintWidth::new(10_000).map(PrintWidth::columns),
+        Some(10_000)
+    );
+}

@@ -604,7 +604,9 @@ pub(crate) fn initialize_engine(
 
     st.errors.error_line = 79;
     st.errors.half_error_line = 50;
-    st.config.max_print_line = 79;
+    if st.config.max_print_line == 0 {
+        st.config.max_print_line = 79;
+    }
     st.scanner.expand_depth = 10_000;
     st.eqtb.hash_extra = 600_000;
 
