@@ -9,10 +9,55 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{SourceLocation, SyncRectPayload};
+use crate::{
+    SourceLocation, SyncRectPayload,
+    drawing::{FontEntry, FontId, PageDrawing},
+};
 
-/// Version of these messages. A native client passes it to the server, which refuses a mismatch.
-pub const SESSION_PROTOCOL_VERSION: u32 = 2;
+/// Version of these messages. A native client passes it to the server, which refuses one it does not speak.
+pub const SESSION_PROTOCOL_VERSION: u32 = 3;
+
+/// The oldest version a server still speaks. Version 3 only adds to version 2.
+pub const OLDEST_SESSION_PROTOCOL_VERSION: u32 = 2;
+
+/// What a session sends for each changed page.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PageOutput {
+    /// SVG markup in `pages`.
+    #[default]
+    Svg,
+    /// Pixels on request and for the pages around the viewport, in `rasters`.
+    Raster,
+    /// Drawing instructions in `drawings`, for a host that draws pages itself.
+    Drawing,
+}
+
+/// `raster` and `output` of an open request disagree.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ConflictingOutput;
+
+impl std::fmt::Display for ConflictingOutput {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "`raster` asks for pixels but `output` asks for something else"
+        )
+    }
+}
+
+impl std::error::Error for ConflictingOutput {}
+
+impl PageOutput {
+    /// The output an open request selects, where `raster` is the older spelling of `Raster`.
+    pub fn select(raster: bool, output: Option<Self>) -> Result<Self, ConflictingOutput> {
+        match (raster, output) {
+            (true, None | Some(Self::Raster)) => Ok(Self::Raster),
+            (true, Some(_)) => Err(ConflictingOutput),
+            (false, output) => Ok(output.unwrap_or_default()),
+        }
+    }
+}
 
 /// Bytes carried inline, for a host on the other side of a byte stream.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
@@ -210,8 +255,12 @@ pub enum HostRequest<B> {
         #[serde(default)]
         root: Option<String>,
         /// Leave pages out of compile reports and draw them to pixels instead.
+        /// The older spelling of `output: "raster"`.
         #[serde(default)]
         raster: bool,
+        /// What to send for each changed page. Absent means SVG, or pixels when `raster` is set.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        output: Option<PageOutput>,
         /// What `\today` and `\time` say, as wall-clock seconds since the epoch.
         /// Fixed for the session so an unchanged document typesets the same.
         /// Absent means 1970.
@@ -278,6 +327,13 @@ pub enum SessionRequest {
         pages: Vec<usize>,
         /// Pixels per bp.
         scale: f32,
+    },
+
+    /// The bytes of a font file a drawing session's font table lists.
+    #[serde(rename_all = "camelCase")]
+    FontData {
+        /// The table entry.
+        font: FontId,
     },
 
     /// Write the current document as PDF.
@@ -367,7 +423,7 @@ pub enum Outcome {
     Errors,
 }
 
-/// The result of one compile, as a patch: `pages` and `rasters` hold only changed pages.
+/// The result of one compile, as a patch: `pages`, `rasters` and `drawings` hold only changed pages.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CompileReport<B> {
@@ -378,6 +434,13 @@ pub struct CompileReport<B> {
     pub pages: Vec<RenderedPage<B>>,
     /// The changed pages around the viewport, in a raster session.
     pub rasters: Vec<RasterPage<B>>,
+    /// The changed pages as drawing instructions, in a drawing session. A page whose
+    /// source lines moved counts as changed even when it looks the same.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub drawings: Vec<PageDrawing>,
+    /// Every font the session's drawings have used, in a drawing session.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fonts: Vec<FontEntry>,
     /// Added or changed page indices.
     pub changed: Vec<usize>,
     /// Removed page indices.
@@ -450,6 +513,8 @@ pub enum Response<B> {
     },
     /// A PDF.
     Exported(B),
+    /// A font file.
+    FontData(B),
     /// The answer to a search.
     #[serde(rename_all = "camelCase")]
     Located {
@@ -489,5 +554,103 @@ impl<B> Response<B> {
         Self::Error {
             message: message.to_string(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_open_request_from_before_drawings_still_selects_what_it_did() {
+        let open = |json: &str| match serde_json::from_str::<Request<InlineBytes>>(json).unwrap() {
+            Request::Host(HostRequest::Open { raster, output, .. }) => {
+                PageOutput::select(raster, output)
+            }
+            other => panic!("not an open request: {other:?}"),
+        };
+        let svg = r#"{"op":"open","format":"latex","primary":"main.tex","root":"/doc"}"#;
+        let raster = r#"{"op":"open","format":"latex","primary":"main.tex","raster":true}"#;
+        let drawing = r#"{"op":"open","format":"latex","primary":"main.tex","output":"drawing"}"#;
+        assert_eq!(open(svg), Ok(PageOutput::Svg));
+        assert_eq!(open(raster), Ok(PageOutput::Raster));
+        assert_eq!(open(drawing), Ok(PageOutput::Drawing));
+    }
+
+    #[test]
+    fn raster_and_output_must_agree() {
+        assert_eq!(
+            PageOutput::select(true, Some(PageOutput::Raster)),
+            Ok(PageOutput::Raster)
+        );
+        assert_eq!(
+            PageOutput::select(true, Some(PageOutput::Drawing)),
+            Err(ConflictingOutput)
+        );
+        assert_eq!(
+            PageOutput::select(false, Some(PageOutput::Svg)),
+            Ok(PageOutput::Svg)
+        );
+    }
+
+    #[test]
+    fn a_report_from_before_drawings_has_none() {
+        let mut report = serde_json::to_value(CompileReport::<InlineBytes> {
+            published: true,
+            pages: Vec::new(),
+            rasters: Vec::new(),
+            drawings: Vec::new(),
+            fonts: Vec::new(),
+            changed: Vec::new(),
+            removed: Vec::new(),
+            page_sizes: Vec::new(),
+            page_overlays: Vec::new(),
+            page_count: 0,
+            log: String::new(),
+            outcome: Outcome::Spotless,
+            aborted: None,
+            tail_pending: false,
+            messages: Vec::new(),
+            diagnostics: Vec::new(),
+            checkpoint_rungs: 0,
+            checkpoint_bytes: 0,
+            reused_prefix: false,
+            replay_rung: 0,
+            replay_commands: 0,
+            tex_ms: 0.0,
+            analyze_ms: 0.0,
+            render_ms: 0.0,
+            shipouts: 0,
+            pages_fingerprinted: 0,
+            pages_rendered: 0,
+            unsupported_pages: 0,
+            support_files: 0,
+            support_bytes: 0,
+        })
+        .unwrap();
+        assert!(report.get("drawings").is_none());
+        assert!(report.get("fonts").is_none());
+        report["unknownFutureField"] = true.into();
+        let parsed: CompileReport<InlineBytes> = serde_json::from_value(report).unwrap();
+        assert!(parsed.drawings.is_empty() && parsed.fonts.is_empty());
+    }
+
+    #[test]
+    fn font_requests_and_replies_route_by_op_and_status() {
+        let request: Request<InlineBytes> =
+            serde_json::from_str(r#"{"op":"fontData","font":3}"#).unwrap();
+        assert_eq!(
+            request,
+            Request::Session(SessionRequest::FontData {
+                font: FontId::new(3)
+            })
+        );
+        let reply = Response::FontData(InlineBytes { data: vec![1, 2] });
+        let json = serde_json::to_value(&reply).unwrap();
+        assert_eq!(json["status"], "fontData");
+        assert_eq!(
+            serde_json::from_value::<Response<InlineBytes>>(json).unwrap(),
+            reply
+        );
     }
 }

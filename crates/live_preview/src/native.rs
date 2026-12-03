@@ -171,6 +171,7 @@ where
                 raster,
                 patches,
                 build_date,
+                ..
             })) => match (&session, root) {
                 (Some(_), _) => (Response::error("a session is already open"), false),
                 (None, None) => (Response::error("a native session needs a root"), false),

@@ -8,6 +8,7 @@ use std::{fmt, str::FromStr};
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 
+pub mod drawing;
 #[cfg(feature = "frame")]
 pub mod frame;
 pub mod pack;

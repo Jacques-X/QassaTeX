@@ -96,6 +96,7 @@ impl Session {
             primary: project.primary.clone(),
             root: Some(root.to_string_lossy().into_owned()),
             raster,
+            output: None,
             build_date: Some(BUILD_DATE),
             patches: false,
         };
