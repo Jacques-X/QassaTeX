@@ -36,7 +36,7 @@ pub use preview::replay::source::{
     SourceError, SourceIdentity, SourcePath, SourceRevision, SourceSnapshot, SourceUpdate,
 };
 pub use preview::session::{EngineFrame, EnginePreviewConfig, IncrementalXeTeXSession, PageRange};
-pub use preview::sync_index::{Highlight, SyncIndex, SyncRect};
+pub use preview::sync_index::{Highlight, SyncBox, SyncBoxKind, SyncIndex, SyncRect};
 pub use print::diagnostic::{Diagnostic, DiagnosticKind};
 
 use crate::engine::run_engine;

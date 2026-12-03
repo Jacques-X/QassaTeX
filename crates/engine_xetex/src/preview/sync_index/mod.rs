@@ -5,6 +5,7 @@
 //! match the `synctex edit` and `synctex view` command line tools.
 
 use std::collections::{BTreeMap, HashMap};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::mem;
 use std::sync::Arc;
 
@@ -86,8 +87,35 @@ fn is_one_block(boxes: &[SyncRect]) -> bool {
         })
 }
 
-/// The SyncTeX record types, named by their `.synctex` prefix.
+/// What a [`SyncBox`] came from.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SyncBoxKind {
+    /// A vertical box with an area.
+    VBox,
+    /// A horizontal box with an area, such as a line of a paragraph.
+    HBox,
+    /// Glue, a point on the line of its box.
+    Glue,
+    /// A kern with a width.
+    Kern,
+    /// A math switch, a point on the line of its box.
+    Math,
+    /// A rule.
+    Rule,
+}
+
+/// One node of a page's source geometry.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SyncBox {
+    /// Where it is and which line made it. A horizontal box carries the mean line of what
+    /// it holds, since SyncTeX stamps every line of a paragraph with the line it ended on.
+    pub rect: SyncRect,
+    /// What it is.
+    pub kind: SyncBoxKind,
+}
+
+/// The SyncTeX record types, named by their `.synctex` prefix.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub(crate) enum RecordKind {
     /// `[`
     VBox,
@@ -307,6 +335,73 @@ impl SyncIndex {
 
     fn records(&self) -> impl Iterator<Item = &Record> {
         self.pages.iter().flat_map(|records| records.iter())
+    }
+
+    /// The boxes, glue and rules of a page with the source line of each, outermost first.
+    ///
+    /// For a host that maps points to lines itself instead of asking [`Self::backward`].
+    pub fn page_boxes(&self, page_index: usize) -> Vec<SyncBox> {
+        let Some(page) = self.page(page_index) else {
+            return Vec::new();
+        };
+        let mut boxes = Vec::new();
+        for (_, node) in page.nodes() {
+            let (kind, line) = match node.kind {
+                tree::Kind::VBox => (SyncBoxKind::VBox, node.line),
+                tree::Kind::HBox => (SyncBoxKind::HBox, node.mean_line),
+                tree::Kind::Glue => (SyncBoxKind::Glue, node.line),
+                tree::Kind::Kern => (SyncBoxKind::Kern, node.line),
+                tree::Kind::Math => (SyncBoxKind::Math, node.line),
+                tree::Kind::Rule => (SyncBoxKind::Rule, node.line),
+                _ => continue,
+            };
+            let mut geometry = node.geometry();
+            if matches!(
+                kind,
+                SyncBoxKind::Glue | SyncBoxKind::Kern | SyncBoxKind::Math
+            ) {
+                let parent = page.node(node.parent);
+                if parent.kind != tree::Kind::HBox {
+                    continue;
+                }
+                let [_, _, _, height, depth] = parent.geometry();
+                geometry[3] = height;
+                geometry[4] = depth;
+            }
+            let [_, _, width, height, depth] = geometry;
+            let has_area = height.saturating_add(depth) > 0;
+            let keep = match kind {
+                SyncBoxKind::Glue | SyncBoxKind::Math => has_area,
+                SyncBoxKind::Kern => width != 0 && has_area,
+                SyncBoxKind::VBox | SyncBoxKind::HBox | SyncBoxKind::Rule => width != 0 && has_area,
+            };
+            if !keep {
+                continue;
+            }
+            if let Some(rect) = self.rect(page_index, node.tag, line, geometry) {
+                boxes.push(SyncBox { rect, kind });
+            }
+        }
+        boxes
+    }
+
+    /// A digest of everything [`Self::page_boxes`] reads from a page, equal for equal source geometry.
+    pub fn page_digest(&self, page_index: usize) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        for record in self.page_records(page_index) {
+            record.kind.hash(&mut hasher);
+            self.names.get(&record.tag).hash(&mut hasher);
+            [
+                record.line,
+                record.h,
+                record.v,
+                record.width,
+                record.height,
+                record.depth,
+            ]
+            .hash(&mut hasher);
+        }
+        hasher.finish()
     }
 
     /// The boxes showing a source line, best first, like `synctex view`.

@@ -251,3 +251,70 @@ fn a_renamed_tag_without_tail_records_still_shares_the_tail() {
     assert!(Arc::ptr_eq(&merged.pages[1], &previous.pages[1]));
     assert_eq!(merged.forward("main.tex", 7)[0].page_index, 1);
 }
+
+fn summary(boxes: &[SyncBox]) -> Vec<(SyncBoxKind, usize, i32, i32, i32, i32, i32)> {
+    boxes
+        .iter()
+        .map(|found| {
+            let rect = &found.rect;
+            (
+                found.kind,
+                rect.line,
+                rect.h,
+                rect.v,
+                rect.width,
+                rect.height,
+                rect.depth,
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn page_boxes_list_the_nodes_of_a_page_with_their_lines() {
+    let index = SyncIndex::from_synctex(PARAGRAPH);
+    let boxes = index.page_boxes(0);
+    assert!(
+        boxes
+            .iter()
+            .all(|found| &*found.rect.path == "chapters/one.tex")
+    );
+    // The line box takes the mean line of its glue and gives glue the height of the line.
+    assert_eq!(
+        summary(&boxes),
+        [
+            (SyncBoxKind::VBox, 1, 0, 0, 1000, 1000, 0),
+            (SyncBoxKind::HBox, 4, 100, 200, 800, 20, 5),
+            (SyncBoxKind::Glue, 3, 300, 200, 0, 20, 5),
+            (SyncBoxKind::Glue, 4, 600, 200, 0, 20, 5),
+            (SyncBoxKind::Kern, 4, 900, 200, 100, 20, 5),
+            (SyncBoxKind::Glue, 4, 900, 200, 0, 20, 5),
+        ]
+    );
+    assert!(index.page_boxes(1).is_empty());
+}
+
+#[test]
+fn page_digest_follows_the_geometry_and_lines_but_not_the_tag_numbers() {
+    let index = SyncIndex::from_synctex(PARAGRAPH);
+    let renumbered = PARAGRAPH
+        .replace("Input:1:", "Input:7:")
+        .replace("(1,", "(7,")
+        .replace("[1,", "[7,")
+        .replace("g1,", "g7,")
+        .replace("k1,", "k7,");
+    assert_eq!(
+        SyncIndex::from_synctex(&renumbered).page_digest(0),
+        index.page_digest(0)
+    );
+    let shifted = PARAGRAPH.replace("g1,3:", "g1,2:");
+    assert_ne!(
+        SyncIndex::from_synctex(&shifted).page_digest(0),
+        index.page_digest(0)
+    );
+    let moved = PARAGRAPH.replace("g1,4:600,200", "g1,4:601,200");
+    assert_ne!(
+        SyncIndex::from_synctex(&moved).page_digest(0),
+        index.page_digest(0)
+    );
+}
