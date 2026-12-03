@@ -5,7 +5,7 @@
 use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail, ensure};
-use qassatex_preview_protocol::session::{Response, SessionRequest};
+use qassatex_preview_protocol::session::{PageOutput, Response, SessionRequest};
 
 use crate::{
     corpus,
@@ -44,7 +44,7 @@ fn check(host: &Host, mut project: Project) -> Result<usize> {
         .map(|(path, text)| (path.to_owned(), text.to_owned()))
         .collect();
     let mut resident = Session::start(host, None)?;
-    resident.open(host, &project, true)?;
+    resident.open(host, &project, PageOutput::Raster)?;
     let first = typeset(&mut resident, &mut project, 0)?;
 
     let spots = scenario::keystroke_spots(&project);
@@ -84,7 +84,7 @@ fn typeset(session: &mut Session, project: &mut Project, page: usize) -> Result<
 fn typeset_fresh(host: &Host, project: &Project) -> Result<Vec<Vec<u8>>> {
     let mut fresh = project.for_new_session();
     let mut session = Session::start(host, None)?;
-    session.open(host, &fresh, true)?;
+    session.open(host, &fresh, PageOutput::Raster)?;
     let pages = typeset(&mut session, &mut fresh, 0)?;
     session.finish()?;
     Ok(pages)

@@ -4,8 +4,9 @@
 use std::fs;
 
 use anyhow::{Context, Result, ensure};
-use qassatex_preview_protocol::session::{
-    CompileReport, InlineBytes, Response, SessionRequest, Severity,
+use qassatex_preview_protocol::{
+    drawing::DrawOp,
+    session::{CompileReport, InlineBytes, PageOutput, Response, SessionRequest, Severity},
 };
 
 use crate::{
@@ -39,7 +40,7 @@ pub fn run(host: &Host) -> Result<()> {
     project.set(CHILD, child(""));
 
     let mut session = Session::start(host, None)?;
-    session.open(host, &project, false)?;
+    session.open(host, &project, PageOutput::Svg)?;
     edits_and_export(&mut session, &mut project)?;
     synctex(&mut session)?;
     diagnostics(&mut session, &mut project)?;
@@ -52,8 +53,16 @@ pub fn run(host: &Host) -> Result<()> {
     project.set("main.tex", MAIN);
     project.set(CHILD, child(""));
     let mut session = Session::start(host, None)?;
-    session.open(host, &project, true)?;
+    session.open(host, &project, PageOutput::Raster)?;
     raster(&mut session, &mut project)?;
+    session.finish()?;
+
+    let mut project = Project::new(&root, "main.tex");
+    project.set("main.tex", MAIN);
+    project.set(CHILD, child(""));
+    let mut session = Session::start(host, None)?;
+    session.open(host, &project, PageOutput::Drawing)?;
+    drawing(&mut session, &mut project)?;
     session.finish()?;
 
     println!("all session checks passed");
@@ -313,6 +322,61 @@ fn raster(session: &mut Session, project: &mut Project) -> Result<()> {
     let edited = session.compile(project.compile(Some((0, 0)), Some(2.0)))?;
     let drawn: Vec<usize> = edited.rasters.iter().map(|page| page.index).collect();
     ensure!(drawn == [0], "an edit in view drew pages {drawn:?}");
+    Ok(())
+}
+
+fn drawing(session: &mut Session, project: &mut Project) -> Result<()> {
+    let report = compile(session, project)?;
+    ensure!(
+        report.pages.is_empty() && report.rasters.is_empty(),
+        "a drawing session sent SVG or pixels"
+    );
+    ensure!(
+        report.drawings.len() == report.page_count && report.changed.len() == report.page_count,
+        "the first compile drew {} of {} pages",
+        report.drawings.len(),
+        report.page_count
+    );
+    ensure!(!report.fonts.is_empty(), "no fonts in the font table");
+    for page in &report.drawings {
+        let mut text = false;
+        for op in &page.ops {
+            if let DrawOp::Glyphs(run) = op {
+                text = true;
+                ensure!(
+                    report.fonts.iter().any(|font| font.id == run.font),
+                    "page {} names font {} that the table lacks",
+                    page.index,
+                    run.font.get()
+                );
+            }
+        }
+        ensure!(text, "page {} has no text", page.index);
+    }
+    let page = report.drawings.first().context("no drawing")?;
+    ensure!(
+        page.source_files
+            .iter()
+            .any(|file| file.ends_with("one.tex")),
+        "no source box names {CHILD}: {:?}",
+        page.source_files
+    );
+
+    let font = report.fonts.first().context("no font")?;
+    match session.send(SessionRequest::FontData { font: font.id })? {
+        Response::FontData(bytes) => ensure!(!bytes.data.is_empty(), "the font file is empty"),
+        other => anyhow::bail!("font data failed: {}", describe(&other)),
+    }
+
+    project.set(CHILD, child(" Drawn."));
+    let edited = compile(session, project)?;
+    let sent: Vec<usize> = edited.drawings.iter().map(|page| page.index).collect();
+    ensure!(sent == [0], "an edit on page 1 sent pages {sent:?}");
+    let unchanged = compile(session, project)?;
+    ensure!(
+        unchanged.drawings.is_empty(),
+        "an unchanged document sent pages again"
+    );
     Ok(())
 }
 

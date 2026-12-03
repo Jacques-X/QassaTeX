@@ -479,7 +479,7 @@ pub(crate) fn elapsed_ms(since: Instant) -> f64 {
 
 const SP_PER_BP: f64 = 65_536.0 * 72.27 / 72.0;
 
-fn sp_to_bp(value: i32) -> f64 {
+pub(crate) fn sp_to_bp(value: i32) -> f64 {
     f64::from(value) / SP_PER_BP
 }
 

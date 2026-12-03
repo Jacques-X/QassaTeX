@@ -7,7 +7,7 @@ use qassatex_preview_protocol::session::{
     Command, CommandKind, CompileReport, Destination, Link, PageOverlay, RasterPage, RenderedPage,
     Response, SessionRequest,
 };
-use qassatex_preview_render::{Backend, LinkAction, ResourceProvider};
+use qassatex_preview_render::{Backend, ResourceProvider};
 
 use crate::{CompileOutput, PreviewSession, SessionHost, session};
 
@@ -48,6 +48,10 @@ where
             Ok(pages) => Response::Rastered {
                 pages: pages.into_iter().map(raster).collect(),
             },
+            Err(error) => Response::error(error),
+        },
+        SessionRequest::FontData { font } => match session.font_data(font) {
+            Ok(bytes) => Response::FontData(B::hand_over(bytes.to_vec())),
             Err(error) => Response::error(error),
         },
         SessionRequest::FullPass => match session.full_pass() {
@@ -121,6 +125,8 @@ fn report<H: SessionHost, B: Payload>(host: &H, output: CompileOutput) -> Compil
             })
             .collect(),
         rasters: output.rasters.into_iter().map(raster).collect(),
+        drawings: output.drawings,
+        fonts: output.fonts,
         changed: output.changed,
         removed: output.removed,
         page_sizes: output.page_sizes,
@@ -151,31 +157,8 @@ fn report<H: SessionHost, B: Payload>(host: &H, output: CompileOutput) -> Compil
 
 fn overlay(overlay: session::PageOverlay) -> PageOverlay {
     PageOverlay {
-        links: overlay.links.into_iter().map(link).collect(),
-        destinations: overlay
-            .destinations
-            .into_iter()
-            .map(|destination| Destination {
-                name: destination.name,
-                x_bp: destination.x_bp,
-                y_bp: destination.y_bp,
-            })
-            .collect(),
-    }
-}
-
-fn link(link: qassatex_preview_render::Link) -> Link {
-    let (uri, destination) = match link.action {
-        LinkAction::Uri(uri) => (Some(uri), None),
-        LinkAction::Destination(name) => (None, Some(name)),
-    };
-    Link {
-        left: link.rect.left,
-        top: link.rect.top,
-        right: link.rect.right,
-        bottom: link.rect.bottom,
-        uri,
-        destination,
+        links: overlay.links.iter().map(Link::from).collect(),
+        destinations: overlay.destinations.iter().map(Destination::from).collect(),
     }
 }
 

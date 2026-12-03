@@ -2,8 +2,10 @@ use std::{fmt, sync::Arc, time::Instant};
 
 use crate::processor::elapsed_ms;
 
-use qassatex_preview_protocol::{OperationMetrics, UpdateOutcome};
-use qassatex_preview_render::{Backend, HotRenderer, PageSvg, RenderError, ResourceProvider};
+use qassatex_preview_protocol::{OperationMetrics, UpdateOutcome, drawing::PageDrawing};
+use qassatex_preview_render::{
+    Backend, DrawingFonts, HotRenderer, PageSvg, RenderError, ResourceProvider,
+};
 
 use qassatex_engine_xetex::SyncIndex;
 
@@ -43,7 +45,9 @@ pub struct PreviewPipeline<P, B> {
     publisher: PreviewPublisher,
     last_document: Option<AssembledDocument>,
     sync_index: SyncIndex,
-    /// Whether frames carry page SVG, or the host draws pages with [`Self::rasterize`].
+    fonts: DrawingFonts,
+    /// Whether frames carry page SVG, or the host draws pages with [`Self::rasterize`]
+    /// or [`Self::drawings`].
     payloads: bool,
 }
 
@@ -57,6 +61,7 @@ impl<P: ResourceProvider, B: Backend> PreviewPipeline<P, B> {
             publisher: PreviewPublisher::new(),
             last_document: None,
             sync_index: SyncIndex::default(),
+            fonts: DrawingFonts::default(),
             payloads: true,
         }
     }
@@ -84,6 +89,23 @@ impl<P: ResourceProvider, B: Backend> PreviewPipeline<P, B> {
             .render_retained(page_indices, &mut self.backend);
         self.backend.set_raster(None)?;
         rendered
+    }
+
+    /// Drawing instructions for published pages, without their source boxes.
+    pub fn drawings(&mut self, page_indices: &[usize]) -> Result<Vec<PageDrawing>, RenderError> {
+        let published = self.publisher.belief().pages().len();
+        if let Some(page_index) = page_indices.iter().find(|&&index| index >= published) {
+            return Err(RenderError::InvalidSelection(format!(
+                "page {page_index} exceeds page count {published}"
+            )));
+        }
+        self.renderer
+            .drawings_retained(&mut self.fonts, page_indices)
+    }
+
+    /// Every font the drawings so far have used.
+    pub fn drawing_fonts(&self) -> &DrawingFonts {
+        &self.fonts
     }
 
     /// Last document whose complete differential frame reached the sink.

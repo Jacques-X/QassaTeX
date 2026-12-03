@@ -16,7 +16,7 @@ use qassatex_engine_xetex::EngineCancellation;
 use qassatex_errors::{Result, anyhow::anyhow};
 use qassatex_preview_protocol::{
     frame::{self, FrameError},
-    session::{HostRequest, InlineBytes, Request, Response, SessionRequest},
+    session::{HostRequest, InlineBytes, PageOutput, Request, Response, SessionRequest},
 };
 use qassatex_preview_render::{Backend, ResourceProvider};
 
@@ -38,8 +38,8 @@ pub struct OpenRequest {
     pub primary: String,
     /// The project directory.
     pub root: String,
-    /// Whether to draw pages to pixels.
-    pub raster: bool,
+    /// What each changed page is sent as.
+    pub output: PageOutput,
     /// Whether a compile may send only the changed part of a page.
     pub patches: bool,
     /// Wall-clock seconds since the epoch for `\today`, or `None` for 1970.
@@ -169,17 +169,18 @@ where
                 primary,
                 root,
                 raster,
+                output,
                 patches,
                 build_date,
-                ..
-            })) => match (&session, root) {
-                (Some(_), _) => (Response::error("a session is already open"), false),
-                (None, None) => (Response::error("a native session needs a root"), false),
-                (None, Some(root)) => match open(OpenRequest {
+            })) => match (&session, root, PageOutput::select(raster, output)) {
+                (Some(_), _, _) => (Response::error("a session is already open"), false),
+                (None, None, _) => (Response::error("a native session needs a root"), false),
+                (None, _, Err(error)) => (Response::error(error), false),
+                (None, Some(root), Ok(output)) => match open(OpenRequest {
                     format,
                     primary,
                     root,
-                    raster,
+                    output,
                     patches,
                     build_date,
                 }) {

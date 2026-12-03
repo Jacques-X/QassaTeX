@@ -16,7 +16,7 @@ use std::{
 
 use qassatex_engine_xdvipdfmx::XdvipdfmxEngine;
 use qassatex_engine_xetex::{
-    EngineCancellation, EnginePreviewConfig, TexOutcome, introspect::DefinedCommand,
+    EngineCancellation, EnginePreviewConfig, SyncBoxKind, TexOutcome, introspect::DefinedCommand,
 };
 use qassatex_errors::{
     Result,
@@ -25,7 +25,10 @@ use qassatex_errors::{
 use qassatex_io_base::MemoryIo;
 use qassatex_preview_protocol::{
     OperationMetrics, ProtocolLimits, RequestSeq, SourceFile, SourceLocation,
-    session::{Outcome, PixelRect, SourceEdit},
+    drawing::{
+        FontEntry, FontId, PageDrawing, Rect, SourceBox, SourceBoxKind as WireBoxKind, SourceFileId,
+    },
+    session::{Outcome, PageOutput, PixelRect, SourceEdit},
 };
 use qassatex_preview_render::{Backend, Destination, Link, PageVisual, ResourceProvider};
 
@@ -34,6 +37,7 @@ use crate::{
     PreviewWorkerProcessor, PublishedFrame, ResidentPreviewError, ResidentPreviewProcessor,
     ResidentXeTeX, SourceSet, WorkerRun,
     diagnostics::{self, Diagnostic},
+    processor::sp_to_bp,
     raster_patch::{DrawnPages, changed_rect, crop},
 };
 
@@ -82,8 +86,8 @@ pub struct SessionConfig {
     pub root: DocumentRoot,
     /// The primary source, relative to `root`.
     pub primary: String,
-    /// Leave pages out of compile output and draw them to pixels on request.
-    pub raster: bool,
+    /// What each changed page is sent as.
+    pub output: PageOutput,
     /// Let a compile send only the part of a page that changed, see [`RasterPage::region`].
     pub patches: bool,
     /// Source size limits.
@@ -134,7 +138,12 @@ pub struct CompileOutput {
     pub pages: Vec<RenderedPage>,
     /// The changed pages around the viewport, in a raster session.
     pub rasters: Vec<RasterPage>,
-    /// Added or changed page indices.
+    /// The changed pages as drawing instructions, in a drawing session.
+    pub drawings: Vec<PageDrawing>,
+    /// Every font the drawings have used, in a drawing session.
+    pub fonts: Vec<FontEntry>,
+    /// Added or changed page indices. In a drawing session a page whose source lines
+    /// moved counts as changed even when it looks the same.
     pub changed: Vec<usize>,
     /// Removed page indices.
     pub removed: Vec<usize>,
@@ -178,9 +187,11 @@ pub struct PreviewSession<P, B, H> {
     xdv_name: String,
     pdf_name: String,
     limits: ProtocolLimits,
-    raster: bool,
+    output: PageOutput,
     /// What the client was last sent of each page, in a session that sends patches.
     drawn: Option<DrawnPages>,
+    /// The digest of the source geometry each page was last sent with, in a drawing session.
+    sent_sources: Vec<Option<u64>>,
     /// Where the last compile asked for pixels, kept for its tail.
     view: Option<RasterView>,
 }
@@ -198,7 +209,7 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
             engine: mut engine_config,
             root,
             primary,
-            raster,
+            output,
             patches,
             limits,
         } = config;
@@ -208,7 +219,7 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
         let engine = ResidentXeTeX::new(support, engine_config);
         let mut processor =
             ResidentPreviewProcessor::new(engine, provider, backend, CollectingSink::default());
-        if raster {
+        if output != PageOutput::Svg {
             processor.pipeline_mut().draw_on_demand();
         }
 
@@ -233,8 +244,9 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
             xdv_name,
             pdf_name,
             limits,
-            raster,
+            output,
             drawn: patches.then(DrawnPages::default),
+            sent_sources: Vec::new(),
             view: None,
         }
     }
@@ -336,8 +348,8 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
     }
 
     fn draw(&mut self, pages: &[usize], scale: f32) -> Result<Vec<(usize, Vec<u8>)>> {
-        if !self.raster {
-            bail!("this session draws SVG");
+        if self.output != PageOutput::Raster {
+            bail!("this session does not draw pixels");
         }
         self.processor
             .pipeline_mut()
@@ -347,7 +359,7 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
 
     /// The changed pages the host is showing, drawn at its scale.
     fn rasterize_changed(&mut self, changed: &[usize]) -> Result<(Vec<RasterPage>, f64)> {
-        let Some(view) = self.view.filter(|_| self.raster) else {
+        let Some(view) = self.view.filter(|_| self.output == PageOutput::Raster) else {
             return Ok((Vec::new(), 0.0));
         };
         let first = view.first.saturating_sub(RASTER_OVERSCAN);
@@ -419,15 +431,27 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
         v_bp: f64,
     ) -> Option<SourceLocation> {
         let mut found = self.processor.backward_search(page_index, h_bp, v_bp)?;
-        let root = self.root.path().to_string_lossy();
-        if let Some(relative) = found
-            .path
-            .strip_prefix(root.as_ref())
-            .and_then(|path| path.strip_prefix(['/', '\\']))
-        {
-            found.path = relative.to_owned();
-        }
+        found.path = self.relative_to_root(&found.path);
         Some(found)
+    }
+
+    /// A source path as the caller spells it, relative to the document root.
+    fn relative_to_root(&self, path: &str) -> String {
+        let root = self.root.path().to_string_lossy();
+        path.strip_prefix(root.as_ref())
+            .and_then(|path| path.strip_prefix(['/', '\\']))
+            .unwrap_or(path)
+            .to_owned()
+    }
+
+    /// The bytes of a font the drawings use, which a host cannot read off its own disk.
+    pub fn font_data(&self, font: FontId) -> Result<Arc<[u8]>> {
+        self.processor
+            .pipeline()
+            .drawing_fonts()
+            .bytes(font)
+            .cloned()
+            .ok_or_else(|| anyhow!("the session has no font {}", font.get()))
     }
 
     /// Typeset the whole document again from the top, so what it reads back
@@ -610,13 +634,13 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
         let frame = self.processor.sink_mut().take();
         let published = frame.is_some();
 
-        let raster = self.raster;
+        let svg = self.output == PageOutput::Svg;
         let (pages, changed, removed, visuals) = match frame {
             Some(frame) => (
                 frame
                     .pages_svg
                     .iter()
-                    .filter(|_| !raster)
+                    .filter(|_| svg)
                     .map(|page| RenderedPage {
                         index: page.page_index,
                         svg: page.svg.to_string(),
@@ -633,6 +657,16 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
             self.rasterize_changed(&changed)?
         } else {
             (Vec::new(), 0.0)
+        };
+        let (drawings, changed, draw_ms) = if published && self.output == PageOutput::Drawing {
+            self.draw_changed(changed, visuals.len())?
+        } else {
+            (Vec::new(), changed, 0.0)
+        };
+        let fonts = if published && self.output == PageOutput::Drawing {
+            self.processor.pipeline().drawing_fonts().entries().to_vec()
+        } else {
+            Vec::new()
         };
 
         let page_sizes: Vec<[f32; 2]> = visuals.iter().map(|page| page.size_bp).collect();
@@ -651,13 +685,15 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
             ));
         }
 
-        metrics.pages_rendered += rasters.len();
-        metrics.render_ms += raster_ms;
+        metrics.pages_rendered += rasters.len() + drawings.len();
+        metrics.render_ms += raster_ms + draw_ms;
 
         Ok(CompileOutput {
             published,
             pages,
             rasters,
+            drawings,
+            fonts,
             changed,
             removed,
             page_count: page_sizes.len(),
@@ -671,6 +707,95 @@ impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> Previe
             diagnostics,
             metrics,
         })
+    }
+}
+
+impl<P: ResourceProvider + 'static, B: Backend + 'static, H: SessionHost> PreviewSession<P, B, H> {
+    /// Draw the pages that changed, and those whose source lines moved without changing how they look.
+    ///
+    /// Returns the drawings, the pages they are of, and the milliseconds spent.
+    fn draw_changed(
+        &mut self,
+        mut changed: Vec<usize>,
+        page_count: usize,
+    ) -> Result<(Vec<PageDrawing>, Vec<usize>, f64)> {
+        let started = Instant::now();
+        let digests: Vec<u64> = {
+            let index = self.processor.pipeline().sync_index();
+            (0..page_count)
+                .map(|page| index.page_digest(page))
+                .collect()
+        };
+        self.sent_sources.resize(page_count, None);
+        for (page, digest) in digests.iter().enumerate() {
+            if self.sent_sources[page] != Some(*digest) && !changed.contains(&page) {
+                changed.push(page);
+            }
+        }
+        changed.sort_unstable();
+        changed.dedup();
+
+        let mut drawings = self
+            .processor
+            .pipeline_mut()
+            .drawings(&changed)
+            .map_err(|error| anyhow!("could not draw the pages: {error}"))?;
+        for drawing in &mut drawings {
+            self.attach_sources(drawing);
+            self.sent_sources[drawing.index] = Some(digests[drawing.index]);
+        }
+        Ok((drawings, changed, started.elapsed().as_secs_f64() * 1000.0))
+    }
+
+    /// Give a page the source line behind each box of it.
+    fn attach_sources(&self, drawing: &mut PageDrawing) {
+        let boxes = self
+            .processor
+            .pipeline()
+            .sync_index()
+            .page_boxes(drawing.index);
+        let mut files: BTreeMap<String, SourceFileId> = BTreeMap::new();
+        for found in boxes {
+            let at = &found.rect;
+            let Ok(line) = u32::try_from(at.line) else {
+                continue;
+            };
+            let left = sp_to_bp(at.h);
+            let baseline = sp_to_bp(at.v);
+            let rect = Rect {
+                left: left as f32,
+                top: (baseline - sp_to_bp(at.height)) as f32,
+                right: (left + sp_to_bp(at.width)) as f32,
+                bottom: (baseline + sp_to_bp(at.depth)) as f32,
+            };
+            // Kerns and glue that TeX hangs past the edge of a box are not on the page.
+            if rect.left >= drawing.width_bp
+                || rect.top >= drawing.height_bp
+                || rect.right <= 0.0
+                || rect.bottom <= 0.0
+            {
+                continue;
+            }
+            let next = SourceFileId::new(u32::try_from(files.len()).unwrap_or(u32::MAX));
+            let file = *files.entry(self.relative_to_root(&at.path)).or_insert(next);
+            drawing.sources.push(SourceBox {
+                rect,
+                file,
+                line,
+                kind: match found.kind {
+                    SyncBoxKind::VBox => WireBoxKind::VBox,
+                    SyncBoxKind::HBox => WireBoxKind::HBox,
+                    SyncBoxKind::Glue => WireBoxKind::Glue,
+                    SyncBoxKind::Kern => WireBoxKind::Kern,
+                    SyncBoxKind::Math => WireBoxKind::Math,
+                    SyncBoxKind::Rule => WireBoxKind::Rule,
+                },
+            });
+        }
+        let mut names: Vec<(SourceFileId, String)> =
+            files.into_iter().map(|(name, id)| (id, name)).collect();
+        names.sort_unstable();
+        drawing.source_files = names.into_iter().map(|(_, name)| name).collect();
     }
 }
 

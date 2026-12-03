@@ -19,6 +19,8 @@ use qassatex_bridge_core::{CoreBridgeLauncher, MinimalDriver};
 use qassatex_io_base::stdstreams::BufferedPrimaryIo;
 use qassatex_preview_protocol::{
     FramePhase, OperationMetrics, ProtocolLimits, RequestSeq, SourceFile,
+    drawing::{DrawOp, FontId, PageDrawing, SourceBoxKind},
+    session::PageOutput,
 };
 use qassatex_preview_render::{
     NullBackend, RenderError, Resource, ResourceKind, ResourceProvider, ResourceRequest,
@@ -1696,7 +1698,7 @@ fn compile_then_full_pass(text: &str) -> (String, bool) {
             engine: EnginePreviewConfig::new("plain.fmt"),
             root: DocumentRoot::new(temp.path()).unwrap(),
             primary: "main.tex".into(),
-            raster: false,
+            output: PageOutput::Svg,
             patches: false,
             limits: ProtocolLimits::default(),
         },
@@ -2185,4 +2187,174 @@ fn page_manifest_matches_final_multi_page_xdv_spans() {
         expected_start = end;
         previous_clock = page.logical_clock;
     }
+}
+
+/// A drawing session of plain TeX over the test assets, whose fonts are Computer Modern.
+fn drawing_session(
+    root: &std::path::Path,
+) -> PreviewSession<ClassicResources, NullBackend, InlineSources> {
+    PreviewSession::new(
+        SessionConfig {
+            engine: EnginePreviewConfig::new("plain.fmt"),
+            root: DocumentRoot::new(root).unwrap(),
+            primary: "main.tex".into(),
+            output: PageOutput::Drawing,
+            patches: false,
+            limits: ProtocolLimits::default(),
+        },
+        ResidentEngineSupport::Fixture {
+            format_path: util::ensure_plain_format().unwrap(),
+            assets_dir: PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/assets"),
+        },
+        ClassicResources,
+        NullBackend,
+        InlineSources,
+    )
+}
+
+fn compile_text(
+    session: &mut PreviewSession<ClassicResources, NullBackend, InlineSources>,
+    revision: u64,
+    text: &str,
+) -> qassatex::live_preview::CompileOutput {
+    session
+        .compile(
+            [("main.tex".to_owned(), revision)].into(),
+            Default::default(),
+            [("main.tex".to_owned(), text.to_owned())].into(),
+            None,
+            None,
+        )
+        .unwrap()
+}
+
+/// The character codes of the first glyph run of a page.
+fn first_codes(drawing: &PageDrawing) -> Vec<u32> {
+    drawing
+        .ops
+        .iter()
+        .find_map(|op| match op {
+            DrawOp::Glyphs(run) => Some(run.glyphs.iter().map(|glyph| glyph.id).collect()),
+            _ => None,
+        })
+        .unwrap()
+}
+
+/// The distinct source lines of a page's horizontal boxes.
+fn box_lines(drawing: &PageDrawing) -> Vec<u32> {
+    let mut lines: Vec<u32> = drawing
+        .sources
+        .iter()
+        .filter(|found| found.kind == SourceBoxKind::HBox)
+        .map(|found| found.line)
+        .collect();
+    lines.sort_unstable();
+    lines.dedup();
+    lines
+}
+
+#[test]
+fn a_drawing_session_sends_only_the_pages_that_changed_and_their_source_lines() {
+    let _serial = session_test_lock();
+    util::set_test_root();
+    let temp = tempfile::tempdir().unwrap();
+    let mut session = drawing_session(temp.path());
+
+    let first = compile_text(
+        &mut session,
+        1,
+        "Alpha\\vfill\\eject\nBeta\\vfill\\eject\nGamma\\bye\n",
+    );
+    assert!(first.pages.is_empty() && first.rasters.is_empty());
+    assert_eq!(first.changed, [0, 1, 2]);
+    assert_eq!(
+        first
+            .drawings
+            .iter()
+            .map(|page| page.index)
+            .collect::<Vec<_>>(),
+        [0, 1, 2]
+    );
+    let letters = |text: &str| text.bytes().map(u32::from).collect::<Vec<_>>();
+    assert_eq!(first_codes(&first.drawings[0]), letters("Alpha"));
+    assert_eq!(first_codes(&first.drawings[1]), letters("Beta"));
+    assert_eq!(first_codes(&first.drawings[2]), letters("Gamma"));
+
+    let [font] = first.fonts.as_slice() else {
+        panic!("expected one font, got {:?}", first.fonts);
+    };
+    assert_eq!(font.id, FontId::new(0));
+    assert_eq!(font.postscript_name.as_deref(), Some("CMR10"));
+    assert_eq!(font.glyph_names.as_ref().map(Vec::len), Some(256));
+    for page in &first.drawings {
+        for op in &page.ops {
+            if let DrawOp::Glyphs(run) = op {
+                assert_eq!(run.font, font.id);
+            }
+        }
+        assert_eq!(page.source_files, ["main.tex"]);
+    }
+    assert_eq!(
+        session.font_data(font.id).unwrap().as_ref(),
+        include_bytes!("assets/cmr10.pfb")
+    );
+    assert!(session.font_data(FontId::new(1)).is_err());
+    assert!(session.rasterize(&[0], 1.0).is_err());
+
+    // Each text line is a box that knows its source line, in the page's own coordinates.
+    let page = &first.drawings[1];
+    let DrawOp::Glyphs(run) = &page.ops[0] else {
+        panic!("page 2 does not start with text");
+    };
+    let (x, baseline) = (run.glyphs[0].x, run.glyphs[0].y);
+    let line_box = page
+        .sources
+        .iter()
+        .find(|found| {
+            let rect = found.rect;
+            found.kind == SourceBoxKind::HBox
+                && rect.top <= baseline
+                && baseline <= rect.bottom + 0.01
+                && rect.left <= x
+        })
+        .expect("no line box around the text");
+    assert_eq!(line_box.line, 2);
+    assert!(
+        page.sources
+            .iter()
+            .all(|found| found.rect.left < page.width_bp && found.rect.top < page.height_bp)
+    );
+
+    // Changing one page's text sends that page only.
+    let edited = compile_text(
+        &mut session,
+        2,
+        "Alpha\\vfill\\eject\nBets\\vfill\\eject\nGamma\\bye\n",
+    );
+    assert_eq!(edited.changed, [1]);
+    assert_eq!(edited.drawings.len(), 1);
+    assert_eq!(first_codes(&edited.drawings[0]), letters("Bets"));
+    assert_eq!(edited.fonts, first.fonts);
+
+    // Moving every line down changes no page's looks but every page's source lines.
+    let shifted = compile_text(
+        &mut session,
+        3,
+        "\n\nAlpha\\vfill\\eject\nBets\\vfill\\eject\nGamma\\bye\n",
+    );
+    assert_eq!(shifted.changed, [0, 1, 2]);
+    assert_eq!(shifted.drawings.len(), 3);
+    assert_eq!(box_lines(&shifted.drawings[0]), [3]);
+    assert_eq!(box_lines(&shifted.drawings[1]), [4]);
+    assert_eq!(box_lines(&shifted.drawings[2]), [5]);
+    assert_eq!(shifted.drawings[1].ops, edited.drawings[0].ops);
+
+    // Nothing moved, so nothing is sent.
+    let same = compile_text(
+        &mut session,
+        4,
+        "\n\nAlpha\\vfill\\eject\nBets\\vfill\\eject\nGamma\\bye%\n",
+    );
+    assert!(same.changed.is_empty() && same.drawings.is_empty());
+    session.finish().unwrap();
 }

@@ -15,14 +15,6 @@ use std::{ffi::OsString, io::IsTerminal, process::ExitCode};
 use tracing::level_filters::LevelFilter;
 
 use self::commands::bundle::BundleCommand;
-#[cfg(all(
-    feature = "preview-mupdf",
-    any(
-        target_os = "linux",
-        target_os = "macos",
-        all(target_os = "windows", target_env = "msvc")
-    )
-))]
 use self::commands::preview::PreviewCommand;
 
 mod commands;
@@ -55,14 +47,6 @@ enum Commands {
     Bundle(BundleCommand),
 
     /// Serve a live-preview session over stdio
-    #[cfg(all(
-        feature = "preview-mupdf",
-        any(
-            target_os = "linux",
-            target_os = "macos",
-            all(target_os = "windows", target_env = "msvc")
-        )
-    ))]
     #[command(name = "preview")]
     Preview(PreviewCommand),
 }
@@ -141,14 +125,6 @@ fn main() -> ExitCode {
     match &cli.command {
         Commands::Compile(o) => o.customize(&mut customizations),
         Commands::Bundle(o) => o.customize(&mut customizations),
-        #[cfg(all(
-            feature = "preview-mupdf",
-            any(
-                target_os = "linux",
-                target_os = "macos",
-                all(target_os = "windows", target_env = "msvc")
-            )
-        ))]
         Commands::Preview(o) => o.customize(&mut customizations),
     }
 
@@ -170,14 +146,6 @@ fn main() -> ExitCode {
     let result = match cli.command {
         Commands::Compile(o) => o.execute(config, &mut *status),
         Commands::Bundle(o) => o.execute(config, &mut *status),
-        #[cfg(all(
-            feature = "preview-mupdf",
-            any(
-                target_os = "linux",
-                target_os = "macos",
-                all(target_os = "windows", target_env = "msvc")
-            )
-        ))]
         Commands::Preview(o) => o.execute(config, &mut *status),
     };
 

@@ -1,5 +1,8 @@
 //! `preview`: a live-preview session over length-prefixed MessagePack frames
 //! on stdin and stdout.
+//!
+//! A build with `preview-mupdf` serves SVG, pixels and drawing instructions.
+//! One without serves drawing instructions only.
 
 use std::{
     io::{BufReader, BufWriter},
@@ -24,8 +27,10 @@ use qassatex::{
 };
 use qassatex_bundles::Bundle;
 use qassatex_errors::anyhow::{anyhow, bail};
-use qassatex_preview_protocol::{ProtocolLimits, session::SESSION_PROTOCOL_VERSION};
-use qassatex_preview_render::MupdfBackend;
+use qassatex_preview_protocol::{
+    ProtocolLimits,
+    session::{OLDEST_SESSION_PROTOCOL_VERSION, SESSION_PROTOCOL_VERSION},
+};
 
 use crate::{CommandCustomizations, QassatexCommand};
 
@@ -61,9 +66,10 @@ impl QassatexCommand for PreviewCommand {
     }
 
     fn execute(self, config: PersistentConfig, _status: &mut dyn StatusBackend) -> Result<i32> {
-        if self.protocol != SESSION_PROTOCOL_VERSION {
+        if !(OLDEST_SESSION_PROTOCOL_VERSION..=SESSION_PROTOCOL_VERSION).contains(&self.protocol) {
             return Err(ErrorKind::Msg(format!(
-                "the client speaks preview protocol {}, this build speaks {SESSION_PROTOCOL_VERSION}",
+                "the client speaks preview protocol {}, this build speaks \
+                 {OLDEST_SESSION_PROTOCOL_VERSION} to {SESSION_PROTOCOL_VERSION}",
                 self.protocol
             ))
             .into());
@@ -102,13 +108,81 @@ enum Support {
     Bundle(Box<dyn Bundle>),
 }
 
-type NativeSession = PreviewSession<BundleResourceProvider, MupdfBackend, DiskSources>;
+#[cfg(all(
+    feature = "preview-mupdf",
+    any(
+        target_os = "linux",
+        target_os = "macos",
+        all(target_os = "windows", target_env = "msvc")
+    )
+))]
+mod pages {
+    use qassatex_errors::anyhow::anyhow;
+    use qassatex_preview_protocol::session::PageOutput;
+    use qassatex_preview_render::MupdfBackend;
+
+    /// Draws SVG and pixels with MuPDF. Drawing instructions need no backend.
+    pub type Backend = MupdfBackend;
+
+    pub fn backend(_: PageOutput) -> qassatex_errors::Result<Backend> {
+        MupdfBackend::new().map_err(|error| anyhow!("{error}"))
+    }
+}
+
+#[cfg(not(all(
+    feature = "preview-mupdf",
+    any(
+        target_os = "linux",
+        target_os = "macos",
+        all(target_os = "windows", target_env = "msvc")
+    )
+)))]
+mod pages {
+    use std::fmt;
+
+    use qassatex_preview_protocol::session::PageOutput;
+    use qassatex_preview_render::NullBackend;
+
+    /// Draws nothing, since this build has no renderer for SVG or pixels.
+    pub type Backend = NullBackend;
+
+    /// A page output only a build with `preview-mupdf` can produce.
+    #[derive(Debug)]
+    pub struct OutputUnavailable(PageOutput);
+
+    impl fmt::Display for OutputUnavailable {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            let wanted = match self.0 {
+                PageOutput::Svg => "SVG",
+                PageOutput::Raster => "pixels",
+                PageOutput::Drawing => "drawing instructions",
+            };
+            write!(
+                f,
+                "this build of qassatex cannot send {wanted}: open the session with \
+                 output \"drawing\", or build with the preview-mupdf feature"
+            )
+        }
+    }
+
+    impl std::error::Error for OutputUnavailable {}
+
+    pub fn backend(output: PageOutput) -> Result<Backend, OutputUnavailable> {
+        match output {
+            PageOutput::Drawing => Ok(NullBackend),
+            other => Err(OutputUnavailable(other)),
+        }
+    }
+}
+
+type NativeSession = PreviewSession<BundleResourceProvider, pages::Backend, DiskSources>;
 
 fn open(
     config: &PersistentConfig,
     tuning: &Tuning,
     request: OpenRequest,
 ) -> qassatex_errors::Result<NativeSession> {
+    let backend = pages::backend(request.output)?;
     let format_name = if request.format.ends_with(".fmt") {
         request.format
     } else {
@@ -188,13 +262,12 @@ fn open(
         .checked_add(tuning.ladder_bytes / 2)
         .ok_or_else(|| anyhow!("preview hard ladder budget overflows usize"))?;
 
-    let backend = MupdfBackend::new().map_err(|error| anyhow!("{error}"))?;
     Ok(PreviewSession::new(
         SessionConfig {
             engine,
             root: root.clone(),
             primary: request.primary,
-            raster: request.raster,
+            output: request.output,
             patches: request.patches,
             limits: ProtocolLimits::default(),
         },

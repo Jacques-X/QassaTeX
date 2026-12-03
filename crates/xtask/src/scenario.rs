@@ -7,7 +7,7 @@ use std::{
 };
 
 use anyhow::{Result, bail};
-use qassatex_preview_protocol::session::{Response, SessionRequest};
+use qassatex_preview_protocol::session::{PageOutput, Response, SessionRequest};
 
 use crate::{
     project::Project,
@@ -43,7 +43,7 @@ pub struct Timings {
 /// Replay the session on `project` in a fresh host. An instrumented host writes its profile into `profile`.
 pub fn run(host: &Host, mut project: Project, profile: Option<&Path>) -> Result<Timings> {
     let mut session = Session::start(host, profile)?;
-    session.open(host, &project, true)?;
+    session.open(host, &project, PageOutput::Raster)?;
     let mut timings = Timings::default();
 
     let started = Instant::now();

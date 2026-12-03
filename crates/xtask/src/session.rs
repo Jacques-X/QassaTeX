@@ -11,8 +11,8 @@ use anyhow::{Context, Result, bail};
 use qassatex_preview_protocol::{
     frame,
     session::{
-        CompileReport, HostRequest, InlineBytes, Request, Response, SESSION_PROTOCOL_VERSION,
-        SessionRequest,
+        CompileReport, HostRequest, InlineBytes, PageOutput, Request, Response,
+        SESSION_PROTOCOL_VERSION, SessionRequest,
     },
 };
 
@@ -88,15 +88,15 @@ impl Session {
         self.exchange(&Request::Session(request))
     }
 
-    /// Open the session on `project`, drawing pixels instead of SVG when `raster`.
-    pub fn open(&mut self, host: &Host, project: &Project, raster: bool) -> Result<()> {
+    /// Open the session on `project`, sending each changed page as `output`.
+    pub fn open(&mut self, host: &Host, project: &Project, output: PageOutput) -> Result<()> {
         let root = std::path::absolute(&project.root)?;
         let request = HostRequest::Open {
             format: host.format()?,
             primary: project.primary.clone(),
             root: Some(root.to_string_lossy().into_owned()),
-            raster,
-            output: None,
+            raster: false,
+            output: Some(output),
             build_date: Some(BUILD_DATE),
             patches: false,
         };
