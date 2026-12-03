@@ -69,8 +69,9 @@ for ("Depends on: QassaTeX Q3.1").
   - Done: `crates/wasm`, `packages/`, the wasm and vscode workflows, the `wasm-fetch` geturl backend and the xtask
     `deps` and `wasm` tasks are gone; `cargo xtask test`, `bench` and `differential` drive the native binary.
     The wasm code paths in the engine and bridge crates are left for now (dead, harmless).
-- [ ] **Q0.5 Publish the repository.** *Size: S. Jacques does this.* Create the public GitHub repository, add it as `origin`, push
-  `folja` and `master`, and make `folja` the default branch.
+- [ ] **Q0.5 Publish the repository.** *Size: S. Jacques does this.* One branch, `main` (renamed from `folja`, the
+  local copy of TeXyoN's `master` removed, 3 Dec). Publish it from VS Code as a new public GitHub repository, then
+  add `upstream` back with pushing switched off (see CLAUDE.md, Following upstream).
 
 ## Phase 1: TeX files without MacTeX
 

@@ -8,10 +8,10 @@ Planned work is in `PLAN.md`.
 
 ## Following upstream
 
-- `upstream` is TeXyoN. `master` tracks it unchanged and is never committed to. Work goes on `folja`. Keep changes small so upstream changes can still be brought in.
-- To update: `git fetch upstream`, `git checkout master && git merge --ff-only upstream/master`, `git checkout folja && git rebase master`, `git submodule update --init`.
-- Upstream still says TeXyoN, so a rebase conflicts wherever upstream changed a line with the old name. Take upstream's change, rename it (TeXyoN and TeXyon to QassaTeX, Texyon to Qassatex, TEXYON to QASSATEX, texyon to qassatex), then run `cargo fmt --all`, since renamed imports sort differently.
-- Upstream changes to the removed web build and VS Code extension (`crates/wasm`, `packages/`, the wasm and vscode workflows) are dropped when rebasing.
+- QassaTeX is its own repository with one branch, `main`, published as `origin`. `upstream` is TeXyoN (https://github.com/texyon-org/texyon), added with pushing switched off: `git remote add upstream https://github.com/texyon-org/texyon.git` and `git remote set-url --push upstream DISABLED`. Keep changes small so upstream changes can still be brought in.
+- To update: `git fetch upstream`, then `git merge upstream/master` into `main` (never rebase `main`, it is published), then `git submodule update --init`.
+- Upstream still says TeXyoN, so a merge conflicts wherever upstream changed a line with the old name. Take upstream's change, rename it (TeXyoN and TeXyon to QassaTeX, Texyon to Qassatex, TEXYON to QASSATEX, texyon to qassatex), then run `cargo fmt --all`, since renamed imports sort differently.
+- Upstream changes to the removed web build and VS Code extension (`crates/wasm`, `packages/`, the wasm and vscode workflows) are dropped when merging.
 - Links to TeXyoN's own sites (github.com/texyon-org, bundles.texyon.org, the upstream crates on docs.rs and crates.io) and the copyright lines keep the old name.
 
 `README.md` is the front door and should describe the project this way: what it does, current status, how to build and run it.
