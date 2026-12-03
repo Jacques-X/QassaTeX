@@ -15,7 +15,7 @@ use crate::tfm::Tfm;
 use crate::backend::{PositionedChar, PositionedGlyph};
 use crate::units::FIXED_ONE;
 
-use super::super::{DrawOperation, PagePlan};
+use super::super::{ClassicNames, DrawOperation, PagePlan};
 use super::annotation::{ascent, descent};
 use super::specials::parse_image_special;
 use super::{ClassicFont, NativeFont, Walker};
@@ -87,6 +87,7 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
         }
         if let Some(image) = trimmed.and_then(parse_image_special) {
             let transform = image.transform(self.state.pdf_graphics.current_transform(x, y));
+            let file: Arc<str> = Arc::from(image.path.as_str());
             let request = ResourceRequest {
                 kind: image.kind.resource_kind(),
                 name: image.path,
@@ -98,6 +99,7 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
             self.state.resources.insert(identity, resource);
             self.page_mut()?.operations.push(DrawOperation::Image {
                 identity,
+                file,
                 kind: image.kind,
                 transform,
                 page: image.page,
@@ -152,6 +154,7 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
         }
         let advance = pen.wrapping_sub(x);
         let scale = font.scale;
+        let names = font.names.clone();
         let identities = (
             font.tfm_identity,
             font.program_identity,
@@ -169,6 +172,7 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
                 tfm_identity,
                 program_identity,
                 encoding_identity,
+                names,
                 scale,
                 chars: positions,
                 color,
@@ -195,13 +199,17 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
         let encoding_name = mapped
             .and_then(|entry| entry.encoding.clone())
             .unwrap_or_else(|| resource_name.clone());
+        let (tfm_name, program_label) = (
+            Arc::<str>::from(resource_name.as_str()),
+            Arc::<str>::from(program_name.as_str()),
+        );
         let tfm_resource = self.provider.resolve(&ResourceRequest {
             kind: ResourceKind::Tfm,
             name: resource_name.clone(),
         })?;
         let program = self.provider.resolve(&ResourceRequest {
             kind: ResourceKind::FontProgram,
-            name: program_name,
+            name: program_name.clone(),
         })?;
         let mut encoding = self.provider.resolve(&ResourceRequest {
             kind: ResourceKind::Encoding,
@@ -244,6 +252,10 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
                 tfm_identity,
                 program_identity,
                 encoding_identity,
+                names: ClassicNames {
+                    tfm: tfm_name,
+                    program: program_label,
+                },
             },
         );
         Ok(())
@@ -256,7 +268,7 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
         x: &[i32],
         y: &[i32],
     ) -> Result<(), Self::Error> {
-        let Some(&font) = self.state.fonts.get(&font_num) else {
+        let Some(font) = self.state.fonts.get(&font_num).cloned() else {
             return self.unsupported("undefined-native-font");
         };
         let Some(identity) = font.resource else {
@@ -284,6 +296,7 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
             .operations
             .push(DrawOperation::NativeGlyphs {
                 identity,
+                file: font.file,
                 face_index: font.face_index,
                 size: font.size,
                 glyphs: positions,
@@ -341,6 +354,7 @@ impl<P: ResourceProvider> XdvEvents for Walker<'_, P> {
             font_num,
             NativeFont {
                 resource: identity,
+                file: Arc::from(name),
                 face_index,
                 size,
                 color,

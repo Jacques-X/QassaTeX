@@ -1712,6 +1712,7 @@ version = "0.0.0-dev.0"
 dependencies = [
  "cc",
  "qassatex_dep_support",
+ "qassatex_preview_protocol",
  "qassatex_xdv",
  "sha2",
  "vcpkg",

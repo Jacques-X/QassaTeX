@@ -48,6 +48,60 @@ impl XdvBuilder {
         self
     }
 
+    /// `right4`.
+    pub(crate) fn right(&mut self, sp: i32) -> &mut Self {
+        self.bytes.push(146);
+        self.bytes.extend(sp.to_be_bytes());
+        self
+    }
+
+    /// `down4`.
+    pub(crate) fn down(&mut self, sp: i32) -> &mut Self {
+        self.bytes.push(160);
+        self.bytes.extend(sp.to_be_bytes());
+        self
+    }
+
+    /// Define native font `number` from `file` at `size` scaled points, with no styling.
+    pub(crate) fn native_font(
+        &mut self,
+        number: i32,
+        size: i32,
+        file: &str,
+        face_index: u32,
+    ) -> &mut Self {
+        self.bytes.push(252);
+        self.bytes.extend(number.to_be_bytes());
+        self.bytes.extend(size.to_be_bytes());
+        self.bytes.extend(0u16.to_be_bytes());
+        self.bytes.push(u8::try_from(file.len()).unwrap());
+        self.bytes.extend(file.as_bytes());
+        self.bytes.extend(face_index.to_be_bytes());
+        self
+    }
+
+    /// Select the font with a number below 64.
+    pub(crate) fn select_font(&mut self, number: u8) -> &mut Self {
+        self.bytes.push(171 + number);
+        self
+    }
+
+    /// A run of glyphs given as `(x, y, glyph)` from the pen, advancing it by `width`.
+    pub(crate) fn glyphs(&mut self, width: i32, glyphs: &[(i32, i32, u16)]) -> &mut Self {
+        self.bytes.push(253);
+        self.bytes.extend(width.to_be_bytes());
+        self.bytes
+            .extend(u16::try_from(glyphs.len()).unwrap().to_be_bytes());
+        for (x, y, _) in glyphs {
+            self.bytes.extend(x.to_be_bytes());
+            self.bytes.extend(y.to_be_bytes());
+        }
+        for (_, _, glyph) in glyphs {
+            self.bytes.extend(glyph.to_be_bytes());
+        }
+        self
+    }
+
     /// `set_rule`, which also advances the cursor by `width`.
     pub(crate) fn set_rule(&mut self, height: i32, width: i32) -> &mut Self {
         self.bytes.push(132);

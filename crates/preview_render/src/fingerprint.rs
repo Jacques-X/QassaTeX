@@ -5,6 +5,7 @@ use sha2::{Digest, Sha256};
 use crate::render::{DrawOperation, PagePlan};
 use crate::{Color, LinkAction, Matrix, Path, PathCommand};
 
+/// File names are left out: the digest is how a page looks, and the bytes' identities decide that.
 pub(crate) fn page_digest(page: &PagePlan) -> [u8; 32] {
     let mut digest = Sha256::new();
     digest.update(b"tectonic-page-visual\0v5");
@@ -35,6 +36,7 @@ pub(crate) fn page_digest(page: &PagePlan) -> [u8; 32] {
                 slant,
                 embolden,
                 vertical,
+                ..
             } => {
                 digest.update([1]);
                 digest.update(identity.0);
@@ -58,6 +60,7 @@ pub(crate) fn page_digest(page: &PagePlan) -> [u8; 32] {
                 page,
                 width,
                 height,
+                ..
             } => {
                 digest.update([2]);
                 digest.update(identity.0);
@@ -74,6 +77,7 @@ pub(crate) fn page_digest(page: &PagePlan) -> [u8; 32] {
                 scale,
                 chars,
                 color,
+                ..
             } => {
                 digest.update([3]);
                 digest.update(tfm_identity.0);

@@ -15,6 +15,7 @@ backend-mupdf = []
 
 [dependencies]
 sha2 = "^0.10"
+qassatex_preview_protocol = { path = "../preview_protocol", version = "0.0.0-dev.0" }
 qassatex_xdv = { path = "../xdv", version = "0.0.0-dev.0" }
 
 [build-dependencies]

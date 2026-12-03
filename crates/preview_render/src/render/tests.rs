@@ -959,6 +959,7 @@ fn each_face_of_a_font_collection_gets_its_own_handle() {
     let collection = Resource::from_bytes(b"font-collection".to_vec());
     let glyphs = |face_index| DrawOperation::NativeGlyphs {
         identity: collection.identity,
+        file: Arc::from("collection.ttc"),
         face_index,
         size: 10 << 16,
         glyphs: Vec::new(),

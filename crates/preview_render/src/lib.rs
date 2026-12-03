@@ -5,12 +5,15 @@
 
 mod backend;
 mod color;
+mod drawing;
 mod encoding;
 mod error;
 #[cfg(test)]
 mod fidelity;
 mod fingerprint;
+mod fontinfo;
 mod fontmap;
+mod imagesize;
 mod links;
 mod pagesize;
 mod pdfcode;
@@ -36,6 +39,7 @@ pub use backend::{
     PositionedGlyph, StrokeStyle,
 };
 pub use color::Color;
+pub use drawing::DrawingFonts;
 pub use error::RenderError;
 #[cfg(test)]
 pub use fidelity::{RasterDiff, compare_rasters};

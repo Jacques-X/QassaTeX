@@ -1,6 +1,6 @@
 //! Type1 built-in encoding extraction for fonts without an external `.enc`.
 
-use crate::Resource;
+use crate::{RenderError, Resource};
 
 pub(crate) fn type1_builtin(bytes: &[u8]) -> Option<Resource> {
     let cleartext = if bytes.len() >= 6 && bytes[..2] == [0x80, 0x01] {
@@ -39,6 +39,36 @@ pub(crate) fn type1_builtin(bytes: &[u8]) -> Option<Resource> {
     found.then(|| Resource::from_bytes(format!("[ /{} ]", names.join(" /")).into_bytes()))
 }
 
+pub(crate) fn parse_encoding(bytes: &[u8]) -> Result<Vec<String>, RenderError> {
+    let text = std::str::from_utf8(bytes)
+        .map_err(|_| RenderError::Backend("font encoding is not UTF-8/ASCII".into()))?;
+    // Comments may hold names, as in cm-super-t1.enc's "/germandbls % or /germandbls.alt".
+    let text = text
+        .lines()
+        .map(|line| line.split('%').next().unwrap_or(""))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let start = text
+        .find('[')
+        .ok_or_else(|| RenderError::Backend("font encoding has no vector".into()))?;
+    let end = text[start + 1..]
+        .find(']')
+        .map(|offset| start + 1 + offset)
+        .ok_or_else(|| RenderError::Backend("font encoding vector is unterminated".into()))?;
+    let mut names: Vec<String> = text[start + 1..end]
+        .split_whitespace()
+        .filter_map(|token| token.strip_prefix('/'))
+        .map(str::to_owned)
+        .collect();
+    if names.is_empty() || names.len() > 256 {
+        return Err(RenderError::Backend(
+            "font encoding vector has invalid length".into(),
+        ));
+    }
+    names.resize(256, ".notdef".into());
+    Ok(names)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -63,5 +93,22 @@ mod tests {
         let text = std::str::from_utf8(&resource.bytes).unwrap();
         assert_eq!(text.split_whitespace().nth(4), Some("/asteriskmath"));
         assert_eq!(text.split_whitespace().nth(16), Some("/bullet"));
+    }
+
+    #[test]
+    fn encoding_comments_hide_names_and_brackets() {
+        let names = parse_encoding(
+            b"% header with a stray ] bracket\n\
+              /T1Encoding [\n\
+              % 0x00\n\
+              /grave\n\
+              /germandbls % or /germandbls.alt\n\
+              ] def\n",
+        )
+        .unwrap();
+        assert_eq!(names[0], "grave");
+        assert_eq!(names[1], "germandbls");
+        assert_eq!(names[2], ".notdef");
+        assert_eq!(names.len(), 256);
     }
 }

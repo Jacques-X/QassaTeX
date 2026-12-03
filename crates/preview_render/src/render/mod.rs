@@ -12,14 +12,17 @@ use std::sync::Arc;
 
 use qassatex_xdv::{FileType, XdvParser};
 
+use qassatex_preview_protocol::drawing::PageDrawing;
+
 use crate::backend::{Backend, FontId, FontStyle};
+use crate::drawing::{DrawingFonts, draw_page};
 use crate::fingerprint::page_digest;
 use crate::pagesize::preamble_magnification;
 use crate::resource::{Resource, ResourceIdentity, ResourceProvider};
 use crate::units::{SP_TO_BP, fixed_16_16, sp_to_bp};
 use crate::{Destination, Link, RenderError};
 
-pub(crate) use plan::{DrawOperation, ImageKind, PagePlan};
+pub(crate) use plan::{ClassicNames, DrawOperation, ImageKind, PagePlan};
 use walker::{FontArtifacts, WalkResume, Walker};
 
 /// Counts supported and unsupported constructs encountered during analysis.
@@ -119,6 +122,31 @@ impl Analysis {
     /// Coverage facts for the entire operation.
     pub fn ledger(&self) -> &CoverageLedger {
         &self.ledger
+    }
+
+    /// Drawing instructions for exactly the selected pages, without source information.
+    pub fn drawings(
+        &self,
+        fonts: &mut DrawingFonts,
+        page_indices: &[usize],
+    ) -> Result<Vec<PageDrawing>, RenderError> {
+        let mut seen = BTreeSet::new();
+        let mut drawings = Vec::with_capacity(page_indices.len());
+        for &page_index in page_indices {
+            let page = self.plans.get(page_index).ok_or_else(|| {
+                RenderError::InvalidSelection(format!(
+                    "page {page_index} exceeds page count {}",
+                    self.plans.len()
+                ))
+            })?;
+            if !seen.insert(page_index) {
+                return Err(RenderError::InvalidSelection(format!(
+                    "page {page_index} was requested twice"
+                )));
+            }
+            drawings.push(draw_page(&self.resources, fonts, page_index, page)?);
+        }
+        Ok(drawings)
     }
 }
 
@@ -384,6 +412,30 @@ impl<P: ResourceProvider> HotRenderer<P> {
         Ok(rendered)
     }
 
+    /// Drawing instructions for pages of the last walk, its stale tail included, without source information.
+    ///
+    /// For a host that draws pages itself, asking for the ones that changed.
+    pub fn drawings_retained(
+        &self,
+        fonts: &mut DrawingFonts,
+        page_indices: &[usize],
+    ) -> Result<Vec<PageDrawing>, RenderError> {
+        let cache = self
+            .cache
+            .as_ref()
+            .ok_or_else(|| RenderError::InvalidSelection("nothing has been analyzed".into()))?;
+        let resources = Retained(cache);
+        page_indices
+            .iter()
+            .map(|&page_index| {
+                let page = cache.plan(page_index).ok_or_else(|| {
+                    RenderError::InvalidSelection(format!("page {page_index} is not retained"))
+                })?;
+                draw_page(&resources, fonts, page_index, page)
+            })
+            .collect()
+    }
+
     /// Visual and coverage facts from the last transactionally completed render.
     pub fn last_completed(&self) -> Option<(&[PageVisual], &CoverageLedger)> {
         self.last_completed
@@ -409,7 +461,7 @@ struct FontHandles {
     classic: BTreeMap<(ResourceIdentity, ResourceIdentity), FontId>,
 }
 
-trait Resources {
+pub(crate) trait Resources {
     fn get(&self, identity: &ResourceIdentity) -> Option<&Resource>;
 }
 
@@ -464,6 +516,7 @@ fn draw<B: Backend>(
             slant,
             embolden,
             vertical,
+            ..
         } => {
             let font = match fonts.native.entry((*identity, *face_index)) {
                 Entry::Occupied(entry) => *entry.get(),
@@ -487,6 +540,7 @@ fn draw<B: Backend>(
             page,
             width,
             height,
+            ..
         } => {
             let resource = resource(resources, identity, "image bytes")?;
             match kind {

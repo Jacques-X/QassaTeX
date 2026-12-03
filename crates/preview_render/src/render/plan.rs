@@ -1,5 +1,7 @@
 //! Frozen per-page drawing plans produced by analysis.
 
+use std::sync::Arc;
+
 use crate::backend::{Matrix, Path, PositionedChar, PositionedGlyph, StrokeStyle};
 use crate::color::Color;
 use crate::links::{Destination, Link};
@@ -28,6 +30,8 @@ pub(crate) enum DrawOperation {
     },
     NativeGlyphs {
         identity: ResourceIdentity,
+        /// The font file as the XDV named it.
+        file: Arc<str>,
         face_index: u32,
         size: i32,
         glyphs: Vec<PositionedGlyph>,
@@ -39,6 +43,8 @@ pub(crate) enum DrawOperation {
     },
     Image {
         identity: ResourceIdentity,
+        /// The image file as the document named it.
+        file: Arc<str>,
         kind: ImageKind,
         transform: Matrix,
         page: u32,
@@ -49,6 +55,8 @@ pub(crate) enum DrawOperation {
         tfm_identity: ResourceIdentity,
         program_identity: ResourceIdentity,
         encoding_identity: ResourceIdentity,
+        /// The names the font was requested by.
+        names: ClassicNames,
         scale: u32,
         chars: Vec<PositionedChar>,
         color: Color,
@@ -71,6 +79,13 @@ pub(crate) enum DrawOperation {
         transform: Matrix,
     },
     PopClip,
+}
+
+/// What a classic font's metrics and program were called, for hosts that draw with them.
+#[derive(Clone)]
+pub(crate) struct ClassicNames {
+    pub(crate) tfm: Arc<str>,
+    pub(crate) program: Arc<str>,
 }
 
 #[derive(Clone, Copy)]

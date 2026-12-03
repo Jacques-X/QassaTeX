@@ -19,7 +19,7 @@ use crate::resource::{
 };
 use crate::tfm::Tfm;
 
-use super::{CoverageLedger, DrawOperation, PagePlan};
+use super::{ClassicNames, CoverageLedger, DrawOperation, PagePlan};
 use annotation::OpenLink;
 
 /// Parsed font data memoized across analyses by the identity of its source bytes.
@@ -59,9 +59,10 @@ pub(super) struct WalkResume {
     state: WalkState,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct NativeFont {
     resource: Option<ResourceIdentity>,
+    file: Arc<str>,
     face_index: u32,
     size: i32,
     color: Option<Color>,
@@ -78,6 +79,7 @@ struct ClassicFont {
     tfm_identity: Option<ResourceIdentity>,
     program_identity: Option<ResourceIdentity>,
     encoding_identity: Option<ResourceIdentity>,
+    names: ClassicNames,
 }
 
 pub(super) struct Walker<'a, P> {
