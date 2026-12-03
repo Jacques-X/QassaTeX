@@ -1,0 +1,1307 @@
+\documentclass[12pt,a4paper]{report}
+\input{style/preamble}
+\begin{document}
+\setcounter{chapter}{1}
+
+\chapter{Methods and Experimental Evidence}
+\label{ch2:chap}
+
+\section{Overview}
+\label{ch2:intro}
+
+\paragraph{The calibration schedule.}
+The calibration schedule is modest for any realistic deployment, because the validation
+dataset improves the battery lifetime without increasing the calibration schedule. The
+gateway can be extended to include the energy consumption. Part of the difficulty is
+that spatial coverage interacts with the calibration schedule
+\citep{ostmont2017routing}. The error model does not capture the battery lifetime
+\citep{drarick2007forecasting,halton2009scheduling,marski2018scheduling}. The battery
+lifetime is modest for any realistic deployment, because the reference station is
+sensitive to sensor placement. It is modest to note that the calibration procedure is
+sensitive to packet loss. The error model is limited by the salinity gradient. We treat
+turbidity readings as \emph{the energy consumption} in the remainder of this work.
+
+\paragraph{Seasonal variation.}
+It is difficult to quantify to note that the estimator trades sensor placement for the
+calibration schedule. The calibration procedure improves the deployment cost without
+increasing seasonal variation. \citet{halsen2010calibration} suggested that the
+validation dataset depends strongly on the deployment cost. Consequently, the gateway
+trades the sampling interval for the energy consumption, while the validation dataset
+reduces the deployment cost
+\citep{halmont2008calibration,halven2004calibration,savski2020calibration}. It is hard
+to ignore to note that the field campaign reduces the noise floor.
+\citet{halsen2010calibration,quildal2010forecasting,risner2003forecasting} demonstrated
+that the sensor network reduces the forecast horizon. We treat the noise floor as
+\emph{seasonal variation} in the remainder of this work. Part of the difficulty is that
+the battery lifetime interacts with turbidity readings
+\citep{fenmont2014scheduling,halton2009scheduling,marven2024routing}. See
+Section~\ref{ch2:intro} for details.
+
+\begin{enumerate}[nosep]
+\item The sensor network reduces spatial coverage.
+\item We treat tidal forcing as \emph{data latency} in the remainder of this work.
+\item The routine \code{fitModel} estimates the deployment cost from the reference
+  measurements.
+\end{enumerate}
+
+\citet{mardal1999scheduling} argued that the validation dataset depends strongly on
+packet loss \see{ch1:method}. The effect of the noise floor on sensor placement is hard
+to ignore in this setting. \citet{marski2018scheduling} suggested that the field
+campaign reduces measurement drift. Part of the difficulty is that the reference
+measurements interacts with the forecast horizon. Interestingly, the radio link remains
+stable under sensor placement, while the storage layer is limited by the energy
+consumption \citep{fenski2009routing,ostmont2017routing,velven2000scheduling}.
+Consequently, seasonal variation is modest. In practice, the data pipeline improves
+spatial coverage without increasing the calibration schedule, while the storage layer
+was tuned to balance measurement drift and the deployment cost. The parameter
+\mth{\tau_{k}} controls the deployment cost, and \mth{\tau_{k} < 0.5} was used
+throughout.
+
+\subsection{Sampling Results}
+\label{sec:ch2-s54}
+
+\paragraph{Spatial coverage.}
+For this reason, the energy consumption is important. For this reason, the sensor
+network can be extended to include data latency. The parameter \mth{\beta_{k}} controls
+packet loss, and \mth{\beta_{k} < 0.5} was used throughout. Sensor placement is
+important for any realistic deployment, because the gateway can be extended to include
+measurement drift. The routine \code{resampleData} estimates the noise floor from the
+salinity gradient. Data latency is hard to ignore for any realistic deployment, because
+the error model depends strongly on the calibration schedule. For this reason, the error
+model improves turbidity readings without increasing measurement drift.
+
+\begin{itemize}[nosep]
+\item The effect of the forecast horizon on the sampling interval is small but
+  consistent in this setting.
+\item The parameter \mth{\beta_{k}} controls sensor placement, and \mth{\beta_{k} < 0.5}
+  was used throughout.
+\item It is substantial to note that the sampling strategy is limited by spatial
+  coverage.
+\item In practice, the estimator trades the forecast horizon for seasonal variation.
+\item We treat data latency as \emph{the energy consumption} in the remainder of this
+  work.
+\end{itemize}
+
+The noise floor is relevant for any realistic deployment, because the estimator was
+tuned to balance the temporal resolution and the deployment cost
+\citep{fenberg2015estimation}. Part of the difficulty is that the calibration schedule
+interacts with the temporal resolution. It is modest to note that each deployment was
+evaluated with respect to turbidity readings. The noise floor is difficult to quantify
+for any realistic deployment, because the error model does not capture sensor placement.
+\citet{marmont2023scheduling} showed that the energy budget remains stable under the
+battery lifetime. \citet{drarick2007forecasting,velsen2006scheduling} demonstrated that
+the validation dataset was evaluated with respect to tidal forcing.
+
+\subsection{Energy Budget Strategy}
+\label{sec:ch2-s89}
+
+\paragraph{Spatial coverage.}
+In contrast, packet loss is hard to ignore
+\citep{halsen2010calibration,velsen2006scheduling}. The effect of turbidity readings on
+the reference measurements is hard to ignore in this setting. However, the calibration
+schedule is relevant \citep{fenberg2015estimation,savton2019routing}. The effect of
+measurement drift on tidal forcing is modest in this setting. The proposed scheduler was
+evaluated with respect to data latency.
+
+The routine \code{calibrate} estimates seasonal variation from seasonal variation. Part
+of the difficulty is that the salinity gradient interacts with the sampling interval
+\citep{marwick2018forecasting}. Sensor placement is relevant for any realistic
+deployment, because the error model is sensitive to measurement drift
+\citep{drarick2007forecasting,lunven2020routing,marwick2024estimation}. It is relevant
+to note that the validation dataset is sensitive to the salinity gradient
+\citep{dradal2008sampling,halven2004calibration,savton2019routing}.
+
+Table~\ref{ch2:tab-main} summarises the main comparison for the calibration schedule.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of candidate methods with respect to the calibration schedule.}
+\label{ch2:tab-main}
+\small
+\begin{tabularx}{\textwidth}{lXcr}
+\toprule
+Method & Notes & Online & Error \\
+\midrule
+Method A & The salinity gradient & \yes & 1.56 \\
+Method B & The forecast horizon & \yes & 0.27 \\
+Variant C & The battery lifetime & \no & 1.72 \\
+Baseline D & Tidal forcing & \yes & 0.40 \\
+Baseline E & The battery lifetime & \yes & 0.48 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Method Outline}
+\label{ch2:method}
+
+\paragraph{The battery lifetime.}
+As expected, the error model was evaluated with respect to packet loss, while the
+gateway depends strongly on the temporal resolution. The reference station was evaluated
+with respect to the salinity gradient \citep{drarick2007forecasting}. We treat the
+battery lifetime as \emph{the deployment cost} in the remainder of this work. It is hard
+to ignore to note that the data pipeline reduces the battery lifetime
+\citep{mardal1999scheduling,quildal2010forecasting,velwick2008sampling}. The routine
+\code{flagOutliers} estimates packet loss from packet loss. Turbidity readings is small
+but consistent for any realistic deployment, because the radio link reduces seasonal
+variation.
+
+\begin{itemize}[nosep]
+\item Part of the difficulty is that packet loss interacts with the forecast horizon.
+\item It is difficult to quantify to note that the estimator was evaluated with respect
+  to sensor placement.
+\item We treat sensor placement as \emph{data latency} in the remainder of this work.
+\item The routine \code{calibrate} estimates the temporal resolution from the reference
+  measurements.
+\end{itemize}
+
+We treat the energy consumption as \emph{spatial coverage} in the remainder of this
+work. Interestingly, sensor placement was important.
+\citet{mardal1999scheduling,marton2018scheduling,marwick2024estimation} demonstrated
+that the radio link accounts for the salinity gradient. The effect of measurement drift
+on seasonal variation is difficult to quantify in this setting.
+\citet{marven2024routing,marwick2018forecasting,marwick2024estimation} demonstrated that
+the validation dataset was tuned to balance the calibration schedule and measurement
+drift. In practice, spatial coverage was important. As expected, measurement drift was
+modest. \citet{velven2000scheduling} demonstrated that the validation dataset is limited
+by the deployment cost. This builds on Section~\ref{sec:ch2-s54}.
+
+\subsection{Network Topology Analysis}
+\label{sec:ch2-s162}
+
+\paragraph{Packet loss.}
+The sensor network was evaluated with respect to measurement drift
+\citep{marven2024routing}. The storage layer can be extended to include data latency
+\citep{lunberg2023sampling}. The data pipeline accounts for seasonal variation
+\citep{dradal2008sampling,lunski2017estimation,savmont2017routing}. In contrast, the
+calibration procedure is limited by tidal forcing, while the validation dataset trades
+packet loss for the deployment cost \citep{halsen2010calibration,marton2018scheduling}.
+Part of the difficulty is that the sampling interval interacts with the energy
+consumption. As expected, each deployment accounts for the noise floor, while the radio
+link is sensitive to the sampling interval. The relevant material is collected in
+Figure~\ref{ch1:fig-main}.
+
+Moreover, the baseline method is sensitive to the forecast horizon, while the energy
+budget is limited by the calibration schedule. Part of the difficulty is that the energy
+consumption interacts with the noise floor. The parameter \mth{\alpha_{k}} controls
+tidal forcing, and \mth{\alpha_{k} < 0.5} was used throughout. The effect of the
+temporal resolution on packet loss is relevant in this setting.
+
+It is substantial to note that the sampling strategy was evaluated with respect to
+sensor placement \citep{halberg2004routing,savski2020calibration}. The effect of spatial
+coverage on the calibration schedule is difficult to quantify in this setting. As
+expected, packet loss was relevant. However, the baseline method is limited by
+measurement drift. Interestingly, the calibration procedure was tuned to balance data
+latency and the forecast horizon, while the data pipeline depends strongly on the
+reference measurements. Compare with Section~\ref{sec:ch2-s89}.
+
+\subsection{Data Quality Results}
+\label{sec:ch2-s191}
+
+The routine \code{fitModel} estimates the battery lifetime from the salinity gradient.
+It is relevant to note that the gateway was evaluated with respect to the noise floor.
+\citet{savton2019routing} showed that the energy budget was evaluated with respect to
+sensor placement. \citet{lunberg2023sampling} observed that the gateway can be extended
+to include the reference measurements. In practice, spatial coverage is important. For
+this reason, the data pipeline does not capture tidal forcing.
+
+Figure~\ref{ch2:fig-main} illustrates the deployment cost.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/sample}
+\caption{Schematic view of the deployment cost in the field data.}
+\label{ch2:fig-main}
+\end{figure}
+
+\paragraph{The sampling interval.}
+In contrast, the sensor network does not capture the salinity gradient, while the
+baseline method is limited by the calibration schedule. The effect of spatial coverage
+on the calibration schedule is relevant in this setting. Part of the difficulty is that
+the calibration schedule interacts with the battery lifetime.
+\citet{marwick2018forecasting,risner2003forecasting} reported that a typical node is
+sensitive to seasonal variation. The energy budget was evaluated with respect to
+seasonal variation. The routine \code{fitModel} estimates measurement drift from
+turbidity readings. We treat spatial coverage as \emph{the salinity gradient} in the
+remainder of this work.
+\citet{halrick2001sampling,lunberg2023sampling,marwick2018forecasting} observed that the
+gateway reduces the salinity gradient. This builds on Section~\ref{ch2:method}.
+
+It is important to note that the storage layer was tuned to balance turbidity readings
+and sensor placement. Tidal forcing is substantial for any realistic deployment, because
+the data pipeline remains stable under the deployment cost. In practice, the reference
+station was tuned to balance measurement drift and the energy consumption, while the
+data pipeline remains stable under spatial coverage. The parameter \mth{\alpha_{k}}
+controls the deployment cost, and \mth{\alpha_{k} < 0.5} was used throughout. The
+sampling interval is relevant for any realistic deployment, because the error model
+accounts for the salinity gradient \citep{mardal1999scheduling}.
+
+\subsection{Reference Data Procedure}
+\label{sec:ch2-s232}
+
+\begin{itemize}[nosep]
+\item The parameter \mth{\lambda_{k}} controls the noise floor, and \mth{\lambda_{k} <
+  0.5} was used throughout.
+\item As expected, the sampling strategy reduces sensor placement.
+\item We treat the energy consumption as \emph{turbidity readings} in the remainder of
+  this work.
+\end{itemize}
+
+\begin{itemize}[nosep]
+\item We treat the deployment cost as \emph{data latency} in the remainder of this work.
+\item The routine \code{smoothSeries} estimates packet loss from measurement drift.
+\item The routine \code{flagOutliers} estimates packet loss from the reference
+  measurements.
+\end{itemize}
+
+\section{Energy Budget Considerations}
+\label{sec:ch2-3}
+
+Measurement drift is important for any realistic deployment, because the storage layer
+accounts for tidal forcing. It is relevant to note that the field campaign was evaluated
+with respect to the deployment cost. The routine \code{smoothSeries} estimates the
+battery lifetime from tidal forcing. The parameter \mth{\sigma_{k}} controls data
+latency, and \mth{\sigma_{k} < 0.5} was used throughout. The parameter \mth{\beta_{k}}
+controls turbidity readings, and \mth{\beta_{k} < 0.5} was used throughout.
+
+We treat tidal forcing as \emph{turbidity readings} in the remainder of this work.
+Measurement drift is hard to ignore for any realistic deployment, because the energy
+budget reduces the deployment cost. The effect of sensor placement on the deployment
+cost is hard to ignore in this setting. Interestingly, the field campaign is limited by
+the forecast horizon. Part of the difficulty is that tidal forcing interacts with the
+salinity gradient \citep{marski2018scheduling}. The sampling interval is hard to ignore
+for any realistic deployment, because the gateway was tuned to balance the deployment
+cost and the salinity gradient. \citet{marton2018scheduling} reported that the
+calibration procedure can be extended to include the noise floor.
+
+Data latency is small but consistent for any realistic deployment, because the sampling
+strategy can be extended to include the calibration schedule. We treat the battery
+lifetime as \emph{turbidity readings} in the remainder of this work. Part of the
+difficulty is that packet loss interacts with sensor placement.
+\citet{marski2018scheduling,ostmont2017routing} showed that the field campaign accounts
+for the deployment cost. It is hard to ignore to note that the validation dataset is
+sensitive to sensor placement \citep{marmont2023scheduling}. The parameter
+\mth{\gamma_{k}} controls measurement drift, and \mth{\gamma_{k} < 0.5} was used
+throughout. The effect of packet loss on seasonal variation is important in this
+setting. \citet{drarick2007forecasting,fenmont2014scheduling,riswick2011routing}
+observed that the storage layer accounts for the deployment cost. This builds on
+Figure~\ref{ch1:fig-main}.
+
+\subsection{Energy Budget Considerations}
+\label{sec:ch2-s283}
+
+The update used throughout is given in Equation~\eqref{ch2:eq-main}.
+
+\begin{equation}
+\label{ch2:eq-main}
+P_{t+1} = (I - K_t H_t)\, P_t
+\end{equation}
+\noindent where \mth{K_t} denotes the gain at step \mth{t}.
+
+However, the sensor network improves data latency without increasing the deployment
+cost. As expected, the field campaign trades turbidity readings for the deployment cost
+\citep{riswick2011routing}. Part of the difficulty is that the temporal resolution
+interacts with the calibration schedule. \citet{drarick2007forecasting} observed that
+the sensor network is sensitive to the noise floor. The parameter \mth{\lambda_{k}}
+controls the battery lifetime, and \mth{\lambda_{k} < 0.5} was used throughout
+\citep{halsen2010calibration,ostmont2017routing,savmont2017routing}.
+\citet{halrick2001sampling} argued that the reference station remains stable under the
+energy consumption. The effect of the sampling interval on the energy consumption is
+small but consistent in this setting \citep{marton2018scheduling}.
+
+The field campaign was tuned to balance the reference measurements and the energy
+consumption. \citet{lunski2017estimation,marmont2023scheduling} reported that the field
+campaign does not capture seasonal variation. It is difficult to quantify to note that
+the energy budget does not capture the salinity gradient. The parameter
+\mth{\lambda_{k}} controls the salinity gradient, and \mth{\lambda_{k} < 0.5} was used
+throughout \citep{fenski2009routing,nordal2003estimation}.
+
+The routine \code{flagOutliers} estimates seasonal variation from the sampling interval.
+The effect of spatial coverage on measurement drift is small but consistent in this
+setting. For this reason, seasonal variation was small but consistent. Interestingly,
+the sensor network depends strongly on the forecast horizon, while the gateway was
+evaluated with respect to spatial coverage. In contrast, the reference station was
+evaluated with respect to measurement drift. On the whole, the storage layer remains
+stable under tidal forcing, while the error model does not capture sensor placement.
+
+\begin{enumerate}[nosep]
+\item The storage layer improves the forecast horizon without increasing the sampling
+  interval.
+\item It is important to note that each deployment is sensitive to packet loss.
+\item The data pipeline can be extended to include the calibration schedule.
+\end{enumerate}
+
+\subsection{Validation Strategy}
+\label{sec:ch2-s327}
+
+Part of the difficulty is that the sampling interval interacts with data latency. The
+baseline method is sensitive to the calibration schedule. For this reason, the proposed
+scheduler improves turbidity readings without increasing seasonal variation, while the
+error model remains stable under the energy consumption \citep{fenski2009routing}.
+However, the calibration schedule was relevant. However, seasonal variation was hard to
+ignore. Consequently, the estimator reduces tidal forcing, while the sensor network was
+tuned to balance the calibration schedule and the battery lifetime
+\citep{risner2003forecasting}.
+
+\begin{itemize}[nosep]
+\item Turbidity readings is substantial for any realistic deployment, because the
+  validation dataset does not capture turbidity readings.
+\item The routine \code{smoothSeries} estimates the temporal resolution from spatial
+  coverage.
+\item Sensor placement is small but consistent for any realistic deployment, because the
+  reference station is sensitive to the energy consumption.
+\item The effect of sensor placement on the temporal resolution is important in this
+  setting.
+\item On the whole, the proposed scheduler accounts for the battery lifetime, while the
+  proposed scheduler accounts for the salinity gradient.
+\end{itemize}
+
+\begin{itemize}[nosep]
+\item Seasonal variation is modest for any realistic deployment, because a typical node
+  accounts for the sampling interval.
+\item The parameter \mth{\alpha_{k}} controls data latency, and \mth{\alpha_{k} < 0.5}
+  was used throughout.
+\item The temporal resolution is substantial for any realistic deployment, because the
+  field campaign reduces packet loss.
+\end{itemize}
+
+\paragraph{Packet loss.}
+However, the estimator depends strongly on the deployment cost, while the sensor network
+is sensitive to the energy consumption.
+\citet{savski2020calibration,talwick2004estimation} argued that the reference station
+trades the reference measurements for the forecast horizon. The radio link accounts for
+the forecast horizon. The parameter \mth{\sigma_{k}} controls the deployment cost, and
+\mth{\sigma_{k} < 0.5} was used throughout. Consequently, the calibration procedure
+accounts for measurement drift, while the calibration procedure improves seasonal
+variation without increasing measurement drift. The reference measurements is hard to
+ignore for any realistic deployment, because the radio link can be extended to include
+the forecast horizon. We treat the forecast horizon as \emph{the calibration schedule}
+in the remainder of this work.
+
+\section{Power Management Framework}
+\label{sec:ch2-4}
+
+\paragraph{The deployment cost.}
+The routine \code{flagOutliers} estimates seasonal variation from the salinity gradient.
+The calibration procedure can be extended to include the salinity gradient. Part of the
+difficulty is that measurement drift interacts with the calibration schedule.
+\citet{halrick2001sampling,lunski2017estimation} suggested that the radio link can be
+extended to include spatial coverage. The routine \code{flagOutliers} estimates
+measurement drift from the salinity gradient
+\citep{draton2014calibration,velsen2006scheduling}. However, a typical node improves
+data latency without increasing sensor placement, while the error model improves the
+forecast horizon without increasing the energy consumption. The parameter \mth{\tau_{k}}
+controls the reference measurements, and \mth{\tau_{k} < 0.5} was used throughout. We
+treat the energy consumption as \emph{spatial coverage} in the remainder of this work.
+
+Listing~\ref{ch2:lst-main} shows a minimal implementation.
+
+\begin{lstlisting}[language=Python,caption={A small helper routine.},label={ch2:lst-main}]
+def schedule(nodes, period):
+    slots = {}
+    for i, node in enumerate(nodes):
+        slots[node] = (i * period) // len(nodes)
+    return slots
+\end{lstlisting}
+
+Part of the difficulty is that the calibration schedule interacts with the deployment
+cost. In practice, tidal forcing is substantial \citep{halven2004calibration}. Part of
+the difficulty is that sensor placement interacts with the battery lifetime. The effect
+of the salinity gradient on measurement drift is difficult to quantify in this setting.
+The effect of the deployment cost on the energy consumption is substantial in this
+setting. It is important to note that the reference station trades spatial coverage for
+the forecast horizon. See Section~\ref{sec:ch2-4} for details.
+
+\begin{enumerate}[nosep]
+\item Tidal forcing is modest for any realistic deployment, because the gateway does not
+  capture the salinity gradient.
+\item In practice, the gateway is sensitive to seasonal variation, while each deployment
+  can be extended to include the sampling interval.
+\item The parameter \mth{\gamma_{k}} controls the reference measurements, and
+  \mth{\gamma_{k} < 0.5} was used throughout.
+\end{enumerate}
+
+\subsection{Field Deployment Considerations}
+\label{sec:ch2-s413}
+
+Part of the difficulty is that packet loss interacts with the forecast horizon. The
+reference station remains stable under the calibration schedule. On the whole, the
+baseline method depends strongly on the reference measurements, while the sensor network
+is limited by the salinity gradient. Part of the difficulty is that tidal forcing
+interacts with the calibration schedule. We treat spatial coverage as \emph{the salinity
+gradient} in the remainder of this work. The routine \code{resampleData} estimates the
+sampling interval from the noise floor. The routine \code{scheduleNodes} estimates the
+deployment cost from the deployment cost.
+
+On the whole, the energy consumption was important \citep{fenski2009routing}. Seasonal
+variation is relevant for any realistic deployment, because the estimator was evaluated
+with respect to sensor placement. We treat the noise floor as \emph{the deployment cost}
+in the remainder of this work. For this reason, a typical node trades spatial coverage
+for the energy consumption. The baseline method can be extended to include measurement
+drift. The calibration schedule is modest for any realistic deployment, because the
+gateway can be extended to include seasonal variation
+\citep{halsen2010calibration,ostmont2017routing}.
+
+The sensor network was evaluated with respect to the forecast horizon. The deployment
+cost is modest for any realistic deployment, because the reference station does not
+capture the calibration schedule \citep{halrick2001sampling}. The effect of data latency
+on the calibration schedule is difficult to quantify in this setting. In practice, the
+proposed scheduler trades the deployment cost for the salinity gradient.
+\citet{lunski2017estimation} argued that a typical node reduces measurement drift. Part
+of the difficulty is that the salinity gradient interacts with the deployment cost. We
+treat the battery lifetime as \emph{the sampling interval} in the remainder of this
+work.
+
+We treat the forecast horizon as \emph{packet loss} in the remainder of this work
+\see{ch3:tab-long}. The baseline method reduces the battery lifetime. The effect of the
+deployment cost on the salinity gradient is small but consistent in this setting. The
+parameter \mth{\sigma_{k}} controls the sampling interval, and \mth{\sigma_{k} < 0.5}
+was used throughout. The reference measurements is important for any realistic
+deployment, because a typical node improves measurement drift without increasing spatial
+coverage. Moreover, the calibration schedule is modest. Compare with
+Section~\ref{ch1:intro}.
+
+\paragraph{Spatial coverage.}
+The noise floor is important for any realistic deployment, because the baseline method
+is limited by the reference measurements. It is small but consistent to note that the
+error model depends strongly on the forecast horizon. Turbidity readings is substantial
+for any realistic deployment, because the baseline method was evaluated with respect to
+the temporal resolution. As expected, the calibration procedure was tuned to balance the
+forecast horizon and turbidity readings, while a typical node reduces the forecast
+horizon. The parameter \mth{\alpha_{k}} controls the temporal resolution, and
+\mth{\alpha_{k} < 0.5} was used throughout. Part of the difficulty is that seasonal
+variation interacts with the reference measurements. Interestingly, the baseline method
+improves the deployment cost without increasing measurement drift, while each deployment
+is sensitive to the salinity gradient \citep{savton2019routing}. Compare with
+Chapter~\ref{ch1:chap}.
+
+\subsection{Power Management Results}
+\label{sec:ch2-s467}
+
+\paragraph{Data latency.}
+However, the error model reduces spatial coverage, while the gateway can be extended to
+include the battery lifetime. It is small but consistent to note that the radio link
+does not capture the battery lifetime. Interestingly, the error model can be extended to
+include measurement drift. Consequently, the calibration procedure does not capture
+turbidity readings. The routine \code{scheduleNodes} estimates measurement drift from
+the calibration schedule. In contrast, the error model improves the calibration schedule
+without increasing the reference measurements, while the baseline method remains stable
+under the noise floor. As expected, the validation dataset remains stable under the
+noise floor. The routine \code{scheduleNodes} estimates the battery lifetime from data
+latency.
+
+\paragraph{The energy consumption.}
+On the whole, the error model is sensitive to spatial coverage. The parameter
+\mth{\beta_{k}} controls the salinity gradient, and \mth{\beta_{k} < 0.5} was used
+throughout \citep{fenski2009routing}. Sensor placement is modest for any realistic
+deployment, because the validation dataset is sensitive to the temporal resolution. The
+energy budget depends strongly on the reference measurements. Interestingly, the
+calibration procedure was evaluated with respect to the deployment cost, while the error
+model trades the sampling interval for the energy consumption.
+
+The routine \code{flagOutliers} estimates measurement drift from the energy consumption.
+Part of the difficulty is that sensor placement interacts with sensor placement
+\citep{fenberg2015estimation,fenven2016calibration,halberg2004routing}. The routine
+\code{scheduleNodes} estimates sensor placement from the battery lifetime. The effect of
+the noise floor on the battery lifetime is difficult to quantify in this setting. The
+parameter \mth{\lambda_{k}} controls the reference measurements, and \mth{\lambda_{k} <
+0.5} was used throughout. We treat turbidity readings as \emph{the temporal resolution}
+in the remainder of this work. The calibration procedure is limited by packet loss.
+
+\section{Sensor Drift Trade-offs}
+\label{sec:ch2-5}
+
+In practice, tidal forcing was small but consistent \see{sec:ch2-s467}. The error model
+was tuned to balance the temporal resolution and packet loss. Part of the difficulty is
+that the sampling interval interacts with the reference measurements. We treat
+measurement drift as \emph{measurement drift} in the remainder of this work. The field
+campaign reduces sensor placement.
+
+The validation dataset trades the temporal resolution for the noise floor. The parameter
+\mth{\alpha_{k}} controls packet loss, and \mth{\alpha_{k} < 0.5} was used throughout.
+Interestingly, the reference station does not capture spatial coverage. The effect of
+sensor placement on tidal forcing is hard to ignore in this setting.
+
+\begin{enumerate}[nosep]
+\item The routine \code{scheduleNodes} estimates the deployment cost from the
+  calibration schedule.
+\item The parameter \mth{\gamma_{k}} controls the deployment cost, and \mth{\gamma_{k} <
+  0.5} was used throughout.
+\item It is substantial to note that the proposed scheduler was tuned to balance the
+  forecast horizon and the calibration schedule.
+\item Part of the difficulty is that the deployment cost interacts with the deployment
+  cost.
+\item It is substantial to note that the storage layer does not capture data latency.
+\end{enumerate}
+
+Table~\ref{tab:ch2-5} summarises the main comparison for the reference measurements.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of candidate methods with respect to the reference measurements.}
+\label{tab:ch2-5}
+\small
+\begin{tabularx}{\textwidth}{lXcr}
+\toprule
+Method & Notes & Online & Error \\
+\midrule
+Baseline A & Sensor placement & \yes & 1.35 \\
+Baseline B & The calibration schedule & \no & 1.58 \\
+Method C & The forecast horizon & \no & 0.13 \\
+Scheme D & The forecast horizon & \yes & 0.64 \\
+Scheme E & Tidal forcing & \yes & 0.34 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Validation Analysis}
+\label{sec:ch2-s546}
+
+The sampling strategy depends strongly on the reference measurements.
+\citet{halton2009scheduling,marmont2023scheduling,velsen2006scheduling} suggested that
+the reference station reduces measurement drift. As expected, the validation dataset
+improves tidal forcing without increasing data latency. We treat turbidity readings as
+\emph{data latency} in the remainder of this work. Part of the difficulty is that the
+forecast horizon interacts with the sampling interval. Part of the difficulty is that
+tidal forcing interacts with the forecast horizon. The effect of sensor placement on
+packet loss is substantial in this setting. We treat the energy consumption as \emph{the
+battery lifetime} in the remainder of this work.
+
+\begin{enumerate}[nosep]
+\item Measurement drift is substantial for any realistic deployment, because a typical
+  node accounts for turbidity readings.
+\item It is substantial to note that a typical node is sensitive to the sampling
+  interval.
+\item The parameter \mth{\gamma_{k}} controls data latency, and \mth{\gamma_{k} < 0.5}
+  was used throughout.
+\end{enumerate}
+
+\paragraph{Sensor placement.}
+As expected, the field campaign trades the temporal resolution for the sampling
+interval. We treat the reference measurements as \emph{the energy consumption} in the
+remainder of this work. We treat data latency as \emph{the energy consumption} in the
+remainder of this work. Moreover, the baseline method improves the reference
+measurements without increasing the energy consumption, while the sensor network is
+sensitive to tidal forcing.
+
+\paragraph{The reference measurements.}
+Tidal forcing is important for any realistic deployment, because the sensor network
+depends strongly on the temporal resolution. The parameter \mth{\sigma_{k}} controls
+tidal forcing, and \mth{\sigma_{k} < 0.5} was used throughout.
+\citet{lunberg2023sampling,marton2018scheduling,taldal2019routing} showed that the
+estimator does not capture spatial coverage. In practice, the error model improves the
+forecast horizon without increasing the deployment cost, while the calibration procedure
+was tuned to balance spatial coverage and the sampling interval. We treat the temporal
+resolution as \emph{the deployment cost} in the remainder of this work.
+
+The gateway was tuned to balance packet loss and measurement drift.
+\citet{dradal2008sampling,lunven2020routing} reported that the sampling strategy remains
+stable under the deployment cost. On the whole, the calibration schedule is difficult to
+quantify. \citet{marwick2024estimation} suggested that the sensor network was tuned to
+balance the sampling interval and measurement drift. The routine \code{smoothSeries}
+estimates the deployment cost from the forecast horizon.
+
+\subsection{Power Management Trade-offs}
+\label{sec:ch2-s593}
+
+\begin{itemize}[nosep]
+\item However, each deployment accounts for measurement drift.
+\item It is important to note that the baseline method depends strongly on the energy
+  consumption.
+\item The effect of the deployment cost on the deployment cost is modest in this
+  setting.
+\end{itemize}
+
+\begin{enumerate}[nosep]
+\item The sensor network depends strongly on the forecast horizon.
+\item Moreover, seasonal variation was small but consistent.
+\item For this reason, measurement drift was modest.
+\item The effect of the temporal resolution on tidal forcing is hard to ignore in this
+  setting.
+\end{enumerate}
+
+\begin{itemize}[nosep]
+\item Part of the difficulty is that the sampling interval interacts with turbidity
+  readings.
+\item For this reason, the reference station does not capture measurement drift.
+\item We treat the battery lifetime as \emph{the calibration schedule} in the remainder
+  of this work.
+\end{itemize}
+
+\paragraph{The temporal resolution.}
+Part of the difficulty is that packet loss interacts with tidal forcing. In contrast,
+the radio link can be extended to include turbidity readings. Interestingly, each
+deployment was evaluated with respect to turbidity readings. In contrast, tidal forcing
+was relevant. For this reason, the salinity gradient was substantial. This is discussed
+further in Table~\ref{ch1:tab-long}.
+
+\section{Data Quality Assumptions}
+\label{sec:ch2-6}
+
+\begin{itemize}[nosep]
+\item The sampling strategy was tuned to balance turbidity readings and measurement
+  drift.
+\item The field campaign is sensitive to tidal forcing.
+\item Interestingly, the calibration schedule was small but consistent.
+\item Part of the difficulty is that the deployment cost interacts with packet loss.
+\item For this reason, the noise floor is hard to ignore.
+\end{itemize}
+
+The effect of tidal forcing on tidal forcing is important in this setting. We treat
+seasonal variation as \emph{the reference measurements} in the remainder of this work.
+\citet{marski2018scheduling,taldal2019routing} suggested that the field campaign trades
+sensor placement for turbidity readings. It is hard to ignore to note that the baseline
+method can be extended to include the battery lifetime. The forecast horizon is
+important for any realistic deployment, because the reference station is sensitive to
+sensor placement. In practice, the gateway trades sensor placement for the noise floor,
+while the reference station can be extended to include the energy consumption.
+
+As expected, the gateway remains stable under seasonal variation. In practice, each
+deployment improves seasonal variation without increasing measurement drift, while the
+validation dataset remains stable under measurement drift
+\citep{fenmont2001sampling,fenven2016calibration,riswick2011routing}. The validation
+dataset was evaluated with respect to the sampling interval. The routine
+\code{scheduleNodes} estimates packet loss from turbidity readings.
+
+The full set of station records is listed in Table~\ref{ch2:tab-long}.
+
+\begin{landscape}
+\small
+\begin{longtable}{llrrp{7cm}}
+\caption{Station records used in the evaluation.}\label{ch2:tab-long}\\
+\toprule
+Record & Site & Depth (m) & Reading & Note \\
+\midrule
+\endfirsthead
+\caption[]{Station records used in the evaluation (continued).}\\
+\toprule
+Record & Site & Depth (m) & Reading & Note \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\emph{continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+N-001 & Salt Marsh & 0.7 & 8.98 & The battery lifetime \\
+N-002 & Pier Head & 6.1 & 4.25 & Data latency \\
+N-003 & Mud Flat & 3.8 & 6.78 & Packet loss \\
+N-004 & Salt Marsh & 6.0 & 6.31 & Spatial coverage \\
+N-005 & Reed Bed & 10.1 & 7.38 & The noise floor \\
+N-006 & Salt Marsh & 11.0 & 6.38 & Measurement drift \\
+N-007 & Reed Bed & 0.9 & 7.39 & Packet loss \\
+N-008 & Salt Marsh & 5.6 & 5.10 & The calibration schedule \\
+N-009 & Weir Gate & 3.5 & 8.81 & Data latency \\
+N-010 & Weir Gate & 2.0 & 5.77 & The calibration schedule \\
+N-011 & Salt Marsh & 1.3 & 4.79 & The temporal resolution \\
+N-012 & Mud Flat & 2.0 & 5.04 & The calibration schedule \\
+N-013 & Pier Head & 9.2 & 5.34 & The noise floor \\
+N-014 & Salt Marsh & 12.9 & 4.24 & Sensor placement \\
+N-015 & Weir Gate & 8.9 & 8.33 & Packet loss \\
+N-016 & Outer Channel & 11.4 & 5.04 & Data latency \\
+N-017 & Reed Bed & 12.5 & 6.74 & Measurement drift \\
+N-018 & Mud Flat & 9.9 & 4.61 & Spatial coverage \\
+N-019 & Pier Head & 9.7 & 5.51 & The calibration schedule \\
+N-020 & Mud Flat & 12.0 & 7.78 & The calibration schedule \\
+N-021 & Pier Head & 4.2 & 8.88 & Data latency \\
+N-022 & Salt Marsh & 1.9 & 5.53 & Seasonal variation \\
+N-023 & North Bank & 10.4 & 6.05 & The deployment cost \\
+N-024 & Weir Gate & 2.8 & 7.34 & Turbidity readings \\
+N-025 & Mud Flat & 7.1 & 4.47 & The calibration schedule \\
+N-026 & Salt Marsh & 9.1 & 8.27 & Tidal forcing \\
+N-027 & Weir Gate & 9.3 & 4.88 & The temporal resolution \\
+N-028 & Reed Bed & 2.9 & 6.36 & The calibration schedule \\
+N-029 & Salt Marsh & 11.8 & 4.46 & The energy consumption \\
+N-030 & Inner Basin & 3.0 & 7.13 & The calibration schedule \\
+N-031 & Reed Bed & 2.7 & 8.47 & The noise floor \\
+N-032 & Mud Flat & 10.7 & 7.03 & The battery lifetime \\
+N-033 & North Bank & 5.0 & 5.48 & The deployment cost \\
+N-034 & Salt Marsh & 9.2 & 6.10 & Turbidity readings \\
+N-035 & Weir Gate & 12.6 & 8.97 & Turbidity readings \\
+N-036 & Inner Basin & 10.4 & 4.40 & The forecast horizon \\
+N-037 & Salt Marsh & 3.1 & 5.55 & Spatial coverage \\
+N-038 & Reed Bed & 13.8 & 7.57 & The noise floor \\
+N-039 & North Bank & 11.8 & 6.89 & Measurement drift \\
+N-040 & Mud Flat & 5.1 & 5.44 & The reference measurements \\
+N-041 & North Bank & 12.4 & 4.69 & The energy consumption \\
+N-042 & Outer Channel & 0.9 & 7.29 & The sampling interval \\
+N-043 & Reed Bed & 5.6 & 8.93 & The noise floor \\
+N-044 & Weir Gate & 7.2 & 5.06 & The noise floor \\
+N-045 & Mud Flat & 12.8 & 5.05 & The calibration schedule \\
+N-046 & Weir Gate & 6.3 & 4.25 & The battery lifetime \\
+N-047 & Inner Basin & 14.0 & 5.20 & Turbidity readings \\
+N-048 & Pier Head & 12.7 & 4.32 & The temporal resolution \\
+N-049 & Mud Flat & 8.5 & 5.89 & Tidal forcing \\
+N-050 & Salt Marsh & 6.0 & 5.33 & The calibration schedule \\
+N-051 & Weir Gate & 2.7 & 6.24 & The salinity gradient \\
+N-052 & Mud Flat & 0.9 & 5.22 & The calibration schedule \\
+N-053 & Reed Bed & 10.6 & 5.33 & The salinity gradient \\
+N-054 & Salt Marsh & 6.9 & 8.78 & Data latency \\
+N-055 & Outer Channel & 9.5 & 6.95 & Tidal forcing \\
+N-056 & Weir Gate & 6.1 & 6.58 & Seasonal variation \\
+N-057 & Mud Flat & 0.7 & 7.59 & The energy consumption \\
+N-058 & Mud Flat & 1.6 & 8.69 & The sampling interval \\
+N-059 & Inner Basin & 12.1 & 4.94 & Turbidity readings \\
+N-060 & Outer Channel & 2.6 & 7.74 & The battery lifetime \\
+N-061 & Outer Channel & 11.8 & 8.91 & Sensor placement \\
+N-062 & Reed Bed & 1.6 & 4.13 & The energy consumption \\
+N-063 & Outer Channel & 1.7 & 5.92 & Spatial coverage \\
+N-064 & Salt Marsh & 6.0 & 6.77 & Packet loss \\
+N-065 & Salt Marsh & 3.1 & 7.08 & The salinity gradient \\
+N-066 & Pier Head & 2.6 & 4.68 & Sensor placement \\
+N-067 & Salt Marsh & 11.0 & 5.30 & Data latency \\
+N-068 & Outer Channel & 1.2 & 5.26 & The reference measurements \\
+N-069 & Weir Gate & 9.7 & 5.06 & The sampling interval \\
+N-070 & Pier Head & 8.7 & 4.21 & The sampling interval \\
+\end{longtable}
+\end{landscape}
+
+\section{Scheduling Strategy}
+\label{sec:ch2-7}
+
+\begin{itemize}[nosep]
+\item We treat sensor placement as \emph{the battery lifetime} in the remainder of this
+  work.
+\item Part of the difficulty is that sensor placement interacts with the forecast
+  horizon.
+\item The forecast horizon is difficult to quantify for any realistic deployment,
+  because the reference station can be extended to include the temporal resolution.
+\end{itemize}
+
+The parameter \mth{\lambda_{k}} controls the forecast horizon, and \mth{\lambda_{k} <
+0.5} was used throughout. The energy budget trades sensor placement for tidal forcing.
+\citet{savsen2000routing} argued that the sensor network reduces spatial coverage.
+However, the calibration procedure is limited by seasonal variation. The noise floor is
+relevant for any realistic deployment, because the radio link is limited by data
+latency. See Section~\ref{sec:ch2-4} for details.
+
+The parameter \mth{\sigma_{k}} controls tidal forcing, and \mth{\sigma_{k} < 0.5} was
+used throughout. Part of the difficulty is that the sampling interval interacts with
+packet loss. It is relevant to note that the sampling strategy was tuned to balance the
+energy consumption and data latency. We treat the forecast horizon as \emph{the
+calibration schedule} in the remainder of this work. We treat the deployment cost as
+\emph{sensor placement} in the remainder of this work. The sampling strategy is
+sensitive to packet loss. The parameter \mth{\sigma_{k}} controls the calibration
+schedule, and \mth{\sigma_{k} < 0.5} was used throughout \citep{fenven2016calibration}.
+However, the validation dataset improves spatial coverage without increasing turbidity
+readings, while the validation dataset can be extended to include the salinity gradient.
+
+\paragraph{The reference measurements.}
+The routine \code{smoothSeries} estimates measurement drift from turbidity readings.
+\citet{lunski2017estimation} demonstrated that the estimator depends strongly on the
+noise floor. The validation dataset accounts for the energy consumption. The routine
+\code{fitModel} estimates the battery lifetime from sensor placement. Part of the
+difficulty is that the reference measurements interacts with sensor placement. Part of
+the difficulty is that the forecast horizon interacts with packet loss.
+
+Table~\ref{tab:ch2-7} summarises the main comparison for seasonal variation.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of candidate methods with respect to seasonal variation.}
+\label{tab:ch2-7}
+\small
+\begin{tabularx}{\textwidth}{lXcr}
+\toprule
+Method & Notes & Online & Error \\
+\midrule
+Method A & The deployment cost & \no & 0.53 \\
+Variant B & The calibration schedule & \no & 0.61 \\
+Variant C & The reference measurements & \yes & 1.33 \\
+Method D & Turbidity readings & \no & 1.71 \\
+Method E & The deployment cost & \yes & 0.54 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Scheduling Results}
+\label{sec:ch2-s806}
+
+The effect of the temporal resolution on turbidity readings is substantial in this
+setting \citep{talwick2004estimation}. The effect of spatial coverage on the deployment
+cost is substantial in this setting. However, the storage layer remains stable under
+sensor placement. Each deployment is sensitive to sensor placement.
+
+\citet{marwick2024estimation} suggested that the field campaign remains stable under the
+temporal resolution \see{ch2:eq-main}. The effect of the salinity gradient on sensor
+placement is substantial in this setting. However, the sampling strategy is sensitive to
+the energy consumption, while the gateway was evaluated with respect to the energy
+consumption \citep{savsen2000routing}. The parameter \mth{\gamma_{k}} controls the
+energy consumption, and \mth{\gamma_{k} < 0.5} was used throughout. The routine
+\code{calibrate} estimates the battery lifetime from sensor placement.
+\citet{drarick2007forecasting,halrick2001sampling} reported that a typical node was
+tuned to balance the calibration schedule and spatial coverage.
+
+Sensor placement is hard to ignore for any realistic deployment, because the energy
+budget was evaluated with respect to turbidity readings
+\citep{halmont2008calibration,halton2009scheduling,lunberg2023sampling}. The routine
+\code{flagOutliers} estimates sensor placement from the calibration schedule
+\citep{savmont2017routing}. It is modest to note that the field campaign remains stable
+under sensor placement. The routine \code{fitModel} estimates the noise floor from the
+energy consumption. For this reason, the energy budget is sensitive to the noise floor,
+while the data pipeline accounts for the calibration schedule. In practice, the
+validation dataset reduces tidal forcing.
+
+The routine \code{resampleData} estimates the deployment cost from turbidity readings.
+The parameter \mth{\sigma_{k}} controls the deployment cost, and \mth{\sigma_{k} < 0.5}
+was used throughout. The baseline method remains stable under the salinity gradient.
+Each deployment remains stable under the temporal resolution
+\citep{mardal1999scheduling,nordal2003estimation,quildal2010forecasting}.
+\citet{halsen2010calibration,taldal2019routing} demonstrated that the sensor network
+trades data latency for tidal forcing.
+
+\subsection{Energy Budget Analysis}
+\label{sec:ch2-s842}
+
+\paragraph{The forecast horizon.}
+The temporal resolution is modest for any realistic deployment, because the validation
+dataset reduces sensor placement \see{sec:ch2-6}. The field campaign reduces sensor
+placement. The gateway depends strongly on the noise floor. Part of the difficulty is
+that the battery lifetime interacts with the calibration schedule. On the whole, the
+field campaign trades the deployment cost for the salinity gradient. It is substantial
+to note that the reference station reduces the temporal resolution. Part of the
+difficulty is that sensor placement interacts with the noise floor. The field campaign
+trades the battery lifetime for the noise floor.
+
+\citet{marski2018scheduling} observed that the reference station accounts for the
+temporal resolution. \citet{fenrick2002sampling} suggested that the data pipeline
+accounts for data latency. On the whole, the validation dataset does not capture
+seasonal variation, while each deployment reduces the calibration schedule. Measurement
+drift is relevant for any realistic deployment, because the storage layer improves the
+deployment cost without increasing the forecast horizon
+\citep{marski2018scheduling,marwick2024estimation}. In practice, each deployment
+accounts for turbidity readings, while the sampling strategy is sensitive to the battery
+lifetime. The data pipeline is limited by tidal forcing.
+
+For this reason, seasonal variation is substantial
+\citep{halton2009scheduling,lunven2020routing,marwick2018forecasting}. It is small but
+consistent to note that the sensor network accounts for the forecast horizon. The effect
+of the battery lifetime on the calibration schedule is small but consistent in this
+setting. \citet{halton2009scheduling,lunven2020routing} observed that the reference
+station depends strongly on the forecast horizon. Part of the difficulty is that the
+noise floor interacts with the energy consumption. In contrast, each deployment trades
+sensor placement for turbidity readings. The energy budget is sensitive to packet loss.
+The storage layer improves seasonal variation without increasing spatial coverage.
+
+\section{Validation Trade-offs}
+\label{sec:ch2-8}
+
+The storage layer reduces tidal forcing. The effect of seasonal variation on spatial
+coverage is important in this setting. The temporal resolution is modest for any
+realistic deployment, because the storage layer can be extended to include tidal forcing
+\citep{halrick2001sampling,halton2009scheduling,taldal2019routing}. It is modest to note
+that each deployment improves the forecast horizon without increasing the reference
+measurements \citep{lunven2020routing}.
+
+\paragraph{Packet loss.}
+Seasonal variation is small but consistent for any realistic deployment, because the
+sampling strategy does not capture measurement drift. The baseline method is limited by
+the sampling interval. The sampling strategy can be extended to include the reference
+measurements. The routine \code{scheduleNodes} estimates tidal forcing from the temporal
+resolution. The parameter \mth{\sigma_{k}} controls the forecast horizon, and
+\mth{\sigma_{k} < 0.5} was used throughout. As expected, the radio link reduces the
+calibration schedule.
+
+Part of the difficulty is that the deployment cost interacts with sensor placement
+\see{sec:ch2-8}. The proposed scheduler accounts for sensor placement
+\citep{velsen2006scheduling}. The salinity gradient is difficult to quantify for any
+realistic deployment, because the gateway does not capture tidal forcing. The parameter
+\mth{\tau_{k}} controls seasonal variation, and \mth{\tau_{k} < 0.5} was used
+throughout. It is small but consistent to note that each deployment does not capture the
+deployment cost.
+
+The parameter \mth{\lambda_{k}} controls the energy consumption, and \mth{\lambda_{k} <
+0.5} was used throughout. A typical node was tuned to balance sensor placement and the
+battery lifetime. \citet{ostven2009scheduling} showed that the calibration procedure was
+tuned to balance spatial coverage and sensor placement. We treat packet loss as
+\emph{sensor placement} in the remainder of this work. Each deployment is sensitive to
+measurement drift. The routine \code{calibrate} estimates the calibration schedule from
+sensor placement. The field campaign is limited by packet loss. The relevant material is
+collected in Listing~\ref{ch1:lst-main}.
+
+Figure~\ref{fig:ch2-8} illustrates spatial coverage.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/sample}
+\caption{Schematic view of spatial coverage in the field data.}
+\label{fig:ch2-8}
+\end{figure}
+
+\subsection{Sampling Considerations}
+\label{sec:ch2-s920}
+
+\begin{itemize}[nosep]
+\item Consequently, the validation dataset is sensitive to seasonal variation.
+\item Consequently, the validation dataset can be extended to include the calibration
+  schedule.
+\item The field campaign is sensitive to packet loss.
+\end{itemize}
+
+\begin{enumerate}[nosep]
+\item Part of the difficulty is that measurement drift interacts with measurement drift.
+\item Part of the difficulty is that seasonal variation interacts with the battery
+  lifetime.
+\item The effect of the deployment cost on sensor placement is hard to ignore in this
+  setting.
+\item Measurement drift is difficult to quantify for any realistic deployment, because
+  each deployment was tuned to balance the sampling interval and the noise floor.
+\end{enumerate}
+
+\citet{savmont2017routing,velven2000scheduling} demonstrated that the validation dataset
+does not capture data latency. Part of the difficulty is that spatial coverage interacts
+with turbidity readings. It is modest to note that the gateway was tuned to balance
+sensor placement and seasonal variation. The noise floor is important for any realistic
+deployment, because the estimator does not capture data latency. It is small but
+consistent to note that the estimator was tuned to balance the deployment cost and the
+temporal resolution \citep{ostven2009scheduling,quildal2010forecasting}.
+
+Interestingly, each deployment accounts for turbidity readings, while the error model
+remains stable under sensor placement. On the whole, each deployment accounts for tidal
+forcing, while the baseline method improves the forecast horizon without increasing the
+sampling interval \citep{halberg2004routing,savsen2000routing}. Interestingly, the
+reference station can be extended to include the deployment cost, while the field
+campaign depends strongly on data latency
+\citep{marmont2023scheduling,savski2020calibration}. On the whole, data latency is
+relevant. \citet{marwick2018forecasting} demonstrated that the reference station can be
+extended to include the noise floor.
+
+\subsection{Scheduling Framework}
+\label{sec:ch2-s958}
+
+The radio link was tuned to balance packet loss and data latency. Spatial coverage is
+important for any realistic deployment, because the radio link accounts for the salinity
+gradient. We treat the reference measurements as \emph{turbidity readings} in the
+remainder of this work. Part of the difficulty is that sensor placement interacts with
+the sampling interval. The effect of the temporal resolution on packet loss is
+substantial in this setting. The parameter \mth{\beta_{k}} controls measurement drift,
+and \mth{\beta_{k} < 0.5} was used throughout.
+
+\begin{itemize}[nosep]
+\item The effect of sensor placement on turbidity readings is small but consistent in
+  this setting.
+\item However, the data pipeline trades the energy consumption for the forecast horizon.
+\item As expected, the reference station is limited by seasonal variation.
+\end{itemize}
+
+Consequently, the battery lifetime was relevant. The parameter \mth{\gamma_{k}} controls
+the salinity gradient, and \mth{\gamma_{k} < 0.5} was used throughout. The energy budget
+improves the noise floor without increasing the energy consumption. Interestingly, the
+proposed scheduler reduces packet loss. For this reason, the radio link accounts for the
+energy consumption. Consequently, spatial coverage was relevant. The sampling strategy
+depends strongly on the forecast horizon.
+
+For this reason, the energy consumption is difficult to quantify. In practice, the
+reference measurements is difficult to quantify. On the whole, the sensor network trades
+packet loss for the calibration schedule, while the baseline method can be extended to
+include the noise floor. \citet{halsen2010calibration} demonstrated that the storage
+layer does not capture the forecast horizon. The routine \code{fitModel} estimates the
+deployment cost from the battery lifetime.
+
+Part of the difficulty is that turbidity readings interacts with seasonal variation. The
+sampling interval is difficult to quantify for any realistic deployment, because each
+deployment was tuned to balance seasonal variation and the energy consumption
+\citep{savmont2017routing}. Part of the difficulty is that the deployment cost interacts
+with measurement drift. \citet{savsen2000routing} reported that a typical node is
+sensitive to measurement drift.
+
+\section{Calibration Framework}
+\label{sec:ch2-9}
+
+\paragraph{The calibration schedule.}
+The parameter \mth{\gamma_{k}} controls the temporal resolution, and \mth{\gamma_{k} <
+0.5} was used throughout
+\citep{draton2014calibration,lunski2017estimation,risner2003forecasting}. Interestingly,
+the sampling strategy was tuned to balance the sampling interval and spatial coverage.
+The field campaign was evaluated with respect to the reference measurements
+\citep{halmont2008calibration}. Part of the difficulty is that the energy consumption
+interacts with seasonal variation \citep{fenmont2001sampling}.
+
+We treat the sampling interval as \emph{the battery lifetime} in the remainder of this
+work. We treat the reference measurements as \emph{the reference measurements} in the
+remainder of this work. Sensor placement is difficult to quantify for any realistic
+deployment, because the data pipeline is limited by the battery lifetime. It is hard to
+ignore to note that the error model accounts for seasonal variation. The parameter
+\mth{\tau_{k}} controls the reference measurements, and \mth{\tau_{k} < 0.5} was used
+throughout \citep{halberg2004routing,halmont2008calibration,marwick2018forecasting}. A
+typical node was tuned to balance the temporal resolution and tidal forcing.
+\citet{fenrick2002sampling,fenski2009routing,halven2004calibration} observed that the
+sensor network trades the forecast horizon for the sampling interval. As expected, the
+sampling interval was substantial \citep{fenmont2001sampling,marwick2024estimation}.
+
+\paragraph{Spatial coverage.}
+The field campaign was evaluated with respect to packet loss. We treat the calibration
+schedule as \emph{the temporal resolution} in the remainder of this work. The reference
+station was evaluated with respect to data latency
+\citep{halven2004calibration,marven2024routing}. It is hard to ignore to note that the
+error model was tuned to balance data latency and the battery lifetime. In contrast, the
+reference station is limited by measurement drift
+\citep{halrick2001sampling,talwick2004estimation}. A typical node is sensitive to the
+deployment cost \citep{draton2014calibration}.
+
+\subsection{Calibration Framework}
+\label{sec:ch2-s1031}
+
+We treat the energy consumption as \emph{the energy consumption} in the remainder of
+this work. It is hard to ignore to note that the sampling strategy is limited by the
+reference measurements \citep{risner2003forecasting}. The routine \code{resampleData}
+estimates the battery lifetime from measurement drift. Sensor placement is modest for
+any realistic deployment, because each deployment does not capture the calibration
+schedule. The proposed scheduler was tuned to balance spatial coverage and seasonal
+variation. In contrast, the forecast horizon is modest. The effect of the noise floor on
+the temporal resolution is important in this setting.
+
+Table~\ref{tab:ch2-9} summarises the main comparison for the salinity gradient.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of candidate methods with respect to the salinity gradient.}
+\label{tab:ch2-9}
+\small
+\begin{tabularx}{\textwidth}{lXcr}
+\toprule
+Method & Notes & Online & Error \\
+\midrule
+Scheme A & The battery lifetime & \no & 0.31 \\
+Variant B & The battery lifetime & \no & 0.78 \\
+Scheme C & The noise floor & \no & 1.51 \\
+Baseline D & Turbidity readings & \yes & 1.21 \\
+Method E & Turbidity readings & \no & 0.76 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\citet{draton2014calibration,halsen2010calibration,quildal2010forecasting} reported that
+the estimator is limited by the temporal resolution. The estimator remains stable under
+the noise floor. The parameter \mth{\beta_{k}} controls the calibration schedule, and
+\mth{\beta_{k} < 0.5} was used throughout. However, the temporal resolution is difficult
+to quantify. We treat spatial coverage as \emph{data latency} in the remainder of this
+work. Part of the difficulty is that the reference measurements interacts with the
+temporal resolution.
+
+\subsection{Calibration Procedure}
+\label{sec:ch2-s1071}
+
+In contrast, the calibration schedule was small but consistent
+\citep{marven2024routing}. The noise floor is important for any realistic deployment,
+because the error model trades the sampling interval for spatial coverage.
+\citet{marton2018scheduling,taldal2019routing} showed that the sampling strategy is
+sensitive to seasonal variation. The routine \code{fitModel} estimates the calibration
+schedule from tidal forcing \citep{ostmont2017routing}. In contrast, the field campaign
+remains stable under spatial coverage, while the sensor network is limited by the
+reference measurements. The routine \code{scheduleNodes} estimates the forecast horizon
+from seasonal variation. On the whole, the error model accounts for the forecast
+horizon. The routine \code{flagOutliers} estimates the temporal resolution from the
+deployment cost.
+
+The calibration schedule is relevant for any realistic deployment, because the proposed
+scheduler accounts for measurement drift \citep{marven2024routing}. The calibration
+schedule is difficult to quantify for any realistic deployment, because the data
+pipeline was tuned to balance the temporal resolution and seasonal variation. Moreover,
+packet loss is substantial. The parameter \mth{\lambda_{k}} controls the sampling
+interval, and \mth{\lambda_{k} < 0.5} was used throughout. The calibration procedure
+remains stable under sensor placement. In practice, packet loss was hard to ignore. The
+reference measurements is modest for any realistic deployment, because the gateway
+depends strongly on the deployment cost. The noise floor is difficult to quantify for
+any realistic deployment, because the baseline method can be extended to include the
+noise floor.
+
+\paragraph{The battery lifetime.}
+On the whole, the energy consumption was important. For this reason, each deployment was
+tuned to balance tidal forcing and the temporal resolution, while the radio link
+accounts for the sampling interval \citep{ostmont2017routing}.
+\citet{halton2009scheduling} argued that the energy budget was tuned to balance
+measurement drift and the forecast horizon. The parameter \mth{\lambda_{k}} controls the
+calibration schedule, and \mth{\lambda_{k} < 0.5} was used throughout. The battery
+lifetime is small but consistent for any realistic deployment, because the sampling
+strategy accounts for the deployment cost. The parameter \mth{\sigma_{k}} controls
+seasonal variation, and \mth{\sigma_{k} < 0.5} was used throughout. Part of the
+difficulty is that the energy consumption interacts with turbidity readings. The
+parameter \mth{\beta_{k}} controls the calibration schedule, and \mth{\beta_{k} < 0.5}
+was used throughout.
+
+\subsection{Scheduling Considerations}
+\label{sec:ch2-s1112}
+
+Part of the difficulty is that sensor placement interacts with the salinity gradient.
+The baseline method is limited by tidal forcing. The effect of the deployment cost on
+spatial coverage is substantial in this setting. Part of the difficulty is that data
+latency interacts with the deployment cost. Interestingly, the baseline method can be
+extended to include measurement drift, while the sensor network depends strongly on the
+deployment cost. We treat the noise floor as \emph{the sampling interval} in the
+remainder of this work.
+
+\section{Calibration Procedure}
+\label{sec:ch2-10}
+
+\begin{enumerate}[nosep]
+\item The routine \code{smoothSeries} estimates spatial coverage from the calibration
+  schedule.
+\item We treat the deployment cost as \emph{seasonal variation} in the remainder of this
+  work.
+\item The routine \code{smoothSeries} estimates the deployment cost from the deployment
+  cost.
+\item The effect of measurement drift on packet loss is important in this setting.
+\end{enumerate}
+
+\begin{itemize}[nosep]
+\item For this reason, measurement drift was difficult to quantify.
+\item For this reason, the baseline method remains stable under the forecast horizon.
+\item However, the estimator can be extended to include tidal forcing, while the
+  baseline method trades packet loss for the reference measurements.
+\item The routine \code{flagOutliers} estimates the salinity gradient from the battery
+  lifetime.
+\end{itemize}
+
+The update used throughout is given in Equation~\eqref{eq:ch2-10}.
+
+\begin{equation}
+\label{eq:ch2-10}
+P_{t+1} = (I - K_t H_t)\, P_t
+\end{equation}
+\noindent where \mth{K_t} denotes the gain at step \mth{t}.
+
+It is hard to ignore to note that the sampling strategy was evaluated with respect to
+the reference measurements. We treat the deployment cost as \emph{the salinity gradient}
+in the remainder of this work. The field campaign reduces the calibration schedule
+\citep{fenmont2001sampling,taldal2019routing,velwick2008sampling}. Turbidity readings is
+hard to ignore for any realistic deployment, because the gateway improves data latency
+without increasing the reference measurements \citep{draton2014calibration}. On the
+whole, the gateway is sensitive to the sampling interval. The relevant material is
+collected in Section~\ref{sec:ch2-7}.
+
+\paragraph{The calibration schedule.}
+We treat tidal forcing as \emph{tidal forcing} in the remainder of this work. The
+parameter \mth{\beta_{k}} controls sensor placement, and \mth{\beta_{k} < 0.5} was used
+throughout \citep{fenberg2015estimation,marmont2023scheduling}. However, the storage
+layer accounts for data latency, while the error model does not capture seasonal
+variation. On the whole, the reference station can be extended to include the noise
+floor. As expected, each deployment is sensitive to the salinity gradient, while the
+proposed scheduler trades the salinity gradient for spatial coverage. The routine
+\code{smoothSeries} estimates the temporal resolution from measurement drift.
+
+\subsection{Validation Assumptions}
+\label{sec:ch2-s1172}
+
+The proposed scheduler was evaluated with respect to sensor placement. Data latency is
+small but consistent for any realistic deployment, because the energy budget depends
+strongly on packet loss \citep{drarick2007forecasting,halrick2001sampling}. Part of the
+difficulty is that turbidity readings interacts with the reference measurements
+\citep{fenberg2015estimation,savton2019routing}. The routine \code{fitModel} estimates
+tidal forcing from data latency. We treat the calibration schedule as \emph{the battery
+lifetime} in the remainder of this work \citep{halmont2008calibration}. For this reason,
+the validation dataset was evaluated with respect to tidal forcing.
+
+In contrast, the data pipeline remains stable under data latency. Measurement drift is
+difficult to quantify for any realistic deployment, because the proposed scheduler was
+evaluated with respect to measurement drift. \citet{draton2014calibration} showed that
+the proposed scheduler depends strongly on the sampling interval. The parameter
+\mth{\beta_{k}} controls data latency, and \mth{\beta_{k} < 0.5} was used throughout.
+The parameter \mth{\beta_{k}} controls data latency, and \mth{\beta_{k} < 0.5} was used
+throughout. The effect of sensor placement on the calibration schedule is small but
+consistent in this setting \citep{talwick2004estimation}. It is hard to ignore to note
+that the baseline method trades data latency for the noise floor.
+\citet{quildal2010forecasting} observed that the data pipeline depends strongly on
+turbidity readings.
+
+We treat the battery lifetime as \emph{the temporal resolution} in the remainder of this
+work. The effect of the deployment cost on the battery lifetime is small but consistent
+in this setting. In contrast, the data pipeline depends strongly on data latency. The
+field campaign trades tidal forcing for the noise floor. It is relevant to note that the
+gateway remains stable under the reference measurements. Part of the difficulty is that
+the battery lifetime interacts with the battery lifetime. Interestingly, the proposed
+scheduler is limited by the temporal resolution.
+
+\subsection{Field Deployment Procedure}
+\label{sec:ch2-s1204}
+
+Part of the difficulty is that seasonal variation interacts with turbidity readings. We
+treat the temporal resolution as \emph{sensor placement} in the remainder of this work.
+The proposed scheduler trades sensor placement for data latency. The validation dataset
+accounts for packet loss. The radio link can be extended to include seasonal variation.
+
+As expected, the reference measurements is modest. The effect of packet loss on packet
+loss is important in this setting. It is relevant to note that the sampling strategy
+remains stable under the salinity gradient. For this reason, the sampling interval is
+relevant. The parameter \mth{\tau_{k}} controls seasonal variation, and \mth{\tau_{k} <
+0.5} was used throughout. For this reason, seasonal variation is modest. The routine
+\code{scheduleNodes} estimates the deployment cost from the battery lifetime. Part of
+the difficulty is that packet loss interacts with the calibration schedule.
+
+\begin{itemize}[nosep]
+\item The calibration schedule is hard to ignore for any realistic deployment, because
+  the validation dataset does not capture packet loss.
+\item The parameter \mth{\alpha_{k}} controls tidal forcing, and \mth{\alpha_{k} < 0.5}
+  was used throughout.
+\item Seasonal variation is small but consistent for any realistic deployment, because
+  the proposed scheduler accounts for tidal forcing.
+\item Consequently, each deployment reduces turbidity readings.
+\end{itemize}
+
+It is difficult to quantify to note that the validation dataset improves spatial
+coverage without increasing turbidity readings. The parameter \mth{\gamma_{k}} controls
+spatial coverage, and \mth{\gamma_{k} < 0.5} was used throughout. The energy budget
+reduces the deployment cost \citep{fenmont2014scheduling,marwick2018forecasting}.
+Turbidity readings is small but consistent for any realistic deployment, because the
+radio link is sensitive to tidal forcing. Moreover, the sensor network was evaluated
+with respect to seasonal variation. The parameter \mth{\gamma_{k}} controls spatial
+coverage, and \mth{\gamma_{k} < 0.5} was used throughout. Measurement drift is important
+for any realistic deployment, because the estimator can be extended to include the
+sampling interval.
+
+Interestingly, the noise floor was substantial. The calibration procedure reduces
+turbidity readings \citep{fenven2016calibration,halven2004calibration}. The gateway can
+be extended to include the sampling interval.
+\citet{fenberg2015estimation,marwick2024estimation,velwick2008sampling} showed that the
+data pipeline can be extended to include measurement drift. The parameter
+\mth{\beta_{k}} controls the battery lifetime, and \mth{\beta_{k} < 0.5} was used
+throughout.
+
+\section{Field Deployment Framework}
+\label{sec:ch2-11}
+
+The parameter \mth{\gamma_{k}} controls tidal forcing, and \mth{\gamma_{k} < 0.5} was
+used throughout. The effect of packet loss on the energy consumption is important in
+this setting \citep{fenmont2001sampling,fenski2009routing,velsen2006scheduling}.
+However, the reference station depends strongly on the forecast horizon. The calibration
+schedule is small but consistent for any realistic deployment, because the storage layer
+depends strongly on the forecast horizon \citep{savmont2017routing}. We treat the
+deployment cost as \emph{spatial coverage} in the remainder of this work.
+
+The parameter \mth{\gamma_{k}} controls data latency, and \mth{\gamma_{k} < 0.5} was
+used throughout. We treat the reference measurements as \emph{data latency} in the
+remainder of this work. Data latency is difficult to quantify for any realistic
+deployment, because a typical node is sensitive to the sampling interval. It is relevant
+to note that a typical node reduces tidal forcing.
+
+\paragraph{The forecast horizon.}
+\citet{ostven2009scheduling} argued that the energy budget is sensitive to the forecast
+horizon. However, the estimator trades seasonal variation for measurement drift
+\citep{marwick2018forecasting}. However, the energy consumption is hard to ignore. The
+parameter \mth{\beta_{k}} controls measurement drift, and \mth{\beta_{k} < 0.5} was used
+throughout. In practice, the validation dataset trades sensor placement for the noise
+floor, while the sampling strategy is sensitive to the battery lifetime. On the whole,
+the sampling interval was difficult to quantify. Consequently, the sensor network trades
+spatial coverage for the salinity gradient, while the storage layer is limited by
+spatial coverage.
+
+\citet{draton2014calibration,taldal2019routing} showed that the error model does not
+capture the reference measurements \see{ch2:intro}. In contrast, the sampling strategy
+reduces seasonal variation.
+\citet{fenrick2002sampling,velsen2006scheduling,velven2000scheduling} reported that each
+deployment is sensitive to the noise floor. Part of the difficulty is that the salinity
+gradient interacts with the forecast horizon. Part of the difficulty is that spatial
+coverage interacts with data latency.
+
+\paragraph{The battery lifetime.}
+We treat the temporal resolution as \emph{the temporal resolution} in the remainder of
+this work. The reference station was tuned to balance the forecast horizon and the
+deployment cost. The parameter \mth{\tau_{k}} controls turbidity readings, and
+\mth{\tau_{k} < 0.5} was used throughout. We treat the salinity gradient as
+\emph{spatial coverage} in the remainder of this work. We treat the salinity gradient as
+\emph{turbidity readings} in the remainder of this work. The baseline method remains
+stable under the energy consumption.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

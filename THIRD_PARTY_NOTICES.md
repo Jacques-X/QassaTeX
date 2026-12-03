@@ -125,3 +125,10 @@ licenses, almost all MIT or Apache-2.0.
 QassaTeX downloads TeX Live packages (classes, macros and fonts) when a document
 needs them. They are not part of this repository, and each keeps its own
 license, most often the LaTeX Project Public License.
+
+## Montserrat (test corpus only)
+
+`crates/xtask/corpus/folja/brand/style/fonts` holds static OpenType files of Montserrat, from
+https://github.com/JulietaUla/Montserrat, used only by the test corpus and never built into a program.
+
+Copyright 2024 The Montserrat.Git Project Authors. SIL Open Font License 1.1, in `OFL.txt` beside the fonts.

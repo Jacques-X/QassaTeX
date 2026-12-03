@@ -1,0 +1,38 @@
+% Shared preamble of the synthetic thesis (XeLaTeX).
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\emergencystretch=2em
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{booktabs,tabularx,longtable,pdflscape}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,numbers=left,numberstyle=\tiny,frame=single,breaklines=true,columns=flexible,keepspaces=true,xleftmargin=2em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Field Sensing for Estuaries}}
+\fancyhead[R]{\small\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xr-hyper}
+\usepackage{ifthen}
+% Chapters reference each other. A document skips its own aux file.
+\newcommand{\extdoc}[1]{\ifthenelse{\equal{\jobname}{#1}}{}{\externaldocument{#1}}}
+\extdoc{chapter1}
+\extdoc{chapter2}
+\extdoc{chapter3}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\mth}[1]{\ensuremath{#1}}
+\newcommand{\yes}{\ensuremath{\checkmark}}
+\newcommand{\no}{\ensuremath{\times}}
+\newcommand{\see}[1]{(see~\ref{#1})}
