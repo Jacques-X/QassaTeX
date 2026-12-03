@@ -84,6 +84,11 @@ for ("Depends on: QassaTeX Q3.1").
 - [ ] **Q2.1 A compile Folja can call.** *Size: M.* `qassatex compile` writes the PDF, `.synctex.gz`, `.aux` and
   a log in `file:line:error` form into a given folder, runs BibTeX and reruns until stable, and exits with a
   clear status. **Done when:** the Thesis and Brand fixtures compile to the same pages as with MacTeX.
+  - Code done (29 Nov to 3 Dec): `--outdir --keep-intermediates --keep-logs --synctex -I ... --json`, exit codes
+    0/1/2/3, `file:line:` log, output folder searched for inputs, fake-biber paths with spaces fixed. Left to tick
+    it: the corpus compiled this way on the Mac (trial). Open: fonts by name from a folder (needs CoreText
+    registration in `xetex_layout`), failing on BibTeX errors, bare file names in errors for files found in
+    search folders.
 
 ## Phase 3: the live page
 

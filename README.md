@@ -70,6 +70,19 @@ cargo xtask native --features preview-mupdf
 
 `cargo xtask --help` lists the build, test and benchmark tasks.
 
+### Compiling for another program
+
+This is how Folja calls QassaTeX:
+
+```sh
+qassatex compile --outdir build --keep-intermediates --keep-logs --synctex --json \
+  --search-path . --search-path style chapters/one.tex
+```
+
+Everything is written to `build`: `one.pdf`, `one.synctex.gz`, `one.aux`, `one.log` and the other intermediate files. The folder of the main file is never written to. Inputs are looked for beside the main file, then in `build` (so `\externaldocument{two}` finds `two.aux`), then in the `--search-path` folders, then in the bundle. TeX goes on after errors, never asks, and writes `file:line: message` errors to the log without wrapping. Shell escape is off. `--halt-on-error` stops at the first error, and `--json` prints one line with the output paths, pass counts, errors and warnings.
+
+Exit status: 0 clean, 1 QassaTeX failed, 2 bad command line, 3 TeX errors in the document (the PDF is still written unless TeX gave up).
+
 ## Testing
 
 `cargo test --workspace` runs the unit and integration tests, including the TRIP test. `cargo xtask differential` checks that incremental typesetting matches a fresh compile after every keystroke. Changes to engine behaviour are checked against TeX Live's XeTeX with the upstream harness (`crates/engine_xetex/tests/upstream/run.py`).
