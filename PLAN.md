@@ -46,13 +46,18 @@ for ("Depends on: QassaTeX Q3.1").
 - [ ] **Q0.1 Build on the Mac.** *Size: S.* A `.command` script installs Rust and the Homebrew libraries if
   missing, builds `qassatex` in release, and runs `cargo test --workspace`. **Done when:** the log shows a
   build and the test results.
-- [ ] **Q0.2 Compile the test collections.** *Size: M. Depends on: Q0.1.* A synthetic corpus in
+- [x] **Q0.2 Compile the test collections.** *Size: M. Depends on: Q0.1.* A synthetic corpus in
   `crates/xtask/corpus/folja`, shaped like Jacques's collections but with invented text: `thesis` (chapters sharing
   a preamble, natbib, `xr-hyper`, booktabs and longtable tables, listings) and `brand` (Montserrat from
   `style/fonts`, Maltese text, character styles, a three-argument heading, tcolorbox callouts and cards, TikZ
   covers and charts, local overrides of shared commands). Compile every document with `qassatex compile` and with
   MacTeX's XeLaTeX, and compare page counts and page text. **Done when:** a table lists every document with both
   page counts, text differences and errors. The real collections are tried only later, with Jacques, on copies.
+  - Done (3 Dec): every document identical to MacTeX 2026's XeLaTeX in page count, text on every page and fonts,
+    with no unresolved references (thesis 14, 31 and 14 pages with BibTeX and xr-hyper; brand 5, 8, 19 and 5
+    pages with Montserrat). QassaTeX ran the way Folja calls it (`--outdir`, `--search-path`, `--json`). Times,
+    last pass: QassaTeX 1.1 to 1.4 s per thesis chapter and 1.5 to 2.7 s per brand document; latexmk 0.1 to 3.4 s.
+    Tools: `.trial/trial.command`, `.trial/pdfcompare.swift` (not in the repository).
 - [ ] **Q0.3 Time typing.** *Size: S. Depends on: Q0.2.* With a local MuPDF build (for the trial only, never
   shipped), open `thesis/chapter2.tex` and `brand/report.tex` in a preview session and time a one-character edit
   near the start, middle and end, and after a jump. Leave out MuPDF's drawing time. **Done when:** the times are
@@ -81,12 +86,12 @@ for ("Depends on: QassaTeX Q3.1").
 
 ## Phase 2: Compile and Publish
 
-- [ ] **Q2.1 A compile Folja can call.** *Size: M.* `qassatex compile` writes the PDF, `.synctex.gz`, `.aux` and
+- [x] **Q2.1 A compile Folja can call.** *Size: M.* `qassatex compile` writes the PDF, `.synctex.gz`, `.aux` and
   a log in `file:line:error` form into a given folder, runs BibTeX and reruns until stable, and exits with a
   clear status. **Done when:** the Thesis and Brand fixtures compile to the same pages as with MacTeX.
   - Code done (29 Nov to 3 Dec): `--outdir --keep-intermediates --keep-logs --synctex -I ... --json`, exit codes
-    0/1/2/3, `file:line:` log, output folder searched for inputs, fake-biber paths with spaces fixed. Left to tick
-    it: the corpus compiled this way on the Mac (trial). Open: fonts by name from a folder (needs CoreText
+    0/1/2/3, `file:line:` log, output folder searched for inputs, fake-biber paths with spaces fixed. The corpus
+    compiled this way on the Mac matches MacTeX (Q0.2). Open: fonts by name from a folder (needs CoreText
     registration in `xetex_layout`), creating a missing `--outdir` as latexmk does (today exit 1), failing on BibTeX
     errors, bare file names in errors for files found in
     search folders.
