@@ -270,6 +270,11 @@ pub enum HostRequest<B> {
         /// session last drew it at the same scale.
         #[serde(default)]
         patches: bool,
+        /// Absolute folders besides `root` the engine may read inputs from, after the
+        /// root and in order, such as the `.aux` and `.bbl` files of the last build.
+        /// Nothing is ever written there. A server from before this field ignores it.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        read_only: Vec<String>,
     },
 
     /// Install a support file the host already holds.
@@ -575,6 +580,31 @@ mod tests {
         assert_eq!(open(svg), Ok(PageOutput::Svg));
         assert_eq!(open(raster), Ok(PageOutput::Raster));
         assert_eq!(open(drawing), Ok(PageOutput::Drawing));
+    }
+
+    #[test]
+    fn read_only_folders_are_optional_on_the_wire() {
+        let folders = |json: &str| match serde_json::from_str::<Request<InlineBytes>>(json).unwrap()
+        {
+            Request::Host(HostRequest::Open { read_only, .. }) => read_only,
+            other => panic!("not an open request: {other:?}"),
+        };
+        let before = r#"{"op":"open","format":"latex","primary":"main.tex","root":"/doc"}"#;
+        let given = r#"{"op":"open","format":"latex","primary":"main.tex","root":"/doc","readOnly":["/cache","/other"]}"#;
+        assert_eq!(folders(before), Vec::<String>::new());
+        assert_eq!(folders(given), ["/cache", "/other"]);
+
+        let open = Request::<InlineBytes>::Host(HostRequest::Open {
+            format: "latex".into(),
+            primary: "main.tex".into(),
+            root: None,
+            raster: false,
+            output: None,
+            build_date: None,
+            patches: false,
+            read_only: Vec::new(),
+        });
+        assert!(!serde_json::to_string(&open).unwrap().contains("readOnly"));
     }
 
     #[test]

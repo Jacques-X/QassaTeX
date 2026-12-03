@@ -44,6 +44,8 @@ pub struct OpenRequest {
     pub patches: bool,
     /// Wall-clock seconds since the epoch for `\today`, or `None` for 1970.
     pub build_date: Option<u64>,
+    /// Folders besides `root` that inputs are read from, which a session never writes to.
+    pub read_only: Vec<String>,
 }
 
 /// Sources the session does not hold, read from the project directory.
@@ -172,6 +174,7 @@ where
                 output,
                 patches,
                 build_date,
+                read_only,
             })) => match (&session, root, PageOutput::select(raster, output)) {
                 (Some(_), _, _) => (Response::error("a session is already open"), false),
                 (None, None, _) => (Response::error("a native session needs a root"), false),
@@ -183,6 +186,7 @@ where
                     output,
                     patches,
                     build_date,
+                    read_only,
                 }) {
                     Ok(opened) => {
                         *cancellation.lock().unwrap_or_else(PoisonError::into_inner) =

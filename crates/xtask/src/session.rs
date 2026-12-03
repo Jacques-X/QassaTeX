@@ -136,6 +136,7 @@ impl Session {
             output: Some(output),
             build_date: Some(BUILD_DATE),
             patches: false,
+            read_only: Vec::new(),
         };
         match self.exchange(&Request::Host(request))? {
             Response::Ok => Ok(()),

@@ -134,6 +134,7 @@ mod tests {
             output: Some(PageOutput::Drawing),
             patches: true,
             build_date: Some(1_700_000_000),
+            read_only: vec!["/cache/build".into()],
         });
         let mut wire = Vec::new();
         write_message(&mut wire, &open).unwrap();

@@ -59,12 +59,15 @@ pub struct SourceSnapshot {
     primary: SourcePath,
     entries: Arc<BTreeMap<SourcePath, SourceEntry>>,
     disk_entries: Arc<Mutex<BTreeMap<SourcePath, SourceEntry>>>,
+    read_only: Arc<[PathBuf]>,
 }
 
 #[derive(Clone, Debug)]
 struct SourceEntry {
     bytes: Arc<[u8]>,
     identity: SourceIdentity,
+    /// Where a file read from a read-only folder lives, so the log and SyncTeX name it truthfully.
+    origin: Option<PathBuf>,
 }
 
 impl SourceEntry {
@@ -72,6 +75,7 @@ impl SourceEntry {
         Self {
             identity: next_identity(),
             bytes,
+            origin: None,
         }
     }
 
@@ -169,7 +173,21 @@ impl SourceSnapshot {
             primary,
             entries: Arc::new(entries),
             disk_entries: Arc::new(Mutex::new(BTreeMap::new())),
+            read_only: Arc::from([]),
         })
+    }
+
+    /// Let inputs that neither the editor buffers nor the root hold be read from
+    /// `folders`, in order. Each must be canonical, and a file counts only if it
+    /// resolves, symlinks included, to a place beneath its folder. Nothing is written there.
+    pub fn with_read_only_folders(mut self, folders: Vec<PathBuf>) -> Self {
+        self.read_only = folders.into();
+        self
+    }
+
+    /// The canonical folders inputs may also be read from, in order.
+    pub fn read_only_folders(&self) -> &[PathBuf] {
+        &self.read_only
     }
 
     /// The immutable snapshot revision.
@@ -273,6 +291,7 @@ impl SourceSnapshot {
             primary: self.primary.clone(),
             entries,
             disk_entries: Arc::new(Mutex::new(BTreeMap::new())),
+            read_only: Arc::clone(&self.read_only),
         }
     }
 
@@ -320,15 +339,23 @@ impl SourceSnapshot {
         if let Some(entry) = disk_entries.get(path) {
             return Some(entry.parts());
         }
-        let root = fs::canonicalize(self.root.as_ref()).ok()?;
-        let candidate = fs::canonicalize(root.join(path.as_str())).ok()?;
-        if !candidate.starts_with(&root) || !candidate.is_file() {
-            return None;
-        }
-        let entry = SourceEntry::new(fs::read(candidate).ok()?.into());
+        let entry = self.read_from_disk(path)?;
         let parts = entry.parts();
         disk_entries.insert(path.clone(), entry);
         Some(parts)
+    }
+
+    /// The root's copy of `path`, else the first read-only folder's.
+    fn read_from_disk(&self, path: &SourcePath) -> Option<SourceEntry> {
+        let root = fs::canonicalize(self.root.as_ref()).ok();
+        root.iter().chain(self.read_only.iter()).find_map(|folder| {
+            let file = confined_file(folder, path)?;
+            let mut entry = SourceEntry::new(fs::read(&file).ok()?.into());
+            if root.as_deref() != Some(folder.as_path()) {
+                entry.origin = Some(file);
+            }
+            Some(entry)
+        })
     }
 
     pub(crate) fn changes_from(&self, previous: &Self) -> Vec<(SourcePath, usize)> {
@@ -345,8 +372,18 @@ impl SourceSnapshot {
     }
 
     pub(crate) fn absolute_path(&self, path: &SourcePath) -> PathBuf {
-        self.root.join(path.as_str())
+        self.disk_entries
+            .lock()
+            .ok()
+            .and_then(|entries| entries.get(path)?.origin.clone())
+            .unwrap_or_else(|| self.root.join(path.as_str()))
     }
+}
+
+/// The canonical file `path` names beneath `folder`, unless a symlink leads out of it.
+fn confined_file(folder: &Path, path: &SourcePath) -> Option<PathBuf> {
+    let candidate = fs::canonicalize(folder.join(path.as_str())).ok()?;
+    (candidate.starts_with(folder) && candidate.is_file()).then_some(candidate)
 }
 
 fn next_revision() -> SourceRevision {

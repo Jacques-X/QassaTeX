@@ -240,7 +240,9 @@ fn open(
     };
 
     let root = DocumentRoot::new(&request.root)
-        .map_err(|error| anyhow!("invalid project directory: {error}"))?;
+        .map_err(|error| anyhow!("invalid project directory: {error}"))?
+        .with_read_only(&request.read_only)
+        .map_err(|error| anyhow!("invalid read-only folder: {error}"))?;
     let bundle = FrozenBundle::new(bundle);
     let provider = BundleResourceProvider::new(bundle.clone(), Some(root.path().to_owned()))
         .map_err(|error| anyhow!("{error}"))?;

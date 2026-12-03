@@ -2193,10 +2193,16 @@ fn page_manifest_matches_final_multi_page_xdv_spans() {
 fn drawing_session(
     root: &std::path::Path,
 ) -> PreviewSession<ClassicResources, NullBackend, InlineSources> {
+    drawing_session_in(DocumentRoot::new(root).unwrap())
+}
+
+fn drawing_session_in(
+    root: DocumentRoot,
+) -> PreviewSession<ClassicResources, NullBackend, InlineSources> {
     PreviewSession::new(
         SessionConfig {
             engine: EnginePreviewConfig::new("plain.fmt"),
-            root: DocumentRoot::new(root).unwrap(),
+            root,
             primary: "main.tex".into(),
             output: PageOutput::Drawing,
             patches: false,
@@ -2356,5 +2362,211 @@ fn a_drawing_session_sends_only_the_pages_that_changed_and_their_source_lines() 
         "\n\nAlpha\\vfill\\eject\nBets\\vfill\\eject\nGamma\\bye%\n",
     );
     assert!(same.changed.is_empty() && same.drawings.is_empty());
+    session.finish().unwrap();
+}
+
+/// A drawing session over `root` that may also read inputs from `folders`.
+fn session_reading(
+    root: &std::path::Path,
+    folders: &[&std::path::Path],
+) -> PreviewSession<ClassicResources, NullBackend, InlineSources> {
+    drawing_session_in(
+        DocumentRoot::new(root)
+            .unwrap()
+            .with_read_only(folders)
+            .unwrap(),
+    )
+}
+
+/// Every character code a page draws, in drawing order.
+fn page_codes(drawing: &PageDrawing) -> Vec<u32> {
+    drawing
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Glyphs(run) => Some(run.glyphs.iter().map(|glyph| glyph.id)),
+            _ => None,
+        })
+        .flatten()
+        .collect()
+}
+
+/// What the first page of `text` draws, or nothing when it drew no page.
+fn typeset_codes(
+    session: &mut PreviewSession<ClassicResources, NullBackend, InlineSources>,
+    text: &str,
+) -> Vec<u32> {
+    compile_text(session, 1, text)
+        .drawings
+        .first()
+        .map(page_codes)
+        .unwrap_or_default()
+}
+
+fn codes(text: &str) -> Vec<u32> {
+    text.bytes().map(u32::from).collect()
+}
+
+/// Reads `\jobname.bbl` if there is one, as a bibliography file would be.
+const CITES_FROM_BBL: &str = "\\footline={}\\openin3=\\jobname.bbl\n\\ifeof3 \\def\\cited{NOBBL}\\else\\closein3 \\input \\jobname.bbl \\fi\n\\cited\\bye\n";
+
+#[test]
+fn a_session_prints_the_citation_from_a_bbl_in_a_read_only_folder() {
+    let _serial = session_test_lock();
+    util::set_test_root();
+    let (root, build) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    std::fs::write(build.path().join("main.bbl"), "\\def\\cited{Smith 2020}\n").unwrap();
+
+    let mut without = session_reading(root.path(), &[]);
+    assert_eq!(typeset_codes(&mut without, CITES_FROM_BBL), codes("NOBBL"));
+    without.finish().unwrap();
+
+    let mut with = session_reading(root.path(), &[build.path()]);
+    assert_eq!(typeset_codes(&mut with, CITES_FROM_BBL), codes("Smith2020"));
+    with.finish().unwrap();
+}
+
+#[test]
+fn an_input_found_only_in_a_read_only_folder_is_typeset() {
+    let _serial = session_test_lock();
+    util::set_test_root();
+    let (root, build) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    std::fs::write(build.path().join("chapter.tex"), "FromFolder\\par\n").unwrap();
+    let text = "\\footline={}\\input chapter \\bye\n";
+
+    let mut without = session_reading(root.path(), &[]);
+    let missing = compile_text(&mut without, 1, text);
+    assert!(
+        String::from_utf8_lossy(&missing.log).contains("I can't find file"),
+        "{}",
+        String::from_utf8_lossy(&missing.log)
+    );
+    assert!(
+        missing
+            .drawings
+            .first()
+            .map(page_codes)
+            .unwrap_or_default()
+            .is_empty()
+    );
+    without.finish().unwrap();
+
+    let mut with = session_reading(root.path(), &[build.path()]);
+    assert_eq!(typeset_codes(&mut with, text), codes("FromFolder"));
+    with.finish().unwrap();
+}
+
+#[test]
+fn the_root_comes_first_then_each_read_only_folder_in_order_then_nothing() {
+    let _serial = session_test_lock();
+    util::set_test_root();
+    let root = tempfile::tempdir().unwrap();
+    let (first, second) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let write = |dir: &std::path::Path, name: &str, text: &str| {
+        std::fs::write(dir.join(name), format!("{text}\\par\n")).unwrap();
+    };
+    write(root.path(), "chapter.tex", "Root");
+    write(first.path(), "chapter.tex", "First");
+    write(first.path(), "second.tex", "SecondFirst");
+    write(second.path(), "second.tex", "SecondSecond");
+    write(second.path(), "third.tex", "Third");
+    let text = "\\footline={}\\input chapter \\input second \\input third \\bye\n";
+
+    let mut session = session_reading(root.path(), &[first.path(), second.path()]);
+    assert_eq!(
+        typeset_codes(&mut session, text),
+        codes("RootSecondFirstThird")
+    );
+    session.finish().unwrap();
+}
+
+#[test]
+fn the_session_writes_beside_its_read_only_folders_never_into_them() {
+    let _serial = session_test_lock();
+    util::set_test_root();
+    let (root, build) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    std::fs::write(build.path().join("main.aux"), "old\n").unwrap();
+    let mut session = session_reading(root.path(), &[build.path()]);
+
+    let first = compile_text(&mut session, 1, &aux_round_trip("new"));
+    assert!(
+        String::from_utf8_lossy(&first.log).contains("read=old"),
+        "the first run did not read the folder's .aux:\n{}",
+        String::from_utf8_lossy(&first.log)
+    );
+    let (pass, rerun) = session.full_pass().unwrap();
+    assert!(
+        String::from_utf8_lossy(&pass.log).contains("read=new"),
+        "the pass read the folder's .aux and not its own:\n{}",
+        String::from_utf8_lossy(&pass.log)
+    );
+    assert!(
+        !rerun,
+        "an .aux the pass wrote again asked for another pass"
+    );
+    session.finish().unwrap();
+
+    assert_eq!(
+        std::fs::read(build.path().join("main.aux")).unwrap(),
+        b"old\n"
+    );
+    let left = |dir: &std::path::Path| std::fs::read_dir(dir).unwrap().count();
+    assert_eq!((left(build.path()), left(root.path())), (1, 0));
+}
+
+#[test]
+fn a_full_pass_still_reports_an_aux_that_changed_after_reading_one_from_a_read_only_folder() {
+    let _serial = session_test_lock();
+    util::set_test_root();
+    let (root, build) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    std::fs::write(build.path().join("main.aux"), "old\n").unwrap();
+    let mut session = session_reading(root.path(), &[build.path()]);
+
+    compile_text(&mut session, 1, &aux_round_trip("\\v x"));
+    let (pass, rerun) = session.full_pass().unwrap();
+    assert!(String::from_utf8_lossy(&pass.log).contains("read=old x"));
+    assert!(rerun);
+    session.finish().unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn nothing_outside_a_read_only_folder_is_read() {
+    let _serial = session_test_lock();
+    util::set_test_root();
+    let base = tempfile::tempdir().unwrap();
+    let (root, build, outside) = (
+        base.path().join("root"),
+        base.path().join("build"),
+        base.path().join("outside"),
+    );
+    for dir in [&root, &build, &outside, &build.join("nested")] {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    std::fs::write(base.path().join("sibling.tex"), "Sibling\\par\n").unwrap();
+    std::fs::write(outside.join("secret.tex"), "Secret\\par\n").unwrap();
+    std::fs::write(build.join("inside.tex"), "Inside\\par\n").unwrap();
+    std::os::unix::fs::symlink(outside.join("secret.tex"), build.join("link.tex")).unwrap();
+    std::os::unix::fs::symlink(&outside, build.join("dir")).unwrap();
+
+    // Each probe says what it found, so a leak is a different word and not just a missing one.
+    let probe = |name: &str, path: &str| {
+        format!(
+            "\\openin3={path} \\ifeof3 \\def\\{name}{{No}}\\else\\def\\{name}{{Yes}}\\fi\\closein3\n"
+        )
+    };
+    let text = [
+        "\\footline={}\n".to_owned(),
+        probe("a", "inside"),
+        probe("b", "link"),
+        probe("c", "dir/secret"),
+        probe("d", "../sibling"),
+        probe("e", "nested/../../sibling"),
+        probe("f", "../build/inside"),
+        "\\a\\b\\c\\d\\e\\f\\bye\n".to_owned(),
+    ]
+    .concat();
+    let mut session = session_reading(&root, &[&build]);
+    assert_eq!(typeset_codes(&mut session, &text), codes("YesNoNoNoNoNo"));
     session.finish().unwrap();
 }

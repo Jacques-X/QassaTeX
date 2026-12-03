@@ -26,6 +26,7 @@ enum Backing {
 pub struct DocumentRoot {
     canonical: PathBuf,
     backing: Backing,
+    read_only: Arc<[PathBuf]>,
 }
 
 impl DocumentRoot {
@@ -38,7 +39,44 @@ impl DocumentRoot {
         Ok(Self {
             canonical,
             backing: Backing::Filesystem,
+            read_only: Arc::from([]),
         })
+    }
+
+    /// Also let the engine read inputs from `folders`, after the root and in order.
+    ///
+    /// Each must be an absolute path to an existing directory, and is canonicalized.
+    /// What a session writes never goes there.
+    pub fn with_read_only(mut self, folders: &[impl AsRef<Path>]) -> Result<Self, SourceError> {
+        let mut canonical = Vec::<PathBuf>::with_capacity(folders.len());
+        for folder in folders {
+            let folder = folder.as_ref();
+            if !folder.is_absolute() {
+                return Err(SourceError::InvalidPath(
+                    folder.to_string_lossy().into_owned(),
+                ));
+            }
+            let resolved = match fs::canonicalize(folder) {
+                Ok(resolved) => resolved,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                    return Err(SourceError::ReadOnlyFolderMissing(folder.to_owned()));
+                }
+                Err(error) => return Err(SourceError::Io(error)),
+            };
+            if !resolved.is_dir() {
+                return Err(SourceError::ReadOnlyFolderIsNotDirectory(resolved));
+            }
+            if !canonical.contains(&resolved) {
+                canonical.push(resolved);
+            }
+        }
+        self.read_only = canonical.into();
+        Ok(self)
+    }
+
+    /// Canonical read-only folders, in lookup order.
+    pub fn read_only(&self) -> &[PathBuf] {
+        &self.read_only
     }
 
     /// Take an absolute path as a root with no filesystem behind it.
@@ -55,6 +93,7 @@ impl DocumentRoot {
         Ok(Self {
             canonical: normalize_absolute(path)?,
             backing: Backing::Detached,
+            read_only: Arc::from([]),
         })
     }
 
@@ -187,7 +226,8 @@ impl SourceSet {
                 .collect(),
             EngineSourceRevision::new(SourceRevision::ZERO.get()),
         )
-        .map_err(SourceError::Engine)?;
+        .map_err(SourceError::Engine)?
+        .with_read_only_folders(root.read_only.to_vec());
 
         Ok(Self {
             root,
@@ -277,6 +317,10 @@ pub enum SourceError {
     Io(std::io::Error),
     /// Configured root exists but is not a directory.
     RootIsNotDirectory(PathBuf),
+    /// A read-only folder does not exist.
+    ReadOnlyFolderMissing(PathBuf),
+    /// A read-only folder exists but is not a directory.
+    ReadOnlyFolderIsNotDirectory(PathBuf),
     /// Logical path is empty, contains NUL, or cannot normalize absolutely.
     InvalidPath(String),
     /// Resolved path escapes the configured canonical root.
@@ -314,6 +358,12 @@ impl fmt::Display for SourceError {
             Self::Io(error) => write!(f, "source resolution failed: {error}"),
             Self::RootIsNotDirectory(path) => {
                 write!(f, "document root {} is not a directory", path.display())
+            }
+            Self::ReadOnlyFolderMissing(path) => {
+                write!(f, "read-only folder {} does not exist", path.display())
+            }
+            Self::ReadOnlyFolderIsNotDirectory(path) => {
+                write!(f, "read-only folder {} is not a directory", path.display())
             }
             Self::InvalidPath(path) => write!(f, "invalid source path {path:?}"),
             Self::OutsideRoot { path, resolved } => write!(
@@ -470,6 +520,64 @@ mod tests {
                 .is_err()
         );
         assert_eq!(sources.revision(), SourceRevision::ZERO);
+    }
+
+    #[test]
+    fn read_only_folders_are_canonical_unique_and_in_order() {
+        let root = tempfile::tempdir().unwrap();
+        let (first, second) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let crooked = first
+            .path()
+            .join("..")
+            .join(first.path().file_name().unwrap());
+        let root = DocumentRoot::new(root.path())
+            .unwrap()
+            .with_read_only(&[crooked, second.path().to_owned(), first.path().to_owned()])
+            .unwrap();
+        assert_eq!(
+            root.read_only(),
+            [
+                fs::canonicalize(first.path()).unwrap(),
+                fs::canonicalize(second.path()).unwrap()
+            ]
+        );
+    }
+
+    #[test]
+    fn a_read_only_folder_must_be_an_existing_absolute_directory() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = || DocumentRoot::new(temp.path()).unwrap();
+        let missing = temp.path().join("missing");
+        assert!(matches!(
+            root().with_read_only(std::slice::from_ref(&missing)),
+            Err(SourceError::ReadOnlyFolderMissing(path)) if path == missing
+        ));
+        let file = temp.path().join("file.tex");
+        fs::write(&file, "x").unwrap();
+        assert!(matches!(
+            root().with_read_only(&[file]),
+            Err(SourceError::ReadOnlyFolderIsNotDirectory(_))
+        ));
+        assert!(matches!(
+            root().with_read_only(&["cache"]),
+            Err(SourceError::InvalidPath(path)) if path == "cache"
+        ));
+    }
+
+    #[test]
+    fn a_session_snapshot_carries_its_read_only_folders_through_edits() {
+        let (temp, folder) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let root = DocumentRoot::new(temp.path())
+            .unwrap()
+            .with_read_only(&[folder.path()])
+            .unwrap();
+        let mut sources =
+            SourceSet::initialize(root, "main.tex", "a".into(), vec![], limits()).unwrap();
+        sources.replace(None, "b".into()).unwrap();
+        assert_eq!(
+            sources.snapshot().engine_snapshot().read_only_folders(),
+            [fs::canonicalize(folder.path()).unwrap()]
+        );
     }
 
     #[test]
