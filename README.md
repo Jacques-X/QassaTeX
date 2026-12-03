@@ -77,6 +77,8 @@ cargo xtask native --features preview-mupdf
 - `"drawing"` works in every build. Each changed page comes as plain drawing instructions for a program that draws pages itself: glyph runs (font id, size, colour, glyph ids and positions), rules, pictures, paths, links, and the source file and line of every box. A page whose source lines moved is sent again even if it looks the same.
 - `"svg"` and `"raster"` need a build with the `preview-mupdf` feature (MuPDF is AGPL).
 
+A session can also read files from extra folders, given as `readOnly` in the open request (absolute paths, searched in order after the document's folder). QassaTeX reads `\input`, `\openin`, `.aux` and `.bbl` files from them but never writes there, so an editor that keeps its build files in a cache can hand the session the last build's `.aux` and `.bbl` files.
+
 Lengths are PostScript points from the top left of the page. Fonts are listed once per session in `fonts`, and a `fontData` request returns a font file's bytes. Protocol version 3 only adds to version 2.
 
 ### Compiling for another program

@@ -58,8 +58,8 @@ for ("Depends on: QassaTeX Q3.1").
     pages with Montserrat). QassaTeX ran the way Folja calls it (`--outdir`, `--search-path`, `--json`). Times,
     last pass: QassaTeX 1.1 to 1.4 s per thesis chapter and 1.5 to 2.7 s per brand document; latexmk 0.1 to 3.4 s.
     Tools: `.trial/trial.command`, `.trial/pdfcompare.swift` (not in the repository).
-- [ ] **Q0.3 Time typing.** *Size: S. Depends on: Q0.2.* With a local MuPDF build (for the trial only, never
-  shipped), open `thesis/chapter2.tex` and `brand/report.tex` in a preview session and time a one-character edit
+- [ ] **Q0.3 Time typing.** *Size: S. Depends on: Q0.2.* With drawing output (no MuPDF needed since Q3.1,
+  `cargo xtask bench --output drawing`), open `thesis/chapter2.tex` and `brand/report.tex` in a preview session and time a one-character edit
   near the start, middle and end, and after a jump. Leave out MuPDF's drawing time. **Done when:** the times are
   recorded here, with a decision on the echo (Folja P7.7).
 - [x] **Q0.4 Remove the web build and the VS Code extension.** *Size: M.* Remove `crates/wasm`, `packages/`,
@@ -115,10 +115,14 @@ out as SVG or pixels through MuPDF, which Folja will not use.
     cannot load, so Folja needs outlines from QassaTeX or OpenType versions of them; image frames for PDF pictures;
     fewer source boxes per page (line boxes only); source maps sent apart from drawings, so a page whose lines
     moved is not sent whole.
-- [ ] **Q3.2 Files outside the root.** *Size: S. Depends on: Q3.1.* A session can be given read-only folders
+- [x] **Q3.2 Files outside the root.** *Size: S. Depends on: Q3.1.* A session can be given read-only folders
   besides its root, so Folja can hand it the `.bbl` and `.aux` files of the last compile (this document's and
   the other chapters' for `xr-hyper`) from its cache. A full pass reports when the `.aux` changed, as today.
   **Done when:** a test session reads a `.bbl` from such a folder and prints the citation.
+  - Done (3 Dec): `HostRequest::Open.read_only` (`readOnly` on the wire) and `DocumentRoot::with_read_only`; tests
+    print a citation from a `.bbl` found only in a read-only folder and refuse paths that leave it. To check on the
+    Mac with the thesis corpus: citations, `\externaldocument` and the full pass's `.aux` report with build files
+    from a cache folder.
 
 ## Phase 4: release
 
