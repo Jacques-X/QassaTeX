@@ -14,7 +14,9 @@
 //! which contains tectonic's main CLI program.
 
 use byte_unit::{Byte, UnitType};
-use qassatex_bridge_core::{CoreBridgeLauncher, DriverHooks, SecuritySettings, SystemRequestError};
+use qassatex_bridge_core::{
+    CoreBridgeLauncher, DriverHooks, EngineAbortedError, SecuritySettings, SystemRequestError,
+};
 use qassatex_bundles::Bundle;
 use qassatex_io_base::{
     InputHandle, IoProvider, OpenResult, OutputHandle,
@@ -37,7 +39,9 @@ use std::{
 use which::which;
 
 use crate::{
-    BibtexEngine, FORMAT_SERIAL, TexEngine, TexOutcome, XdvipdfmxEngine, ctry, errmsg,
+    BibtexEngine, FORMAT_SERIAL, TexEngine, TexOutcome, XdvipdfmxEngine, ctry,
+    engines::tex::PrintWidth,
+    errmsg,
     errors::{ChainErrCompatExt, ErrorKind, Result},
     io::{
         InputOrigin,
@@ -223,6 +227,10 @@ struct BridgeState {
 
     /// The main filesystem backing for input files in the project.
     filesystem: FilesystemIo,
+
+    /// The output folder, read only, so a run sees what the previous run and
+    /// other documents (for example through `xr-hyper`) left there.
+    output_inputs: Option<FilesystemIo>,
 
     /// Extra paths we search through for files.
     extra_search_paths: Vec<FilesystemIo>,
@@ -484,6 +492,11 @@ macro_rules! bridgestate_ioprovider_cascade {
             // This seems very much like the behavior we want, unless there are
             // some freaky shell-escape uses that depend on this behavior.
             if let Some(ref mut p) = $self.shell_escape_work {
+                bridgestate_ioprovider_try!(p, $($inner)+);
+            }
+
+            // Files left by earlier runs. The document's own folder wins over them.
+            if let Some(ref mut p) = $self.output_inputs {
                 bridgestate_ioprovider_try!(p, $($inner)+);
             }
 
@@ -863,6 +876,11 @@ pub struct ProcessingSessionBuilder {
     build_date: Option<SystemTime>,
     unstables: UnstableOptions,
     shell_escape_mode: ShellEscapeMode,
+    search_paths: Vec<PathBuf>,
+    read_output_dir: bool,
+    halt_on_error: Option<bool>,
+    file_line_error: bool,
+    print_width: Option<PrintWidth>,
 }
 
 impl ProcessingSessionBuilder {
@@ -985,6 +1003,40 @@ impl ProcessingSessionBuilder {
     /// default, it will be suppressed.)
     pub fn print_stdout(&mut self, p: bool) -> &mut Self {
         self.print_stdout = p;
+        self
+    }
+
+    /// Adds a folder in which input files are looked for after the folder of the main file.
+    ///
+    /// Like the unstable `search-path` option, and ignored under the same security restrictions.
+    pub fn search_path<P: AsRef<Path>>(&mut self, p: P) -> &mut Self {
+        self.search_paths.push(p.as_ref().to_owned());
+        self
+    }
+
+    /// If set to `true`, the output folder is also searched for input files, after the folder
+    /// of the main file. This is how a run reads the `.aux` file of another document.
+    pub fn read_output_dir(&mut self, r: bool) -> &mut Self {
+        self.read_output_dir = r;
+        self
+    }
+
+    /// Whether the TeX engine stops at the first error. Without this call, the unstable
+    /// `continue-on-errors` option decides, and the engine stops.
+    pub fn halt_on_error(&mut self, h: bool) -> &mut Self {
+        self.halt_on_error = Some(h);
+        self
+    }
+
+    /// If set to `true`, TeX reports errors as `file:line: message`.
+    pub fn file_line_error(&mut self, f: bool) -> &mut Self {
+        self.file_line_error = f;
+        self
+    }
+
+    /// Sets the column at which TeX wraps lines of its log.
+    pub fn print_width(&mut self, w: PrintWidth) -> &mut Self {
+        self.print_width = Some(w);
         self
     }
 
@@ -1156,13 +1208,24 @@ impl ProcessingSessionBuilder {
             self.unstables
                 .extra_search_paths
                 .iter()
+                .chain(&self.search_paths)
                 .map(|p| FilesystemIo::new(p, false, false, hidden_input_paths.clone()))
                 .collect()
         } else {
-            if !self.unstables.extra_search_paths.is_empty() {
+            if !self.unstables.extra_search_paths.is_empty() || !self.search_paths.is_empty() {
                 tt_warning!(status, "Extra search path(s) ignored due to security");
             }
             Vec::new()
+        };
+
+        let output_inputs = match self.output_dest {
+            OutputDestination::Path(ref p) if self.read_output_dir => Some(FilesystemIo::new(
+                p,
+                false,
+                false,
+                hidden_input_paths.clone(),
+            )),
+            _ => None,
         };
 
         let filesystem = FilesystemIo::new(&filesystem_root, false, true, hidden_input_paths);
@@ -1173,6 +1236,7 @@ impl ProcessingSessionBuilder {
             primary_input: pio,
             mem,
             filesystem,
+            output_inputs,
             extra_search_paths,
             shell_escape_work: None,
             format_cache,
@@ -1199,6 +1263,10 @@ impl ProcessingSessionBuilder {
         xdv_path.set_extension("xdv");
         let mut pdf_path = aux_path.clone();
         pdf_path.set_extension("pdf");
+
+        let halt_on_error = self
+            .halt_on_error
+            .unwrap_or(!self.unstables.continue_on_errors);
 
         let shell_escape_mode = if !self.security.allow_shell_escape() {
             ShellEscapeMode::Disabled
@@ -1235,9 +1303,16 @@ impl ProcessingSessionBuilder {
             keep_intermediates: self.keep_intermediates,
             keep_logs: self.keep_logs,
             synctex_enabled: self.synctex,
+            halt_on_error,
+            file_line_error: self.file_line_error,
+            print_width: self.print_width.unwrap_or(PrintWidth::DEFAULT),
             build_date: self.build_date.unwrap_or(SystemTime::UNIX_EPOCH),
             unstables: self.unstables,
             shell_escape_mode,
+            tex_passes: 0,
+            bibtex_passes: 0,
+            document_errors: false,
+            written_files: Vec::new(),
         })
     }
 }
@@ -1295,6 +1370,19 @@ pub struct ProcessingSession {
     keep_intermediates: bool,
     keep_logs: bool,
     synctex_enabled: bool,
+    halt_on_error: bool,
+    file_line_error: bool,
+    print_width: PrintWidth,
+
+    /// How many times each engine ran so far.
+    tex_passes: usize,
+    bibtex_passes: usize,
+
+    /// Whether the last TeX pass reported errors in the document or gave up.
+    document_errors: bool,
+
+    /// The files `run` wrote to the output folder.
+    written_files: Vec<PathBuf>,
 
     /// See `TexEngine::with_date` and `XdvipdfmxEngine::with_date`.
     build_date: SystemTime,
@@ -1613,6 +1701,7 @@ impl ProcessingSession {
             let mut f = File::create(&real_path)?;
             f.write_all(&file.data)?;
             summ.got_written_to_disk = true;
+            self.written_files.push(real_path.clone());
 
             if let Some(ref mut mf_dest) = mf_dest_maybe {
                 // Maybe it'd be better to have this just be a warning? But if
@@ -1847,9 +1936,11 @@ impl ProcessingSession {
             }
 
             TexEngine::default()
-                .halt_on_error_mode(!self.unstables.continue_on_errors)
+                .halt_on_error_mode(self.halt_on_error)
                 .initex_mode(self.output_format == OutputFormat::Format)
                 .synctex(self.synctex_enabled)
+                .file_line_error(self.file_line_error)
+                .print_width(self.print_width)
                 .shell_escape(self.shell_escape_mode != ShellEscapeMode::Disabled)
                 .deterministic_mode(self.unstables.deterministic_mode)
                 .build_date(self.build_date)
@@ -1860,13 +1951,19 @@ impl ProcessingSession {
                 )
         };
 
+        self.tex_passes += 1;
+        self.document_errors = match &result {
+            Ok(outcome) => *outcome == TexOutcome::Errors,
+            Err(e) => e.downcast_ref::<EngineAbortedError>().is_some(),
+        };
+
         let warnings = match result {
             Ok(TexOutcome::Spotless) => None,
             Ok(TexOutcome::Warnings) => Some(
                 "warnings were issued by the TeX engine; use --print and/or --keep-logs for details.",
             ),
             Ok(TexOutcome::Errors) => Some(
-                "errors were issued by the TeX engine, but were ignored; \
+                "errors were issued by the TeX engine, but processing went on; \
                          use --print and/or --keep-logs for details.",
             ),
             Err(e) => return Err(e.into()),
@@ -1891,6 +1988,7 @@ impl ProcessingSession {
         aux_file: &String,
     ) -> Result<i32> {
         let result = {
+            self.bibtex_passes += 1;
             status.note_highlighted("Running ", "BibTeX", &format!(" on {aux_file} ..."));
             let mut launcher =
                 CoreBridgeLauncher::new_with_security(&mut self.bs, status, self.security.clone());
@@ -1957,6 +2055,41 @@ impl ProcessingSession {
 
         self.bs.mem.files.borrow_mut().remove(&self.tex_xdv_path);
         Ok(0)
+    }
+
+    /// Whether the last TeX pass found errors in the document, or gave up on it.
+    ///
+    /// When this is `true`, an `Err` from [`Self::run`] is about the document, and
+    /// an `Ok` means the output files were still written.
+    pub fn document_has_errors(&self) -> bool {
+        self.document_errors
+    }
+
+    /// How many times TeX ran.
+    pub fn tex_passes(&self) -> usize {
+        self.tex_passes
+    }
+
+    /// How many times BibTeX ran, once for each `.aux` file it was given.
+    pub fn bibtex_passes(&self) -> usize {
+        self.bibtex_passes
+    }
+
+    /// The files that [`Self::run`] wrote to the output folder.
+    pub fn written_files(&self) -> &[PathBuf] {
+        &self.written_files
+    }
+
+    /// The text of the TeX log, if TeX got far enough to write one.
+    pub fn log_text(&self) -> Option<String> {
+        let mut log_path = PathBuf::from(&self.primary_input_tex_path);
+        log_path.set_extension("log");
+        self.bs
+            .mem
+            .files
+            .borrow()
+            .get(&log_path.display().to_string())
+            .map(|f| String::from_utf8_lossy(&f.data).into_owned())
     }
 
     /// Get what was printed to standard output, if anything.

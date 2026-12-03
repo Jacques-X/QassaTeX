@@ -8,8 +8,9 @@ use crate::errors::DefinitelySame;
 
 pub use qassatex_engine_xetex::{
     Diagnostic, DiagnosticKind, EngineCancellation, EngineFrame, EnginePreviewConfig,
-    IncrementalXeTeXSession, PageExecution, PageRange, SourceError, SourceIdentity, SourcePath,
-    SourceRevision, SourceSnapshot, SourceUpdate, SyncIndex, SyncRect, TexEngine, TexOutcome,
+    IncrementalXeTeXSession, PageExecution, PageRange, PrintWidth, SourceError, SourceIdentity,
+    SourcePath, SourceRevision, SourceSnapshot, SourceUpdate, SyncIndex, SyncRect, TexEngine,
+    TexOutcome,
 };
 
 // Sigh, have to do this manually because of the Result/PartialEq conflict in errors.rs
